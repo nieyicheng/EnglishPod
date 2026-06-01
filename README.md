@@ -1,0 +1,34 @@
+# EnglishPod Pilot
+
+Local English learning app for the first 10 EnglishPod episodes.
+
+## What is included
+
+- Dialogue study with per-line playback and common pattern highlights
+- Full-dialogue playback with line highlighting
+- Persistent local audio cache for dialogue and pattern audio after first playback
+- Common pattern cards with Chinese explanations, usage notes, and examples
+- Vocabulary review
+- Speaking practice with browser speech recognition when available
+- AI roleplay for character A/B practice
+- Mixed vocabulary and pattern quiz
+- Local progress tracking with `localStorage`
+- Gemini calls routed through the local Vite API proxy
+
+## Run locally
+
+1. Put your Gemini key in `.env.local`:
+
+   ```bash
+   GEMINI_API_KEY=your_key_here
+   ```
+
+2. Start the app:
+
+   ```bash
+   npm run dev
+   ```
+
+3. Open `http://127.0.0.1:3000`.
+
+Static dialogue, pattern, vocabulary, speaking practice, and quiz content works without an API key. Audio playback uses Gemini TTS when `GEMINI_API_KEY` is available and automatically falls back to the browser's built-in English voice when it is not. Dialogue and pattern Gemini audio is saved in the browser's local IndexedDB cache after first playback, or by clicking `Cache Audio` in the dialogue tab. Roleplay audio is not saved because every response is different. AI study guide, translation, and roleplay require `GEMINI_API_KEY`.

@@ -1,0 +1,1192 @@
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  BookOpen,
+  CheckCircle,
+  ChevronRight,
+  Gauge,
+  GraduationCap,
+  Highlighter,
+  Languages,
+  List,
+  Loader2,
+  Menu,
+  MessageCircle,
+  Mic,
+  Play,
+  RefreshCw,
+  Sparkles,
+  Star,
+  StopCircle,
+  Volume2,
+  X,
+} from 'lucide-react';
+import { EPISODES_DATA } from './constants';
+import { AudioPlayerButton, RoleplayInterface, RoleplayState, TranslationPopup } from './components/Components';
+import { PatternItem, SelectionData, VocabularyItem } from './types';
+import { GeminiVoice, generateSpeech, generateText, playSpeech, SpeechPlayback, transcribeAudio } from './services/geminiService';
+
+type TabId = 'dialogue' | 'patterns' | 'vocab' | 'speaking' | 'roleplay' | 'quiz';
+
+interface EpisodeProgress {
+  viewed?: boolean;
+  patterns?: boolean;
+  speaking?: boolean;
+  quiz?: boolean;
+}
+
+type ProgressMap = Record<string, EpisodeProgress>;
+
+interface SpeechRecognitionLike {
+  lang: string;
+  interimResults: boolean;
+  continuous: boolean;
+  onresult: ((event: { results: ArrayLike<{ 0: { transcript: string }; isFinal?: boolean }> }) => void) | null;
+  onerror: ((event?: { error?: string; message?: string }) => void) | null;
+  onend: (() => void) | null;
+  start: () => void;
+  stop: () => void;
+}
+
+declare global {
+  interface Window {
+    SpeechRecognition?: new () => SpeechRecognitionLike;
+    webkitSpeechRecognition?: new () => SpeechRecognitionLike;
+  }
+}
+
+type QuizItem =
+  | {
+      kind: 'vocab';
+      prompt: string;
+      answer: string;
+      detail: string;
+      options: string[];
+    }
+  | {
+      kind: 'pattern';
+      prompt: string;
+      answer: string;
+      detail: string;
+      options: string[];
+    };
+
+const PROGRESS_KEY = 'englishpod-pilot-progress-v1';
+
+const loadProgress = (): ProgressMap => {
+  try {
+    return JSON.parse(window.localStorage.getItem(PROGRESS_KEY) || '{}');
+  } catch {
+    return {};
+  }
+};
+
+const saveProgress = (progress: ProgressMap) => {
+  window.localStorage.setItem(PROGRESS_KEY, JSON.stringify(progress));
+};
+
+const shuffle = <T,>(items: T[]) => {
+  const copy = [...items];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+};
+
+const escapeRegExp = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+const normalizeSpeechText = (value: string) =>
+  value
+    .toLowerCase()
+    .replace(/[^a-z0-9\s']/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+const mergeTranscript = (current: string, next: string) => {
+  const cleanCurrent = current.replace(/\s+/g, ' ').trim();
+  const cleanNext = next.replace(/\s+/g, ' ').trim();
+  if (!cleanNext) return cleanCurrent;
+  if (!cleanCurrent) return cleanNext;
+
+  const currentWords = cleanCurrent.split(' ');
+  const nextWords = cleanNext.split(' ');
+  const maxOverlap = Math.min(currentWords.length, nextWords.length);
+
+  for (let size = maxOverlap; size > 0; size -= 1) {
+    const currentTail = currentWords.slice(-size).join(' ').toLowerCase();
+    const nextHead = nextWords.slice(0, size).join(' ').toLowerCase();
+    if (currentTail === nextHead) {
+      return [...currentWords, ...nextWords.slice(size)].join(' ');
+    }
+  }
+
+  if (cleanCurrent.toLowerCase().includes(cleanNext.toLowerCase())) return cleanCurrent;
+  return `${cleanCurrent} ${cleanNext}`;
+};
+
+const similarityScore = (target: string, attempt: string) => {
+  const targetWords = normalizeSpeechText(target).split(' ').filter(Boolean);
+  const attemptWords = normalizeSpeechText(attempt).split(' ').filter(Boolean);
+  if (targetWords.length === 0 || attemptWords.length === 0) return 0;
+
+  const remaining = [...attemptWords];
+  let matches = 0;
+  targetWords.forEach((word) => {
+    const index = remaining.indexOf(word);
+    if (index >= 0) {
+      matches += 1;
+      remaining.splice(index, 1);
+    }
+  });
+
+  return Math.round((matches / targetWords.length) * 100);
+};
+
+export default function EnglishPodApp() {
+  const [currentEpisodeId, setCurrentEpisodeId] = useState(EPISODES_DATA[0].id);
+  const [activeTab, setActiveTab] = useState<TabId>('dialogue');
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [hideKeywords, setHideKeywords] = useState(false);
+  const [selectionData, setSelectionData] = useState<SelectionData | null>(null);
+  const [analysis, setAnalysis] = useState<string | null>(null);
+  const [isAnalyzing, setIsAnalyzing] = useState(false);
+  const [playbackSpeed, setPlaybackSpeed] = useState(1);
+  const [progress, setProgress] = useState<ProgressMap>(() => loadProgress());
+  const [quizIndex, setQuizIndex] = useState(0);
+  const [quizChoice, setQuizChoice] = useState<string | null>(null);
+  const [isPlayingAll, setIsPlayingAll] = useState(false);
+  const [playingLineIndex, setPlayingLineIndex] = useState<number | null>(null);
+  const [practiceIndex, setPracticeIndex] = useState(0);
+  const [practiceAttempt, setPracticeAttempt] = useState('');
+  const [interimAttempt, setInterimAttempt] = useState('');
+  const [practiceRecordingUrl, setPracticeRecordingUrl] = useState<string | null>(null);
+  const [isTranscribing, setIsTranscribing] = useState(false);
+  const [isListening, setIsListening] = useState(false);
+  const [speechSupported, setSpeechSupported] = useState(true);
+  const [speechRecognitionStatus, setSpeechRecognitionStatus] = useState('Browser speech recognition idle');
+  const [recordingSupported, setRecordingSupported] = useState(true);
+  const [isCachingAudio, setIsCachingAudio] = useState(false);
+  const [cacheProgress, setCacheProgress] = useState<{ done: number; total: number } | null>(null);
+  const [preferGeminiTranscription, setPreferGeminiTranscription] = useState(false);
+  const [roleplayState, setRoleplayState] = useState<RoleplayState>({
+    messages: [],
+    userInput: '',
+    isLoading: false,
+    selectedRole: null,
+    episodeId: EPISODES_DATA[0].id,
+  });
+
+  const currentEpisode = EPISODES_DATA.find((ep) => ep.id === currentEpisodeId) || EPISODES_DATA[0];
+  const currentPatternsById = useMemo(
+    () => new Map(currentEpisode.commonPatterns.map((pattern) => [pattern.id, pattern])),
+    [currentEpisode],
+  );
+  const mainRef = useRef<HTMLElement | null>(null);
+  const playAllStoppedRef = useRef(false);
+  const currentPlaybackRef = useRef<SpeechPlayback | null>(null);
+  const speakingPlaybackRef = useRef<SpeechPlayback | null>(null);
+  const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
+  const recorderRef = useRef<MediaRecorder | null>(null);
+  const recordingChunksRef = useRef<Blob[]>([]);
+  const recordingUrlRef = useRef<string | null>(null);
+  const recordingAudioRef = useRef<HTMLAudioElement | null>(null);
+  const practiceLineRef = useRef(currentEpisode.dialogue[0]);
+  const silenceTimerRef = useRef<number | null>(null);
+  const audioContextRef = useRef<AudioContext | null>(null);
+  const silenceSourceRef = useRef<MediaStreamAudioSourceNode | null>(null);
+  const silenceAnalyserRef = useRef<AnalyserNode | null>(null);
+  const animationFrameRef = useRef<number | null>(null);
+  const isRecordingRef = useRef(false);
+
+  const updateEpisodeProgress = (episodeId: string, patch: EpisodeProgress) => {
+    setProgress((prev) => {
+      const next = {
+        ...prev,
+        [episodeId]: {
+          ...(prev[episodeId] || {}),
+          ...patch,
+        },
+      };
+      saveProgress(next);
+      return next;
+    });
+  };
+
+  useEffect(() => {
+    if (activeTab === 'dialogue') updateEpisodeProgress(currentEpisodeId, { viewed: true });
+    if (activeTab === 'patterns') updateEpisodeProgress(currentEpisodeId, { patterns: true });
+    if (activeTab === 'speaking') updateEpisodeProgress(currentEpisodeId, { speaking: true });
+  }, [activeTab, currentEpisodeId]);
+
+  useEffect(() => {
+    setAnalysis(null);
+    setQuizIndex(0);
+    setQuizChoice(null);
+    setPracticeIndex(0);
+    setPracticeAttempt('');
+    if (recordingUrlRef.current) URL.revokeObjectURL(recordingUrlRef.current);
+    recordingUrlRef.current = null;
+    setPracticeRecordingUrl(null);
+    stopPlayAll();
+    setRoleplayState({
+      messages: [],
+      userInput: '',
+      isLoading: false,
+      selectedRole: null,
+      episodeId: currentEpisodeId,
+    });
+    mainRef.current?.scrollTo({ top: 0 });
+  }, [currentEpisodeId]);
+
+  useEffect(() => {
+    const handleTextSelection = () => {
+      const selection = window.getSelection();
+      if (!selection || selection.toString().trim() === '') return;
+
+      const text = selection.toString().trim();
+      if (selection.rangeCount === 0) return;
+      const rect = selection.getRangeAt(0).getBoundingClientRect();
+      setSelectionData({
+        text,
+        rect: {
+          top: rect.top,
+          left: rect.left + rect.width / 2,
+        },
+      });
+    };
+
+    const handleClickOutside = () => {
+      if (window.getSelection()?.toString().trim() === '') setSelectionData(null);
+    };
+
+    document.addEventListener('mouseup', handleTextSelection);
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => {
+      document.removeEventListener('mouseup', handleTextSelection);
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      stopSilenceDetection();
+      recorderRef.current?.stream.getTracks().forEach((track) => track.stop());
+      recordingAudioRef.current?.pause();
+      if (recordingUrlRef.current) URL.revokeObjectURL(recordingUrlRef.current);
+    };
+  }, []);
+
+  const quizItems = useMemo<QuizItem[]>(() => {
+    const vocabItems = currentEpisode.vocabulary.map((item) => {
+      const others = currentEpisode.vocabulary.filter((candidate) => candidate.term !== item.term);
+      return {
+        kind: 'vocab' as const,
+        prompt: item.def,
+        answer: item.term,
+        detail: item.type || 'Vocabulary',
+        options: shuffle([item.term, ...shuffle(others).slice(0, 2).map((candidate) => candidate.term)]),
+      };
+    });
+
+    const patternItems = currentEpisode.commonPatterns.map((pattern) => {
+      const others = currentEpisode.commonPatterns.filter((candidate) => candidate.id !== pattern.id);
+      return {
+        kind: 'pattern' as const,
+        prompt: `${pattern.meaningZh} ${pattern.usageZh}`,
+        answer: pattern.text,
+        detail: pattern.tags.join(' / '),
+        options: shuffle([pattern.text, ...shuffle(others).slice(0, 2).map((candidate) => candidate.text)]),
+      };
+    });
+
+    return shuffle([...vocabItems, ...patternItems]);
+  }, [currentEpisode]);
+
+  const activeQuizItem = quizItems[quizIndex];
+  const quizComplete = quizIndex >= quizItems.length;
+  const progressPercent = quizItems.length > 0 ? Math.round((Math.min(quizIndex + 1, quizItems.length) / quizItems.length) * 100) : 0;
+  const practiceLine = currentEpisode.dialogue[practiceIndex] || currentEpisode.dialogue[0];
+  const practiceScore = practiceAttempt ? similarityScore(practiceLine.text, practiceAttempt) : null;
+  const SpeechRecognitionConstructor = typeof window !== 'undefined' ? window.SpeechRecognition || window.webkitSpeechRecognition : undefined;
+
+  useEffect(() => {
+    practiceLineRef.current = practiceLine;
+  }, [practiceLine]);
+
+  useEffect(() => {
+    if (activeTab !== 'speaking' || !practiceLine) {
+      speakingPlaybackRef.current?.stop();
+      speakingPlaybackRef.current = null;
+      return;
+    }
+
+    let cancelled = false;
+    const playPracticeLine = async () => {
+      speakingPlaybackRef.current?.stop();
+      const voice: GeminiVoice = practiceLine.speaker === 'A' ? 'Puck' : 'Kore';
+      const playback = await playSpeech(practiceLine.text, voice, playbackSpeed, { persist: true });
+      if (cancelled) {
+        playback?.stop();
+        return;
+      }
+      speakingPlaybackRef.current = playback;
+    };
+
+    playPracticeLine();
+
+    return () => {
+      cancelled = true;
+      speakingPlaybackRef.current?.stop();
+      speakingPlaybackRef.current = null;
+    };
+  }, [activeTab, currentEpisodeId, practiceIndex]);
+
+  useEffect(() => {
+    if (quizComplete && quizItems.length > 0) updateEpisodeProgress(currentEpisodeId, { quiz: true });
+  }, [quizComplete, quizItems.length, currentEpisodeId]);
+
+  const handleAnalysis = async () => {
+    if (analysis || isAnalyzing) return;
+    setIsAnalyzing(true);
+    const prompt = `You are an English tutor for Chinese learners.
+Episode: ${currentEpisode.title}
+Dialogue: ${JSON.stringify(currentEpisode.dialogue)}
+Common patterns: ${JSON.stringify(currentEpisode.commonPatterns)}
+
+Give a concise Chinese study guide:
+1. 一句话场景总结
+2. 本集最值得掌握的 3 个常用句式
+3. 一个使用提醒
+4. 一个练习建议
+Use short sections with bold headings.`;
+    const result = await generateText(prompt);
+    setAnalysis(result);
+    setIsAnalyzing(false);
+  };
+
+  const formatAnalysisHtml = (value: string) => {
+    const escaped = value
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+    return escaped.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br />');
+  };
+
+  const maskVocabulary = (text: string) => {
+    if (!hideKeywords) return text;
+    let masked = text;
+    currentEpisode.vocabulary.forEach((vocab) => {
+      masked = masked.replace(new RegExp(escapeRegExp(vocab.term), 'gi'), '???');
+    });
+    return masked;
+  };
+
+  const renderTextWithPatterns = (text: string, patternIds?: string[]) => {
+    const patterns = (patternIds || [])
+      .map((id) => currentPatternsById.get(id))
+      .filter((pattern): pattern is PatternItem => Boolean(pattern))
+      .sort((a, b) => b.text.length - a.text.length);
+
+    const ranges: Array<{ start: number; end: number; pattern: PatternItem }> = [];
+    const lower = text.toLowerCase();
+
+    patterns.forEach((pattern) => {
+      const start = lower.indexOf(pattern.text.toLowerCase());
+      if (start < 0) return;
+      const end = start + pattern.text.length;
+      if (ranges.some((range) => start < range.end && end > range.start)) return;
+      ranges.push({ start, end, pattern });
+    });
+
+    if (ranges.length === 0) return maskVocabulary(text);
+    ranges.sort((a, b) => a.start - b.start);
+
+    const parts: React.ReactNode[] = [];
+    let cursor = 0;
+    ranges.forEach((range, index) => {
+      if (range.start > cursor) parts.push(maskVocabulary(text.slice(cursor, range.start)));
+      parts.push(
+        <span
+          key={`${range.pattern.id}-${index}`}
+          className="rounded bg-amber-100 px-1 py-0.5 font-semibold text-amber-900 ring-1 ring-amber-200"
+          title={`${range.pattern.meaningZh} - ${range.pattern.usageZh}`}
+        >
+          {maskVocabulary(text.slice(range.start, range.end))}
+        </span>,
+      );
+      cursor = range.end;
+    });
+    if (cursor < text.length) parts.push(maskVocabulary(text.slice(cursor)));
+
+    return parts;
+  };
+
+  const renderPatternChips = (patternIds?: string[]) => {
+    const patterns = (patternIds || [])
+      .map((id) => currentPatternsById.get(id))
+      .filter((pattern): pattern is PatternItem => Boolean(pattern));
+    if (patterns.length === 0) return null;
+
+    return (
+      <div className="mt-3 flex flex-wrap gap-2 border-t border-gray-100 pt-3">
+        {patterns.map((pattern) => (
+          <span key={pattern.id} className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-1 text-xs font-medium text-amber-800 ring-1 ring-amber-200">
+            <Highlighter size={12} />
+            {pattern.text}
+          </span>
+        ))}
+      </div>
+    );
+  };
+
+  const selectEpisode = (episodeId: string) => {
+    setCurrentEpisodeId(episodeId);
+    setActiveTab('dialogue');
+    setSidebarOpen(false);
+  };
+
+  const progressCount = (episodeId: string) => {
+    const item = progress[episodeId] || {};
+    return [item.viewed, item.patterns, item.speaking, item.quiz].filter(Boolean).length;
+  };
+
+  const stopPlayAll = () => {
+    playAllStoppedRef.current = true;
+    currentPlaybackRef.current?.stop();
+    currentPlaybackRef.current = null;
+    setIsPlayingAll(false);
+    setPlayingLineIndex(null);
+  };
+
+  const playAllDialogue = async () => {
+    if (isPlayingAll) {
+      stopPlayAll();
+      return;
+    }
+
+    playAllStoppedRef.current = false;
+    setIsPlayingAll(true);
+
+    for (let index = 0; index < currentEpisode.dialogue.length; index += 1) {
+      if (playAllStoppedRef.current) break;
+
+      const line = currentEpisode.dialogue[index];
+      setPlayingLineIndex(index);
+      const voice: GeminiVoice = line.speaker === 'A' ? 'Puck' : 'Kore';
+      currentPlaybackRef.current = await playSpeech(line.text, voice, playbackSpeed, { persist: true });
+      await currentPlaybackRef.current?.finished;
+      await new Promise((resolve) => window.setTimeout(resolve, 250));
+    }
+
+    if (!playAllStoppedRef.current) stopPlayAll();
+  };
+
+  const stopSilenceDetection = () => {
+    if (silenceTimerRef.current) {
+      window.clearTimeout(silenceTimerRef.current);
+      silenceTimerRef.current = null;
+    }
+    if (animationFrameRef.current) {
+      window.cancelAnimationFrame(animationFrameRef.current);
+      animationFrameRef.current = null;
+    }
+    silenceSourceRef.current?.disconnect();
+    silenceAnalyserRef.current?.disconnect();
+    silenceSourceRef.current = null;
+    silenceAnalyserRef.current = null;
+    audioContextRef.current?.close().catch(() => undefined);
+    audioContextRef.current = null;
+  };
+
+  const startSilenceDetection = (stream: MediaStream) => {
+    stopSilenceDetection();
+
+    const AudioContextConstructor = window.AudioContext || (window as any).webkitAudioContext;
+    if (!AudioContextConstructor) return;
+
+    const audioContext = new AudioContextConstructor();
+    const source = audioContext.createMediaStreamSource(stream);
+    const analyser = audioContext.createAnalyser();
+    analyser.fftSize = 1024;
+    source.connect(analyser);
+
+    audioContextRef.current = audioContext;
+    silenceSourceRef.current = source;
+    silenceAnalyserRef.current = analyser;
+
+    const data = new Uint8Array(analyser.fftSize);
+    const silenceThreshold = 8;
+    const silenceMs = 3000;
+
+    const detect = () => {
+      analyser.getByteTimeDomainData(data);
+      let total = 0;
+      for (const value of data) {
+        const centered = value - 128;
+        total += centered * centered;
+      }
+      const rms = Math.sqrt(total / data.length);
+
+      if (rms < silenceThreshold) {
+        if (!silenceTimerRef.current) {
+          silenceTimerRef.current = window.setTimeout(() => {
+            stopListening();
+          }, silenceMs);
+        }
+      } else if (silenceTimerRef.current) {
+        window.clearTimeout(silenceTimerRef.current);
+        silenceTimerRef.current = null;
+      }
+
+      animationFrameRef.current = window.requestAnimationFrame(detect);
+    };
+
+    detect();
+  };
+
+  const startListening = async () => {
+    if (!SpeechRecognitionConstructor) {
+      setSpeechSupported(false);
+    }
+
+    speakingPlaybackRef.current?.stop();
+    recordingAudioRef.current?.pause();
+    recognitionRef.current?.stop();
+    if (recorderRef.current?.state === 'recording') recorderRef.current.stop();
+    stopSilenceDetection();
+    isRecordingRef.current = false;
+    setPracticeAttempt('');
+    setInterimAttempt('');
+    if (recordingUrlRef.current) URL.revokeObjectURL(recordingUrlRef.current);
+    recordingUrlRef.current = null;
+    setPracticeRecordingUrl(null);
+    if (SpeechRecognitionConstructor) setSpeechSupported(true);
+
+    let stream: MediaStream | null = null;
+
+    try {
+      if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
+        setRecordingSupported(false);
+      } else {
+        setRecordingSupported(true);
+        stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        const recorder = new MediaRecorder(stream);
+        recordingChunksRef.current = [];
+        recorder.ondataavailable = (event) => {
+          if (event.data.size > 0) recordingChunksRef.current.push(event.data);
+        };
+        recorder.onstop = () => {
+          stopSilenceDetection();
+          stream.getTracks().forEach((track) => track.stop());
+          const blob = new Blob(recordingChunksRef.current, { type: recorder.mimeType || 'audio/webm' });
+          if (blob.size > 0) {
+            const url = URL.createObjectURL(blob);
+            recordingUrlRef.current = url;
+            setPracticeRecordingUrl(url);
+            const audio = new Audio(url);
+            recordingAudioRef.current = audio;
+            audio.play().catch((error) => console.warn('Failed to autoplay recording:', error));
+            if (preferGeminiTranscription) {
+              setIsTranscribing(true);
+              transcribeAudio(blob, practiceLineRef.current.text)
+                .then((text) => {
+                  if (text.trim()) setPracticeAttempt(text.trim());
+                })
+                .finally(() => setIsTranscribing(false));
+            }
+          }
+        };
+        recorderRef.current = recorder;
+        recorder.start();
+        startSilenceDetection(stream);
+      }
+    } catch (error) {
+      console.error('Recording failed:', error);
+      setRecordingSupported(false);
+      setIsListening(false);
+      return;
+    }
+
+    isRecordingRef.current = true;
+    setIsListening(true);
+
+    if (!SpeechRecognitionConstructor) {
+      return;
+    }
+
+    const createRecognition = () => {
+      const recognition = new SpeechRecognitionConstructor();
+      recognition.lang = 'en-US';
+      recognition.interimResults = true;
+      recognition.continuous = false;
+      recognition.onresult = (event) => {
+        const results = Array.from(event.results);
+        const finalTranscript = results
+          .filter((result) => result.isFinal)
+          .map((result) => result[0]?.transcript || '')
+          .join(' ')
+          .trim();
+        const interimTranscript = results
+          .filter((result) => !result.isFinal)
+          .map((result) => result[0]?.transcript || '')
+          .join(' ')
+          .trim();
+
+        if (finalTranscript) {
+          setPracticeAttempt((prev) => mergeTranscript(prev, finalTranscript));
+          setInterimAttempt('');
+          setSpeechRecognitionStatus('Browser recognition captured text');
+        } else if (interimTranscript) {
+          setInterimAttempt(interimTranscript);
+          setSpeechRecognitionStatus('Browser recognition listening');
+        }
+      };
+      recognition.onerror = (event) => {
+        setSpeechRecognitionStatus(`Browser recognition issue: ${event?.error || event?.message || 'unknown'}`);
+      };
+      recognition.onend = () => {
+        if (!isRecordingRef.current) return;
+        setSpeechRecognitionStatus('Browser recognition restarting after pause');
+        window.setTimeout(() => {
+          if (!isRecordingRef.current) return;
+          const nextRecognition = createRecognition();
+          recognitionRef.current = nextRecognition;
+          try {
+            nextRecognition.start();
+          } catch {
+            setSpeechRecognitionStatus('Browser recognition could not restart');
+          }
+        }, 250);
+      };
+      return recognition;
+    };
+
+    const recognition = createRecognition();
+    recognitionRef.current = recognition;
+    isRecordingRef.current = true;
+    setSpeechRecognitionStatus('Browser recognition listening');
+    try {
+      recognition.start();
+    } catch {
+      setSpeechRecognitionStatus('Browser recognition could not start');
+    }
+  };
+
+  const stopListening = () => {
+    isRecordingRef.current = false;
+    recognitionRef.current?.stop();
+    if (recorderRef.current?.state === 'recording') {
+      recorderRef.current.stop();
+    }
+    stopSilenceDetection();
+    setIsListening(false);
+  };
+
+  const nextPracticeLine = () => {
+    recordingAudioRef.current?.pause();
+    setPracticeAttempt('');
+    setInterimAttempt('');
+    if (recordingUrlRef.current) URL.revokeObjectURL(recordingUrlRef.current);
+    recordingUrlRef.current = null;
+    setPracticeRecordingUrl(null);
+    setPracticeIndex((prev) => (prev + 1) % currentEpisode.dialogue.length);
+  };
+
+  const cacheCurrentEpisodeAudio = async () => {
+    if (isCachingAudio) return;
+
+    const items = [
+      ...currentEpisode.dialogue.map((line) => ({
+        text: line.text,
+        voice: (line.speaker === 'A' ? 'Puck' : 'Kore') as GeminiVoice,
+      })),
+      ...currentEpisode.commonPatterns.map((pattern) => ({
+        text: pattern.text,
+        voice: 'Kore' as GeminiVoice,
+      })),
+    ];
+
+    setIsCachingAudio(true);
+    setCacheProgress({ done: 0, total: items.length });
+
+    for (let index = 0; index < items.length; index += 1) {
+      const item = items[index];
+      await generateSpeech(item.text, item.voice, { persist: true });
+      setCacheProgress({ done: index + 1, total: items.length });
+    }
+
+    setIsCachingAudio(false);
+    window.setTimeout(() => setCacheProgress(null), 1800);
+  };
+
+  const answerQuiz = (option: string) => {
+    if (quizChoice) return;
+    setQuizChoice(option);
+  };
+
+  const nextQuiz = () => {
+    setQuizChoice(null);
+    setQuizIndex((prev) => prev + 1);
+  };
+
+  const resetQuiz = () => {
+    setQuizChoice(null);
+    setQuizIndex(0);
+  };
+
+  return (
+    <div className="flex h-screen overflow-hidden bg-slate-50 font-sans text-slate-800">
+      {selectionData && (
+        <TranslationPopup
+          selection={selectionData}
+          onClose={() => {
+            setSelectionData(null);
+            window.getSelection()?.removeAllRanges();
+          }}
+        />
+      )}
+
+      <aside className={`fixed inset-y-0 left-0 z-30 flex w-72 flex-col border-r border-slate-200 bg-white transition-transform duration-300 md:static md:translate-x-0 ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'}`}>
+        <div className="flex items-center justify-between border-b border-slate-100 bg-teal-700 p-5 text-white">
+          <div className="flex items-center gap-2">
+            <BookOpen size={24} />
+            <div>
+              <h1 className="text-lg font-bold leading-tight">EnglishPod Pilot</h1>
+              <p className="text-xs text-teal-100">Episodes 1-10</p>
+            </div>
+          </div>
+          <button onClick={() => setSidebarOpen(false)} className="rounded p-1 hover:bg-teal-600 md:hidden">
+            <X size={22} />
+          </button>
+        </div>
+
+        <div className="flex-1 space-y-2 overflow-y-auto p-4">
+          <div className="px-2 text-xs font-semibold uppercase tracking-wider text-slate-400">试点课程</div>
+          {EPISODES_DATA.map((episode) => {
+            const done = progressCount(episode.id);
+            return (
+              <button
+                key={episode.id}
+                onClick={() => selectEpisode(episode.id)}
+                className={`w-full rounded-md p-3 text-left transition-colors ${
+                  currentEpisodeId === episode.id
+                    ? 'border-l-4 border-teal-600 bg-teal-50 text-teal-800'
+                    : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+                }`}
+              >
+                <div className="mb-1 flex items-center justify-between gap-2">
+                  <span className="rounded bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-600">{episode.id}</span>
+                  <span className="text-[10px] font-bold uppercase text-slate-400">{episode.category}</span>
+                </div>
+                <div className="truncate font-semibold">{episode.title}</div>
+                <div className="mt-2 flex items-center gap-1.5">
+                  {[0, 1, 2, 3].map((index) => (
+                    <span key={index} className={`h-1.5 flex-1 rounded-full ${index < done ? 'bg-teal-500' : 'bg-slate-200'}`} />
+                  ))}
+                    <span className="ml-1 text-[10px] font-semibold text-slate-400">{done}/4</span>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="border-t border-slate-100 bg-slate-50 p-4 text-center text-xs text-slate-400">
+          对话、句式、测验进度保存在本机
+        </div>
+      </aside>
+
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="z-10 flex min-h-16 items-center justify-between gap-3 border-b border-slate-200 bg-white px-4 shadow-sm">
+          <div className="flex min-w-0 items-center gap-3">
+            <button onClick={() => setSidebarOpen(true)} className="rounded-md p-2 text-slate-600 hover:bg-slate-100 md:hidden">
+              <Menu size={24} />
+            </button>
+            <div className="min-w-0">
+              <h2 className="truncate text-base font-bold leading-tight text-slate-900 md:text-lg">{currentEpisode.title}</h2>
+              <p className="truncate text-xs text-slate-500">{currentEpisode.category} · {currentEpisode.commonPatterns.length} common patterns</p>
+            </div>
+          </div>
+
+          <div className="flex min-w-0 shrink-0 items-center gap-2">
+            <div className="hidden items-center rounded-md border border-slate-200 bg-white px-2 py-1 sm:flex">
+              <Gauge size={16} className="mr-1.5 text-slate-400" />
+              <select
+                value={playbackSpeed}
+                onChange={(event) => setPlaybackSpeed(Number(event.target.value))}
+                className="bg-transparent text-sm font-medium text-slate-700 outline-none"
+                title="Playback Speed"
+              >
+                <option value="0.85">0.85x</option>
+                <option value="1">1.0x</option>
+                <option value="1.25">1.25x</option>
+                <option value="1.5">1.5x</option>
+              </select>
+            </div>
+            <nav className="flex max-w-[56vw] items-center gap-1 overflow-x-auto rounded-lg bg-slate-100 p-1">
+              {[
+                ['dialogue', MessageCircle, 'Dialogue'],
+                ['patterns', Highlighter, 'Patterns'],
+                ['vocab', List, 'Vocab'],
+                ['speaking', Mic, 'Speaking'],
+                ['roleplay', Sparkles, 'Roleplay'],
+                ['quiz', GraduationCap, 'Quiz'],
+              ].map(([id, Icon, label]) => (
+                <button
+                  key={id as string}
+                  onClick={() => setActiveTab(id as TabId)}
+                  className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
+                    activeTab === id ? 'bg-white text-teal-700 shadow-sm' : 'text-slate-500 hover:text-slate-800'
+                  }`}
+                >
+                  {React.createElement(Icon as typeof MessageCircle, { size: 17 })}
+                  <span className="hidden lg:inline">{label as string}</span>
+                </button>
+              ))}
+            </nav>
+          </div>
+        </header>
+
+        <main ref={mainRef} className="flex-1 overflow-y-auto p-4 md:p-8">
+          {activeTab === 'dialogue' && (
+            <section className="mx-auto max-w-3xl">
+              <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h3 className="text-xl font-bold text-slate-800">Transcript</h3>
+                  <p className="text-sm text-slate-500">选择任意英文可翻译；黄色为本集常用句式。</p>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    onClick={playAllDialogue}
+                    className={`inline-flex items-center gap-2 rounded-md px-4 py-2 text-sm font-semibold ${
+                      isPlayingAll ? 'bg-rose-600 text-white hover:bg-rose-700' : 'border border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
+                    }`}
+                  >
+                    {isPlayingAll ? <StopCircle size={16} /> : <Play size={16} />}
+                    {isPlayingAll ? 'Stop' : 'Play All'}
+                  </button>
+                  <button
+                    onClick={cacheCurrentEpisodeAudio}
+                    disabled={isCachingAudio}
+                    className="inline-flex items-center gap-2 rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-70"
+                  >
+                    {isCachingAudio ? <Loader2 size={16} className="animate-spin" /> : <Volume2 size={16} />}
+                    {cacheProgress ? `${cacheProgress.done}/${cacheProgress.total}` : 'Cache Audio'}
+                  </button>
+                  <button
+                    onClick={handleAnalysis}
+                    disabled={isAnalyzing}
+                    className="inline-flex items-center gap-2 rounded-md bg-teal-700 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-800 disabled:opacity-70"
+                  >
+                    {isAnalyzing ? <Loader2 size={16} className="animate-spin" /> : <Sparkles size={16} />}
+                    {isAnalyzing ? 'Analyzing...' : 'AI Study Guide'}
+                  </button>
+                  <button
+                    onClick={() => setHideKeywords((value) => !value)}
+                    className={`inline-flex items-center gap-2 rounded-md px-4 py-2 text-sm font-semibold ${
+                      hideKeywords ? 'bg-slate-800 text-white hover:bg-slate-700' : 'border border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
+                    }`}
+                  >
+                    <Star size={16} fill={hideKeywords ? 'currentColor' : 'none'} />
+                    {hideKeywords ? 'Reveal Words' : 'Hide Keywords'}
+                  </button>
+                </div>
+              </div>
+
+              {analysis && (
+                <div className="mb-8 rounded-md border border-teal-100 bg-white p-5 shadow-sm">
+                  <div className="mb-3 flex items-center justify-between">
+                    <h4 className="flex items-center gap-2 font-bold text-slate-800">
+                      <Sparkles className="text-teal-600" size={18} />
+                      AI Study Guide
+                    </h4>
+                    <button onClick={() => setAnalysis(null)} className="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700">
+                      <X size={18} />
+                    </button>
+                  </div>
+                  <div className="rounded-md bg-teal-50 p-4 text-sm leading-7 text-slate-700" dangerouslySetInnerHTML={{ __html: formatAnalysisHtml(analysis) }} />
+                </div>
+              )}
+
+              <div className="space-y-5 pb-10">
+                {currentEpisode.dialogue.map((line, index) => (
+                  <div key={`${currentEpisode.id}-${index}`} className={`flex items-start gap-4 ${line.speaker === 'B' ? 'flex-row-reverse' : ''}`}>
+                    <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full font-bold text-white ${line.speaker === 'A' ? 'bg-sky-600' : 'bg-emerald-600'}`}>
+                      {line.speaker}
+                    </div>
+                    <div className={`group relative max-w-[82%] rounded-md border bg-white p-4 shadow-sm ${
+                      line.speaker === 'A' ? 'rounded-tl-none border-sky-100' : 'rounded-tr-none border-emerald-100'
+                    } ${playingLineIndex === index ? 'ring-2 ring-teal-400' : ''}`}>
+                      <div className={`absolute top-2 ${line.speaker === 'A' ? '-right-11' : '-left-11'}`}>
+                        <AudioPlayerButton
+                          text={line.text}
+                          voice={line.speaker === 'A' ? 'Puck' : 'Kore'}
+                          playbackSpeed={playbackSpeed}
+                          persistAudio
+                          className="bg-white opacity-40 shadow-sm group-hover:opacity-100"
+                        />
+                      </div>
+                      <p className="text-lg leading-relaxed text-slate-800">{renderTextWithPatterns(line.text, line.patternIds)}</p>
+                      {renderPatternChips(line.patternIds)}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {activeTab === 'patterns' && (
+            <section className="mx-auto max-w-4xl">
+              <div className="mb-6">
+                <h3 className="text-xl font-bold text-slate-800">Common Patterns</h3>
+                <p className="text-sm text-slate-500">先理解句式，再回到对话和角色扮演里使用。</p>
+              </div>
+              <div className="grid gap-4 md:grid-cols-2">
+                {currentEpisode.commonPatterns.map((pattern) => (
+                  <article key={pattern.id} className="rounded-md border border-amber-100 bg-white p-5 shadow-sm">
+                    <div className="mb-3 flex items-start justify-between gap-3">
+                      <div>
+                        <h4 className="text-lg font-bold text-amber-900">{pattern.text}</h4>
+                        <p className="mt-1 text-sm font-medium text-slate-700">{pattern.meaningZh}</p>
+                      </div>
+                      <AudioPlayerButton text={pattern.text} voice="Kore" playbackSpeed={playbackSpeed} persistAudio />
+                    </div>
+                    <p className="mb-4 text-sm leading-6 text-slate-600">{pattern.usageZh}</p>
+                    <div className="space-y-2">
+                      {pattern.examples.map((example) => (
+                        <div key={example} className="rounded bg-slate-50 px-3 py-2 text-sm text-slate-700">
+                          {example}
+                        </div>
+                      ))}
+                    </div>
+                    <div className="mt-4 flex flex-wrap gap-2">
+                      {pattern.tags.map((tag) => (
+                        <span key={tag} className="rounded-full bg-amber-50 px-2 py-1 text-xs font-semibold text-amber-700 ring-1 ring-amber-100">
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {activeTab === 'vocab' && (
+            <section className="mx-auto max-w-3xl">
+              <div className="mb-6">
+                <h3 className="text-xl font-bold text-slate-800">Key Vocabulary</h3>
+                <p className="text-sm text-slate-500">掌握这些词组后，再用句式把它们说出来。</p>
+              </div>
+              <div className="grid gap-4">
+                {currentEpisode.vocabulary.map((item: VocabularyItem) => (
+                  <article key={`${item.term}-${item.def}`} className="rounded-md border border-slate-100 bg-white p-4 shadow-sm">
+                    <div className="flex items-start justify-between gap-3">
+                      <div>
+                        <h4 className="text-lg font-bold text-teal-700">{item.term}</h4>
+                        <span className="mt-1 inline-flex rounded-full bg-slate-100 px-2 py-1 text-xs font-semibold text-slate-600">{item.type || 'Phrase'}</span>
+                      </div>
+                      <AudioPlayerButton text={item.term} voice="Kore" playbackSpeed={playbackSpeed} />
+                    </div>
+                    <p className="mt-3 text-sm leading-6 text-slate-600">{item.def}</p>
+                  </article>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {activeTab === 'speaking' && (
+            <section className="mx-auto max-w-3xl">
+              <div className="mb-6">
+                <h3 className="text-xl font-bold text-slate-800">Speaking Practice</h3>
+                <p className="text-sm text-slate-500">先听原句，再跟读。浏览器支持时会自动识别你的朗读并给出匹配度。</p>
+              </div>
+
+              <div className="rounded-md border border-slate-100 bg-white p-6 shadow-sm">
+                <div className="mb-4 flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-3">
+                    <div className={`flex h-10 w-10 items-center justify-center rounded-full font-bold text-white ${practiceLine.speaker === 'A' ? 'bg-sky-600' : 'bg-emerald-600'}`}>
+                      {practiceLine.speaker}
+                    </div>
+                    <div>
+                      <p className="text-sm font-semibold text-slate-500">Line {practiceIndex + 1} of {currentEpisode.dialogue.length}</p>
+                      <p className="text-xs text-slate-400">{currentEpisode.title}</p>
+                    </div>
+                  </div>
+                  <AudioPlayerButton
+                    text={practiceLine.text}
+                    voice={practiceLine.speaker === 'A' ? 'Puck' : 'Kore'}
+                    playbackSpeed={playbackSpeed}
+                    persistAudio
+                    className="bg-teal-50 text-teal-700"
+                  />
+                </div>
+
+                <p className="mb-5 rounded-md bg-slate-50 p-4 text-xl leading-8 text-slate-900">{renderTextWithPatterns(practiceLine.text, practiceLine.patternIds)}</p>
+
+                <div className="mb-4 flex flex-wrap gap-2">
+                  <button
+                    onClick={isListening ? stopListening : startListening}
+                    className={`inline-flex items-center gap-2 rounded-md px-4 py-2 text-sm font-semibold ${
+                      isListening ? 'bg-rose-600 text-white hover:bg-rose-700' : 'bg-teal-700 text-white hover:bg-teal-800'
+                    }`}
+                  >
+                    <Mic size={16} />
+                    {isListening ? 'Stop Listening' : 'Record My Voice'}
+                  </button>
+                  <button onClick={nextPracticeLine} className="inline-flex items-center gap-2 rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">
+                    Next Line <ChevronRight size={16} />
+                  </button>
+                  <label className="inline-flex items-center gap-2 rounded-md border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-700">
+                    <input
+                      type="checkbox"
+                      checked={preferGeminiTranscription}
+                      onChange={(event) => setPreferGeminiTranscription(event.target.checked)}
+                      className="h-4 w-4 accent-teal-700"
+                    />
+                    Gemini transcript
+                  </label>
+                </div>
+
+                <div className="mb-4 rounded-md bg-slate-50 px-3 py-2 text-xs text-slate-500">
+                  {speechRecognitionStatus}
+                </div>
+
+                {!speechSupported && (
+                  <div className="mb-4 rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
+                    当前浏览器不支持语音识别。你可以手动输入自己的跟读内容来做文本对照。
+                  </div>
+                )}
+
+                {!recordingSupported && (
+                  <div className="mb-4 rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
+                    当前浏览器没有开放录音权限，无法保存你的跟读录音。请允许麦克风权限后再试。
+                  </div>
+                )}
+
+                {practiceRecordingUrl && (
+                  <div className="mb-4 rounded-md border border-teal-100 bg-teal-50 p-4">
+                    <div className="mb-2 flex items-center justify-between gap-3">
+                      <span className="text-sm font-semibold text-teal-900">My recording</span>
+                      <span className="text-xs text-teal-700">可回放刚才的跟读</span>
+                    </div>
+                    <audio controls src={practiceRecordingUrl} className="w-full" />
+                  </div>
+                )}
+
+                <div className="mb-2 flex items-center gap-2">
+                  <label className="block text-sm font-semibold text-slate-600">My attempt</label>
+                  {isTranscribing && (
+                    <span className="inline-flex items-center gap-1 text-xs font-medium text-teal-700">
+                      <Loader2 size={12} className="animate-spin" />
+                      Transcribing...
+                    </span>
+                  )}
+                </div>
+                <textarea
+                  value={interimAttempt ? `${practiceAttempt}${practiceAttempt ? ' ' : ''}${interimAttempt}` : practiceAttempt}
+                  onChange={(event) => setPracticeAttempt(event.target.value)}
+                  placeholder="Your spoken text will appear here, or type it manually..."
+                  className="min-h-24 w-full rounded-md border border-slate-300 bg-white p-3 text-slate-900 outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-100"
+                />
+
+                {practiceScore !== null && (
+                  <div className="mt-4 rounded-md border border-slate-100 bg-slate-50 p-4">
+                    <div className="mb-2 flex items-center justify-between text-sm">
+                      <span className="font-semibold text-slate-700">Match score</span>
+                      <span className={`font-bold ${practiceScore >= 80 ? 'text-emerald-700' : practiceScore >= 55 ? 'text-amber-700' : 'text-rose-700'}`}>
+                        {practiceScore}%
+                      </span>
+                    </div>
+                    <div className="h-2 overflow-hidden rounded-full bg-slate-200">
+                      <div className={`h-full ${practiceScore >= 80 ? 'bg-emerald-600' : practiceScore >= 55 ? 'bg-amber-500' : 'bg-rose-500'}`} style={{ width: `${practiceScore}%` }} />
+                    </div>
+                    <p className="mt-3 text-sm text-slate-600">
+                      {practiceScore >= 80 ? '很接近原句，可以继续下一句。' : practiceScore >= 55 ? '大意接近，建议再听一遍重点句式。' : '差距较大，先慢速听一句再跟读。'}
+                    </p>
+                  </div>
+                )}
+              </div>
+            </section>
+          )}
+
+          {activeTab === 'roleplay' && (
+            <RoleplayInterface
+              episode={currentEpisode}
+              roleplayState={roleplayState}
+              setRoleplayState={setRoleplayState}
+              playbackSpeed={playbackSpeed}
+            />
+          )}
+
+          {activeTab === 'quiz' && (
+            <section className="mx-auto flex min-h-full max-w-2xl flex-col justify-center">
+              <div className="mb-8 text-center">
+                <h3 className="text-2xl font-bold text-slate-800">Vocabulary + Pattern Quiz</h3>
+                <p className="mt-2 text-sm text-slate-500">
+                  {quizComplete ? '本集测验已完成' : `Question ${quizIndex + 1} of ${quizItems.length}`}
+                </p>
+                <div className="mt-4 h-2 overflow-hidden rounded-full bg-slate-200">
+                  <div className="h-full bg-teal-600 transition-all duration-300" style={{ width: `${quizComplete ? 100 : progressPercent}%` }} />
+                </div>
+              </div>
+
+              {!quizComplete && activeQuizItem && (
+                <div className="rounded-md border border-slate-100 bg-white p-6 shadow-sm">
+                  <div className="mb-2 inline-flex rounded-full bg-slate-100 px-2 py-1 text-xs font-bold uppercase text-slate-500">
+                    {activeQuizItem.kind === 'vocab' ? 'Vocabulary' : 'Pattern'} · {activeQuizItem.detail}
+                  </div>
+                  <p className="mb-6 min-h-16 text-xl font-semibold leading-8 text-slate-800">{activeQuizItem.prompt}</p>
+                  <div className="space-y-3">
+                    {activeQuizItem.options.map((option) => {
+                      const selected = quizChoice === option;
+                      const correct = option === activeQuizItem.answer;
+                      return (
+                        <button
+                          key={option}
+                          onClick={() => answerQuiz(option)}
+                          className={`w-full rounded-md border p-4 text-left transition-colors ${
+                            quizChoice
+                              ? correct
+                                ? 'border-emerald-500 bg-emerald-50 text-emerald-800'
+                                : selected
+                                  ? 'border-rose-500 bg-rose-50 text-rose-800'
+                                  : 'border-slate-200 bg-white text-slate-500'
+                              : 'border-slate-200 bg-white text-slate-700 hover:border-teal-300 hover:bg-teal-50'
+                          }`}
+                        >
+                          {option}
+                          {quizChoice && correct && <CheckCircle className="ml-2 inline h-4 w-4" />}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  {quizChoice && (
+                    <button onClick={nextQuiz} className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-md bg-teal-700 px-4 py-3 font-bold text-white hover:bg-teal-800">
+                      Next <ChevronRight size={18} />
+                    </button>
+                  )}
+                </div>
+              )}
+
+              {quizComplete && (
+                <div className="rounded-md border border-emerald-100 bg-white p-8 text-center shadow-sm">
+                  <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-emerald-100 text-emerald-700">
+                    <CheckCircle size={34} />
+                  </div>
+                  <h4 className="mb-2 text-2xl font-bold text-slate-800">Quiz Complete</h4>
+                  <p className="mb-6 text-slate-600">词汇和常用句式都已经复习过一轮。</p>
+                  <button onClick={resetQuiz} className="inline-flex items-center gap-2 rounded-md bg-teal-700 px-5 py-3 font-bold text-white hover:bg-teal-800">
+                    <RefreshCw size={18} />
+                    Restart Quiz
+                  </button>
+                </div>
+              )}
+            </section>
+          )}
+        </main>
+      </div>
+    </div>
+  );
+}
