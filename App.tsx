@@ -706,6 +706,10 @@ Use short sections with bold headings.`;
         text: pattern.text,
         voice: 'Kore' as GeminiVoice,
       })),
+      ...currentEpisode.vocabulary.map((item) => ({
+        text: item.term,
+        voice: 'Kore' as GeminiVoice,
+      })),
     ];
 
     setIsCachingAudio(true);
@@ -987,7 +991,7 @@ Use short sections with bold headings.`;
                         <h4 className="text-lg font-bold text-teal-700">{item.term}</h4>
                         <span className="mt-1 inline-flex rounded-full bg-slate-100 px-2 py-1 text-xs font-semibold text-slate-600">{item.type || 'Phrase'}</span>
                       </div>
-                      <AudioPlayerButton text={item.term} voice="Kore" playbackSpeed={playbackSpeed} />
+                      <AudioPlayerButton text={item.term} voice="Kore" playbackSpeed={playbackSpeed} persistAudio />
                     </div>
                     <p className="mt-3 text-sm leading-6 text-slate-600">{item.def}</p>
                   </article>

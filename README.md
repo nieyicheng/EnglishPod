@@ -6,7 +6,7 @@ Local English learning app for the first 10 EnglishPod episodes.
 
 - Dialogue study with per-line playback and common pattern highlights
 - Full-dialogue playback with line highlighting
-- Persistent local audio cache for dialogue and pattern audio after first playback
+- Persistent local audio cache for dialogue, pattern, and vocabulary audio after first playback
 - Common pattern cards with Chinese explanations, usage notes, and examples
 - Vocabulary review
 - Speaking practice with browser speech recognition when available
@@ -31,4 +31,4 @@ Local English learning app for the first 10 EnglishPod episodes.
 
 3. Open `http://127.0.0.1:3000`.
 
-Static dialogue, pattern, vocabulary, speaking practice, and quiz content works without an API key. Audio playback uses Gemini TTS when `GEMINI_API_KEY` is available and automatically falls back to the browser's built-in English voice when it is not. Dialogue and pattern Gemini audio is saved in the browser's local IndexedDB cache after first playback, or by clicking `Cache Audio` in the dialogue tab. Roleplay audio is not saved because every response is different. AI study guide, translation, and roleplay require `GEMINI_API_KEY`.
+Static dialogue, pattern, vocabulary, speaking practice, and quiz content works without an API key. Audio playback uses Gemini TTS when `GEMINI_API_KEY` is available and automatically falls back to the browser's built-in English voice when it is not. Dialogue, pattern, and vocabulary Gemini audio is saved in the browser's local IndexedDB cache after first playback, or by clicking `Cache Audio` in the dialogue tab. Roleplay audio is not saved because every response is different. AI study guide, translation, and roleplay require `GEMINI_API_KEY`.
