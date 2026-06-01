@@ -153,7 +153,8 @@ export default function EnglishPodApp() {
   const [playbackSpeed, setPlaybackSpeed] = useState(1);
   const [progress, setProgress] = useState<ProgressMap>(() => loadProgress());
   const [quizIndex, setQuizIndex] = useState(0);
-  const [quizChoice, setQuizChoice] = useState<string | null>(null);
+  const [wrongQuizChoices, setWrongQuizChoices] = useState<string[]>([]);
+  const [correctQuizChoice, setCorrectQuizChoice] = useState<string | null>(null);
   const [isPlayingAll, setIsPlayingAll] = useState(false);
   const [playingLineIndex, setPlayingLineIndex] = useState<number | null>(null);
   const [practiceIndex, setPracticeIndex] = useState(0);
@@ -221,7 +222,8 @@ export default function EnglishPodApp() {
   useEffect(() => {
     setAnalysis(null);
     setQuizIndex(0);
-    setQuizChoice(null);
+    setWrongQuizChoices([]);
+    setCorrectQuizChoice(null);
     setPracticeIndex(0);
     setPracticeAttempt('');
     if (recordingUrlRef.current) URL.revokeObjectURL(recordingUrlRef.current);
@@ -726,17 +728,24 @@ Use short sections with bold headings.`;
   };
 
   const answerQuiz = (option: string) => {
-    if (quizChoice) return;
-    setQuizChoice(option);
-  };
+    if (!activeQuizItem || correctQuizChoice) return;
 
-  const nextQuiz = () => {
-    setQuizChoice(null);
-    setQuizIndex((prev) => prev + 1);
+    if (option === activeQuizItem.answer) {
+      setCorrectQuizChoice(option);
+      window.setTimeout(() => {
+        setWrongQuizChoices([]);
+        setCorrectQuizChoice(null);
+        setQuizIndex((prev) => prev + 1);
+      }, 650);
+      return;
+    }
+
+    setWrongQuizChoices((prev) => (prev.includes(option) ? prev : [...prev, option]));
   };
 
   const resetQuiz = () => {
-    setQuizChoice(null);
+    setWrongQuizChoices([]);
+    setCorrectQuizChoice(null);
     setQuizIndex(0);
   };
 
@@ -1144,33 +1153,27 @@ Use short sections with bold headings.`;
                   <p className="mb-6 min-h-16 text-xl font-semibold leading-8 text-slate-800">{activeQuizItem.prompt}</p>
                   <div className="space-y-3">
                     {activeQuizItem.options.map((option) => {
-                      const selected = quizChoice === option;
+                      const selectedWrong = wrongQuizChoices.includes(option);
+                      const selectedCorrect = correctQuizChoice === option;
                       const correct = option === activeQuizItem.answer;
                       return (
                         <button
                           key={option}
                           onClick={() => answerQuiz(option)}
                           className={`w-full rounded-md border p-4 text-left transition-colors ${
-                            quizChoice
-                              ? correct
-                                ? 'border-emerald-500 bg-emerald-50 text-emerald-800'
-                                : selected
-                                  ? 'border-rose-500 bg-rose-50 text-rose-800'
-                                  : 'border-slate-200 bg-white text-slate-500'
-                              : 'border-slate-200 bg-white text-slate-700 hover:border-teal-300 hover:bg-teal-50'
+                            selectedCorrect
+                              ? 'border-emerald-500 bg-emerald-50 text-emerald-800'
+                              : selectedWrong
+                                ? 'border-rose-500 bg-rose-50 text-rose-800'
+                                : 'border-slate-200 bg-white text-slate-700 hover:border-teal-300 hover:bg-teal-50'
                           }`}
                         >
                           {option}
-                          {quizChoice && correct && <CheckCircle className="ml-2 inline h-4 w-4" />}
+                          {selectedCorrect && correct && <CheckCircle className="ml-2 inline h-4 w-4" />}
                         </button>
                       );
                     })}
                   </div>
-                  {quizChoice && (
-                    <button onClick={nextQuiz} className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-md bg-teal-700 px-4 py-3 font-bold text-white hover:bg-teal-800">
-                      Next <ChevronRight size={18} />
-                    </button>
-                  )}
                 </div>
               )}
 
