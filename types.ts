@@ -8,6 +8,7 @@ export interface VocabularyItem {
   term: string;
   type: string;
   def: string;
+  dialogueForms?: string[];
 }
 
 export interface Episode {
@@ -17,6 +18,7 @@ export interface Episode {
   description: string;
   dialogue: DialogueLine[];
   vocabulary: VocabularyItem[];
+  supplementaryVocabulary?: VocabularyItem[];
   commonPatterns: PatternItem[];
 }
 

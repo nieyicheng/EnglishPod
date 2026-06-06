@@ -1,14 +1,14 @@
 # EnglishPod Pilot
 
-Local English learning app for the first 10 EnglishPod episodes.
+Local English learning app for the first 20 EnglishPod episodes.
 
 ## What is included
 
-- Dialogue study with per-line playback and common pattern highlights
+- Dialogue study with per-line playback, common pattern highlights, and clickable key vocabulary highlights for Episodes 11-20
 - Full-dialogue playback with line highlighting
 - Persistent local audio cache for dialogue, pattern, and vocabulary audio after first playback
 - Common pattern cards with Chinese explanations, usage notes, and examples
-- Vocabulary review
+- Key and supplementary vocabulary review
 - Speaking practice with browser speech recognition when available
 - AI roleplay for character A/B practice
 - Mixed vocabulary and pattern quiz

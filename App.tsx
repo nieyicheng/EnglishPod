@@ -23,7 +23,7 @@ import {
   X,
 } from 'lucide-react';
 import { EPISODES_DATA } from './constants';
-import { AudioPlayerButton, RoleplayInterface, RoleplayState, TranslationPopup } from './components/Components';
+import { AudioPlayerButton, RoleplayInterface, RoleplayState, TranslationPopup, VocabularyPopup } from './components/Components';
 import { PatternItem, SelectionData, VocabularyItem } from './types';
 import { GeminiVoice, generateSpeech, generateText, playSpeech, SpeechPlayback } from './services/geminiService';
 
@@ -178,6 +178,10 @@ export default function EnglishPodApp() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [hideKeywords, setHideKeywords] = useState(false);
   const [selectionData, setSelectionData] = useState<SelectionData | null>(null);
+  const [vocabularyPopup, setVocabularyPopup] = useState<{
+    item: VocabularyItem;
+    rect: { top: number; bottom: number; left: number };
+  } | null>(null);
   const [analysis, setAnalysis] = useState<string | null>(null);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [playbackSpeed, setPlaybackSpeed] = useState(1);
@@ -213,6 +217,14 @@ export default function EnglishPodApp() {
     () => new Map(currentEpisode.commonPatterns.map((pattern) => [pattern.id, pattern])),
     [currentEpisode],
   );
+  const allVocabulary = useMemo(
+    () => [...currentEpisode.vocabulary, ...(currentEpisode.supplementaryVocabulary || [])],
+    [currentEpisode],
+  );
+  const highlightedVocabulary = useMemo(() => {
+    const episodeNumber = Number(currentEpisode.id.slice(1));
+    return episodeNumber >= 11 && episodeNumber <= 20 ? currentEpisode.vocabulary : [];
+  }, [currentEpisode]);
   const mainRef = useRef<HTMLElement | null>(null);
   const playAllStoppedRef = useRef(false);
   const currentPlaybackRef = useRef<SpeechPlayback | null>(null);
@@ -258,6 +270,7 @@ export default function EnglishPodApp() {
     );
 
     setAnalysis(null);
+    setVocabularyPopup(null);
     setQuizIndex(0);
     setWrongQuizChoices([]);
     setCorrectQuizChoice(null);
@@ -310,6 +323,12 @@ export default function EnglishPodApp() {
   }, []);
 
   useEffect(() => {
+    const closeVocabularyPopup = () => setVocabularyPopup(null);
+    document.addEventListener('mousedown', closeVocabularyPopup);
+    return () => document.removeEventListener('mousedown', closeVocabularyPopup);
+  }, []);
+
+  useEffect(() => {
     return () => {
       stopSilenceDetection();
       recorderRef.current?.stream.getTracks().forEach((track) => track.stop());
@@ -319,8 +338,8 @@ export default function EnglishPodApp() {
   }, []);
 
   const quizItems = useMemo<QuizItem[]>(() => {
-    const vocabItems = currentEpisode.vocabulary.map((item) => {
-      const others = currentEpisode.vocabulary.filter((candidate) => candidate.term !== item.term);
+    const vocabItems = allVocabulary.map((item) => {
+      const others = allVocabulary.filter((candidate) => candidate.term !== item.term);
       return {
         kind: 'vocab' as const,
         prompt: item.def,
@@ -342,7 +361,7 @@ export default function EnglishPodApp() {
     });
 
     return shuffle([...vocabItems, ...patternItems]);
-  }, [currentEpisode]);
+  }, [allVocabulary, currentEpisode]);
 
   const activeQuizItem = quizItems[quizIndex];
   const quizComplete = quizIndex >= quizItems.length;
@@ -443,7 +462,9 @@ Use short sections with bold headings.`;
     if (!hideKeywords) return text;
     let masked = text;
     currentEpisode.vocabulary.forEach((vocab) => {
-      masked = masked.replace(new RegExp(escapeRegExp(vocab.term), 'gi'), '???');
+      [vocab.term, ...(vocab.dialogueForms || [])].forEach((form) => {
+        masked = masked.replace(new RegExp(escapeRegExp(form), 'gi'), '???');
+      });
     });
     return masked;
   };
@@ -454,16 +475,48 @@ Use short sections with bold headings.`;
       .filter((pattern): pattern is PatternItem => Boolean(pattern))
       .sort((a, b) => b.text.length - a.text.length);
 
-    const ranges: Array<{ start: number; end: number; pattern: PatternItem }> = [];
+    type HighlightRange =
+      | { start: number; end: number; kind: 'pattern'; pattern: PatternItem }
+      | { start: number; end: number; kind: 'vocabulary'; vocabulary: VocabularyItem };
+
+    const ranges: HighlightRange[] = [];
     const lower = text.toLowerCase();
+    const overlapsExistingRange = (start: number, end: number) => ranges.some((range) => start < range.end && end > range.start);
+    const hasWordBoundaries = (start: number, end: number) => {
+      const before = start > 0 ? lower[start - 1] : '';
+      const after = end < lower.length ? lower[end] : '';
+      return !/[a-z0-9]/.test(before) && !/[a-z0-9]/.test(after);
+    };
 
     patterns.forEach((pattern) => {
-      const start = lower.indexOf(pattern.text.toLowerCase());
-      if (start < 0) return;
-      const end = start + pattern.text.length;
-      if (ranges.some((range) => start < range.end && end > range.start)) return;
-      ranges.push({ start, end, pattern });
+      const form = pattern.text.toLowerCase();
+      let start = lower.indexOf(form);
+      while (start >= 0) {
+        const end = start + form.length;
+        if (!overlapsExistingRange(start, end)) ranges.push({ start, end, kind: 'pattern', pattern });
+        start = lower.indexOf(form, start + form.length);
+      }
     });
+
+    highlightedVocabulary
+      .flatMap((vocabulary) =>
+        [vocabulary.term, ...(vocabulary.dialogueForms || [])].map((form) => ({
+          vocabulary,
+          form,
+        })),
+      )
+      .sort((a, b) => b.form.length - a.form.length)
+      .forEach(({ vocabulary, form }) => {
+        const lowerForm = form.toLowerCase();
+        let start = lower.indexOf(lowerForm);
+        while (start >= 0) {
+          const end = start + lowerForm.length;
+          if (hasWordBoundaries(start, end) && !overlapsExistingRange(start, end)) {
+            ranges.push({ start, end, kind: 'vocabulary', vocabulary });
+          }
+          start = lower.indexOf(lowerForm, start + lowerForm.length);
+        }
+      });
 
     if (ranges.length === 0) return maskVocabulary(text);
     ranges.sort((a, b) => a.start - b.start);
@@ -472,15 +525,44 @@ Use short sections with bold headings.`;
     let cursor = 0;
     ranges.forEach((range, index) => {
       if (range.start > cursor) parts.push(maskVocabulary(text.slice(cursor, range.start)));
-      parts.push(
-        <span
-          key={`${range.pattern.id}-${index}`}
-          className="rounded bg-amber-100 px-1 py-0.5 font-semibold text-amber-900 ring-1 ring-amber-200"
-          title={`${range.pattern.meaningZh} - ${range.pattern.usageZh}`}
-        >
-          {maskVocabulary(text.slice(range.start, range.end))}
-        </span>,
-      );
+      const highlightedText = text.slice(range.start, range.end);
+
+      if (range.kind === 'pattern') {
+        parts.push(
+          <span
+            key={`${range.pattern.id}-${index}`}
+            className="rounded bg-amber-100 px-1 py-0.5 font-semibold text-amber-900 ring-1 ring-amber-200"
+            title={`${range.pattern.meaningZh} - ${range.pattern.usageZh}`}
+          >
+            {maskVocabulary(highlightedText)}
+          </span>,
+        );
+      } else if (hideKeywords) {
+        parts.push(
+          <span key={`${range.vocabulary.term}-${index}`} className="rounded bg-teal-100 px-1 py-0.5 font-semibold text-teal-900 ring-1 ring-teal-200">
+            ???
+          </span>,
+        );
+      } else {
+        parts.push(
+          <button
+            key={`${range.vocabulary.term}-${index}`}
+            type="button"
+            className="rounded bg-teal-100 px-1 py-0.5 font-semibold text-teal-900 ring-1 ring-teal-200 hover:bg-teal-200 focus:outline-none focus:ring-2 focus:ring-teal-500"
+            title={`${range.vocabulary.type}: ${range.vocabulary.def}`}
+            onClick={(event) => {
+              event.stopPropagation();
+              const rect = event.currentTarget.getBoundingClientRect();
+              setVocabularyPopup({
+                item: range.vocabulary,
+                rect: { top: rect.top, bottom: rect.bottom, left: rect.left },
+              });
+            }}
+          >
+            {highlightedText}
+          </button>,
+        );
+      }
       cursor = range.end;
     });
     if (cursor < text.length) parts.push(maskVocabulary(text.slice(cursor)));
@@ -897,6 +979,10 @@ Use short sections with bold headings.`;
         text: item.term,
         voice: 'Kore' as GeminiVoice,
       })),
+      ...(currentEpisode.supplementaryVocabulary || []).map((item) => ({
+        text: item.term,
+        voice: 'Kore' as GeminiVoice,
+      })),
     ];
 
     setIsCachingAudio(true);
@@ -945,6 +1031,14 @@ Use short sections with bold headings.`;
           }}
         />
       )}
+      {vocabularyPopup && (
+        <VocabularyPopup
+          item={vocabularyPopup.item}
+          rect={vocabularyPopup.rect}
+          playbackSpeed={playbackSpeed}
+          onClose={() => setVocabularyPopup(null)}
+        />
+      )}
 
       <aside className={`fixed inset-y-0 left-0 z-30 flex w-72 flex-col border-r border-slate-200 bg-white transition-transform duration-300 md:static md:translate-x-0 ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'}`}>
         <div className="flex items-center justify-between border-b border-slate-100 bg-teal-700 p-5 text-white">
@@ -952,7 +1046,7 @@ Use short sections with bold headings.`;
             <BookOpen size={24} />
             <div>
               <h1 className="text-lg font-bold leading-tight">EnglishPod Pilot</h1>
-              <p className="text-xs text-teal-100">Episodes 1-10</p>
+              <p className="text-xs text-teal-100">Episodes 1-20</p>
             </div>
           </div>
           <button onClick={() => setSidebarOpen(false)} className="rounded p-1 hover:bg-teal-600 md:hidden">
@@ -1052,7 +1146,7 @@ Use short sections with bold headings.`;
               <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <h3 className="text-xl font-bold text-slate-800">Transcript</h3>
-                  <p className="text-sm text-slate-500">选择任意英文可翻译；黄色为本集常用句式。</p>
+                  <p className="text-sm text-slate-500">选择任意英文可翻译；黄色为常用句式，青绿色为 Key Vocabulary。</p>
                 </div>
                 <div className="flex flex-wrap gap-2">
                   <button
@@ -1173,24 +1267,43 @@ Use short sections with bold headings.`;
 
           {activeTab === 'vocab' && (
             <section className="mx-auto max-w-3xl">
-              <div className="mb-6">
-                <h3 className="text-xl font-bold text-slate-800">Key Vocabulary</h3>
-                <p className="text-sm text-slate-500">掌握这些词组后，再用句式把它们说出来。</p>
-              </div>
-              <div className="grid gap-4">
-                {currentEpisode.vocabulary.map((item: VocabularyItem) => (
-                  <article key={`${item.term}-${item.def}`} className="rounded-md border border-slate-100 bg-white p-4 shadow-sm">
-                    <div className="flex items-start justify-between gap-3">
-                      <div>
-                        <h4 className="text-lg font-bold text-teal-700">{item.term}</h4>
-                        <span className="mt-1 inline-flex rounded-full bg-slate-100 px-2 py-1 text-xs font-semibold text-slate-600">{item.type || 'Phrase'}</span>
-                      </div>
-                      <AudioPlayerButton text={item.term} voice="Kore" playbackSpeed={playbackSpeed} persistAudio />
+              {[
+                {
+                  title: 'Key Vocabulary',
+                  description: '本集核心词汇，优先掌握并尝试在对话中使用。',
+                  items: currentEpisode.vocabulary,
+                  accent: 'text-teal-700',
+                },
+                {
+                  title: 'Supplementary Vocabulary',
+                  description: '教材补充词汇，用于扩展同一场景下的表达。',
+                  items: currentEpisode.supplementaryVocabulary || [],
+                  accent: 'text-sky-700',
+                },
+              ].map((group) =>
+                group.items.length > 0 ? (
+                  <div key={group.title} className="mb-10 last:mb-0">
+                    <div className="mb-5">
+                      <h3 className="text-xl font-bold text-slate-800">{group.title}</h3>
+                      <p className="text-sm text-slate-500">{group.description}</p>
                     </div>
-                    <p className="mt-3 text-sm leading-6 text-slate-600">{item.def}</p>
-                  </article>
-                ))}
-              </div>
+                    <div className="grid gap-4">
+                      {group.items.map((item: VocabularyItem) => (
+                        <article key={`${group.title}-${item.term}-${item.def}`} className="rounded-md border border-slate-100 bg-white p-4 shadow-sm">
+                          <div className="flex items-start justify-between gap-3">
+                            <div>
+                              <h4 className={`text-lg font-bold ${group.accent}`}>{item.term}</h4>
+                              <span className="mt-1 inline-flex rounded-full bg-slate-100 px-2 py-1 text-xs font-semibold text-slate-600">{item.type || 'Phrase'}</span>
+                            </div>
+                            <AudioPlayerButton text={item.term} voice="Kore" playbackSpeed={playbackSpeed} persistAudio />
+                          </div>
+                          <p className="mt-3 text-sm leading-6 text-slate-600">{item.def}</p>
+                        </article>
+                      ))}
+                    </div>
+                  </div>
+                ) : null,
+              )}
             </section>
           )}
 

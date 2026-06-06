@@ -2261,5 +2261,665 @@ export const EPISODES_DATA: Episode[] = [
         ]
       }
     ]
+  },
+  {
+    "id": "C0011",
+    "title": "New Guy in Town",
+    "category": "Daily Life",
+    "description": "",
+    "dialogue": [
+      {
+        "speaker": "A",
+        "text": "Oh, I don't know if you heard, but someone moved into that old house down the road."
+      },
+      {
+        "speaker": "B",
+        "text": "Yeah, I know. I met the owner of the house yesterday as he was moving in. His name is Armand."
+      },
+      {
+        "speaker": "A",
+        "text": "Really? What's he like? You have to fill me in."
+      },
+      {
+        "speaker": "B",
+        "text": "Actually, he's a bit strange. I don't know... I've got a bad feeling about him."
+      },
+      {
+        "speaker": "A",
+        "text": "Really? Why?"
+      },
+      {
+        "speaker": "B",
+        "text": "Well, yesterday I brought over a housewarming gift, but Armand started acting really weird, and then he practically kicked me out! I tried to, sort of, peek into his house, but everything was so dark inside that I couldn't really get a good look."
+      },
+      {
+        "speaker": "A",
+        "text": "Well, you'll never guess what I saw this morning. A delivery truck pulled into his driveway, and it dropped off a long, rectangular box. It almost looked like a coffin!"
+      },
+      {
+        "speaker": "B",
+        "text": "You see! Why would he..."
+      },
+      {
+        "speaker": "C",
+        "text": "Hello ladies..."
+      },
+      {
+        "speaker": "B",
+        "text": "Ah, Armand! You scared the heck out of me! This is my friend Doris."
+      },
+      {
+        "speaker": "C",
+        "text": "A pleasure to meet you... If you are not doing anything tonight, I would like to have you both for dinner. I mean... I would like to have you both over for dinner."
+      }
+    ],
+    "vocabulary": [
+      { "term": "I don't know if you heard", "type": "Phrase", "def": "used to introduce a piece of information or news" },
+      { "term": "fill me in", "type": "Phrasal verb", "def": "tell me the details about something" },
+      { "term": "a bad feeling", "type": "Phrase", "def": "a sense that something bad may happen" },
+      { "term": "weird", "type": "Adjective", "def": "strange or unusual" },
+      { "term": "kick out", "type": "Phrasal verb", "def": "force someone to leave a place", "dialogueForms": ["kicked me out"] },
+      { "term": "creep me out", "type": "Phrasal verb", "def": "make me feel uncomfortable or frightened" },
+      { "term": "you'll never guess", "type": "Phrase", "def": "used to introduce surprising news" },
+      { "term": "scare the heck out of me", "type": "Phrase", "def": "frighten me very badly", "dialogueForms": ["scared the heck out of me"] }
+    ],
+    "supplementaryVocabulary": [
+      { "term": "bizarre", "type": "Adjective", "def": "very strange or unusual" },
+      { "term": "creepy", "type": "Adjective", "def": "strange or frightening in a way that makes people nervous" },
+      { "term": "vampire", "type": "Noun", "def": "a mythical dead person who drinks the blood of living people" },
+      { "term": "have you heard", "type": "Phrase", "def": "used to introduce gossip or news" },
+      { "term": "guess what", "type": "Phrase", "def": "used to introduce interesting or surprising information" }
+    ],
+    "commonPatterns": []
+  },
+  {
+    "id": "C0012",
+    "title": "Cleaning the House",
+    "category": "Daily Life",
+    "description": "",
+    "dialogue": [
+      {
+        "speaker": "A",
+        "text": "Honey, the house is such a mess! I need you to help me tidy up a bit. My boss and her husband are coming over for dinner and the house needs to be spotless!"
+      },
+      {
+        "speaker": "B",
+        "text": "I'm in the middle of something right now. I'll be there in a second."
+      },
+      {
+        "speaker": "A",
+        "text": "This can't wait! I need your help now!"
+      },
+      {
+        "speaker": "B",
+        "text": "Alright, alright. I'm coming."
+      },
+      {
+        "speaker": "A",
+        "text": "Ok, here's a list of chores we need to get done. I'll do the dishes and get all the groceries for tonight. You can sweep and mop the floors. Oh, and the furniture needs to be dusted."
+      },
+      {
+        "speaker": "B",
+        "text": "You know what, I have to pick something up at the mall, so why don't you clean the floors and I'll go to the supermarket and get all the groceries."
+      },
+      {
+        "speaker": "A",
+        "text": "Sure that's fine. Here is the list of all the things you need to get. Don't forget anything! And can you pick up a bottle of wine on your way home?"
+      },
+      {
+        "speaker": "B",
+        "text": "Hey, honey I'm back. Wow, the house looks really good!"
+      },
+      {
+        "speaker": "A",
+        "text": "Great! Can you set the table?"
+      },
+      {
+        "speaker": "B",
+        "text": "Just a sec, I'm just gonna vacuum this rug real fast."
+      },
+      {
+        "speaker": "A",
+        "text": "Wait! Don't turn it on..."
+      }
+    ],
+    "vocabulary": [
+      { "term": "such a mess", "type": "Phrase", "def": "very dirty, untidy, or disorganized" },
+      { "term": "tidy up", "type": "Phrasal verb", "def": "put things in their proper places and make an area neat" },
+      { "term": "spotless", "type": "Adjective", "def": "perfectly clean" },
+      { "term": "in the middle of something", "type": "Phrase", "def": "busy doing something at the moment" },
+      { "term": "chores", "type": "Plural noun", "def": "routine tasks, especially jobs around the house" },
+      { "term": "groceries", "type": "Plural noun", "def": "food and household supplies bought at a store" }
+    ],
+    "supplementaryVocabulary": [
+      { "term": "spring cleaning", "type": "Phrase", "def": "a careful and thorough cleaning of a home, traditionally done in spring" },
+      { "term": "immaculate", "type": "Adjective", "def": "perfectly clean and neat" },
+      { "term": "do the laundry", "type": "Phrase", "def": "wash and dry dirty clothes" },
+      { "term": "dish detergent", "type": "Noun", "def": "soap used to wash dishes and kitchen utensils" },
+      { "term": "trash", "type": "Uncountable noun", "def": "waste material or garbage, especially in American English" },
+      { "term": "rubbish", "type": "Uncountable noun", "def": "waste material or garbage, especially in British English" }
+    ],
+    "commonPatterns": []
+  },
+  {
+    "id": "C0013",
+    "title": "Out Of Control Spending",
+    "category": "The Office",
+    "description": "",
+    "dialogue": [
+      {
+        "speaker": "A",
+        "text": "OK, so now the last point on our agenda. Jill, let's go over the profit and loss statement."
+      },
+      {
+        "speaker": "B",
+        "text": "Great. Well, the main issue here, as you can see, is that our expenses are through the roof."
+      },
+      {
+        "speaker": "A",
+        "text": "Let's see... These numbers are off the charts! What's going on here!"
+      },
+      {
+        "speaker": "B",
+        "text": "Well, um, sir, the company expenditures on entertainment and travel are out of control. Look at these bills for example. Just this month we've paid over twenty thousand dollars for hotel charges!"
+      },
+      {
+        "speaker": "A",
+        "text": "OK, thank you. I'll look into it."
+      },
+      {
+        "speaker": "B",
+        "text": "The list goes on and on. Here, this is a bill for five thousand dollars for spa treatments!"
+      },
+      {
+        "speaker": "A",
+        "text": "Thank you; that will be all. I'll take care of it."
+      },
+      {
+        "speaker": "B",
+        "text": "Look at this one sir, eight thousand dollars were spent in one night at a place called \"Wild Things\"?!"
+      },
+      {
+        "speaker": "A",
+        "text": "OK, I get it! Thank you for your very thorough analysis!"
+      }
+    ],
+    "vocabulary": [
+      { "term": "go over", "type": "Phrasal verb", "def": "review or examine something carefully" },
+      { "term": "through the roof", "type": "Phrase", "def": "extremely or suddenly high" },
+      { "term": "off the charts", "type": "Phrase", "def": "far beyond the usual or expected level" },
+      { "term": "expenditures", "type": "Plural noun", "def": "amounts of money spent on something" },
+      { "term": "out of control", "type": "Phrase", "def": "no longer being managed or limited effectively" },
+      { "term": "look into", "type": "Phrasal verb", "def": "investigate and gather information about something" },
+      { "term": "go on and on", "type": "Phrase", "def": "continue for a long time, often longer than expected", "dialogueForms": ["goes on and on"] },
+      { "term": "take care of", "type": "Phrasal verb", "def": "deal with or resolve something" }
+    ],
+    "supplementaryVocabulary": [
+      { "term": "revenue", "type": "Uncountable noun", "def": "money received by a business from its activities" },
+      { "term": "cash flow", "type": "Noun", "def": "the movement of money into and out of a business" },
+      { "term": "the bottom line", "type": "Phrase", "def": "a company's net profit or final financial result" },
+      { "term": "finances", "type": "Plural noun", "def": "money and the way it is managed" },
+      { "term": "income", "type": "Uncountable noun", "def": "money earned by a person or business" },
+      { "term": "assets", "type": "Plural noun", "def": "valuable things owned by a person or company" }
+    ],
+    "commonPatterns": []
+  },
+  {
+    "id": "B0014",
+    "title": "I'm in Debt",
+    "category": "Elementary",
+    "description": "",
+    "dialogue": [
+      {
+        "speaker": "A",
+        "text": "Hello, I'm here to see Mr. Corleone."
+      },
+      {
+        "speaker": "B",
+        "text": "Right this way, sir."
+      },
+      {
+        "speaker": "C",
+        "text": "Charlie! What can I do for you?"
+      },
+      {
+        "speaker": "B",
+        "text": "Mr. Corleone, I'm really sorry to trouble you, but I need your help."
+      },
+      {
+        "speaker": "C",
+        "text": "Anything for you, Charlie! Your father was like a brother to me."
+      },
+      {
+        "speaker": "B",
+        "text": "Well, sir, you see, this recession has hit me pretty hard; I lost my job and I'm in a lot of debt."
+      },
+      {
+        "speaker": "C",
+        "text": "I see..."
+      },
+      {
+        "speaker": "B",
+        "text": "Yeah, you know, I've got credit card bills, car payments, I've got to pay my mortgage; and on top of all that, I have to pay my son's college tuition."
+      },
+      {
+        "speaker": "C",
+        "text": "So you're asking for a loan."
+      },
+      {
+        "speaker": "B",
+        "text": "Well, I just thought maybe you could help me out."
+      },
+      {
+        "speaker": "C",
+        "text": "What? At a time like this? I'm broke too, you know! You're not the only one who has been hit by the recession! I lost half my money in the stock market crash! Go on! Get outa here!"
+      }
+    ],
+    "vocabulary": [
+      { "term": "trouble", "type": "Verb", "def": "disturb or bother someone" },
+      { "term": "recession", "type": "Noun", "def": "a period when a country's economy performs poorly" },
+      { "term": "hit me pretty hard", "type": "Phrase", "def": "have a strong negative effect on me" },
+      { "term": "debt", "type": "Uncountable noun", "def": "money owed to another person, bank, or company" },
+      { "term": "on top of all that", "type": "Phrase", "def": "in addition to everything already mentioned" },
+      { "term": "broke", "type": "Adjective", "def": "having no money" }
+    ],
+    "supplementaryVocabulary": [
+      { "term": "borrow", "type": "Verb", "def": "take and use something temporarily with the intention of returning it" },
+      { "term": "pay back", "type": "Phrasal verb", "def": "return money that was borrowed" },
+      { "term": "a loan", "type": "Noun", "def": "an amount of money borrowed and expected to be repaid" },
+      { "term": "take out a loan", "type": "Phrase", "def": "borrow money formally from a bank or lender" },
+      { "term": "unemployed", "type": "Adjective", "def": "without a job" },
+      { "term": "downturn", "type": "Noun", "def": "a period when economic or business activity becomes worse" }
+    ],
+    "commonPatterns": []
+  },
+  {
+    "id": "C0015",
+    "title": "I'm Sorry, I Love You",
+    "category": "Daily Life",
+    "description": "",
+    "dialogue": [
+      {
+        "speaker": "A",
+        "text": "Whoa, whoa, what's going on? Watch out!"
+      },
+      {
+        "speaker": "B",
+        "text": "Hey, watch where you're going!"
+      },
+      {
+        "speaker": "A",
+        "text": "Oh, no! I'm so sorry! Are you all right?"
+      },
+      {
+        "speaker": "B",
+        "text": "Oh... I don't know."
+      },
+      {
+        "speaker": "A",
+        "text": "I feel terrible, I really didn't mean to knock you over. My tire just exploded, and I lost control of my bike. Really, it was an accident. Please accept my apologies."
+      },
+      {
+        "speaker": "B",
+        "text": "Just let me try to stand up. SONG: Why do birds suddenly appear, every time you are near?"
+      },
+      {
+        "speaker": "A",
+        "text": "Are you okay?"
+      },
+      {
+        "speaker": "B",
+        "text": "Oh, wait a second, you seem really familiar, I think I know you from somewhere."
+      },
+      {
+        "speaker": "A",
+        "text": "Yeah, I think we have met somewhere before. That's right! We met at Aaron's place last weekend! What a coincidence! But anyway, I'm glad to see that you're not too badly hurt, and I should probably get going. I have a nine o'clock meeting."
+      },
+      {
+        "speaker": "B",
+        "text": "Ouch! My ankle! I think it's broken! You can't just leave me like this! Are you calling an ambulance?"
+      },
+      {
+        "speaker": "A",
+        "text": "Nope, I'm canceling my appointment so that I can stay here with you. SONG: Do you remember when we met? That's the day I knew you were my pet. I wanna tell you how much I love you."
+      }
+    ],
+    "vocabulary": [
+      { "term": "feel terrible", "type": "Phrase", "def": "feel very sorry or upset about something" },
+      { "term": "mean", "type": "Verb", "def": "intend or plan to do something" },
+      { "term": "explode", "type": "Verb", "def": "suddenly burst or break apart violently" },
+      { "term": "accident", "type": "Noun", "def": "an event that happens unintentionally" },
+      { "term": "familiar", "type": "Adjective", "def": "recognized or known, although perhaps not clearly remembered" },
+      { "term": "place", "type": "Noun", "def": "someone's home or house" },
+      { "term": "coincidence", "type": "Noun", "def": "an unexpected situation in which related events happen at the same time" },
+      { "term": "knock over", "type": "Phrasal verb", "def": "cause someone or something to fall", "dialogueForms": ["knock you over"] }
+    ],
+    "supplementaryVocabulary": [
+      { "term": "regret", "type": "Verb", "def": "feel sorry or sad about something that happened" },
+      { "term": "apologetic", "type": "Adjective", "def": "showing that you are sorry" },
+      { "term": "feel guilty", "type": "Phrase", "def": "feel responsible for doing something wrong" },
+      { "term": "unfamiliar", "type": "Adjective", "def": "not known or recognized" },
+      { "term": "love at first sight", "type": "Phrase", "def": "falling in love with someone the first time you see them" }
+    ],
+    "commonPatterns": []
+  },
+  {
+    "id": "B0016",
+    "title": "Turn Left Here!",
+    "category": "Elementary",
+    "description": "",
+    "dialogue": [
+      {
+        "speaker": "A",
+        "text": "Hurry up, get in."
+      },
+      {
+        "speaker": "B",
+        "text": "I'm in, let's go!"
+      },
+      {
+        "speaker": "A",
+        "text": "OK, make a left here... no wait, I meant make a right. Come on, speed up!"
+      },
+      {
+        "speaker": "B",
+        "text": "Geez! What's the rush?"
+      },
+      {
+        "speaker": "A",
+        "text": "Don't worry about it, just drive. Oh, no, the light is about to change... step on it!"
+      },
+      {
+        "speaker": "B",
+        "text": "Are you nuts! I'm not going to run a red light!"
+      },
+      {
+        "speaker": "A",
+        "text": "Whatever. Just turn right here... The freeway will be packed at this hour... let's take a side street. Go on! Get out of our way! Move, move!"
+      },
+      {
+        "speaker": "B",
+        "text": "What's your problem! Geez. Having a fit is not going to help!"
+      },
+      {
+        "speaker": "A",
+        "text": "Here, I know a short cut... just go down here, and we'll cut though Ashburn Heights. Let's go, let's go! Watch out for that lady!"
+      },
+      {
+        "speaker": "B",
+        "text": "I'm going as fast as I can!"
+      },
+      {
+        "speaker": "A",
+        "text": "Yes! We made it. 5:58, just before the library closes."
+      },
+      {
+        "speaker": "B",
+        "text": "You're such a geek!"
+      }
+    ],
+    "vocabulary": [
+      { "term": "hurry up", "type": "Phrasal verb", "def": "move or act faster" },
+      { "term": "make a left", "type": "Phrase", "def": "turn left" },
+      { "term": "step on it", "type": "Phrase", "def": "drive or move much faster" },
+      { "term": "nuts", "type": "Adjective", "def": "crazy or unreasonable" },
+      { "term": "speed up", "type": "Phrasal verb", "def": "go faster" },
+      { "term": "have a fit", "type": "Phrase", "def": "become extremely angry or upset", "dialogueForms": ["having a fit"] },
+      { "term": "cut through", "type": "Phrasal verb", "def": "take a shorter route through a place", "dialogueForms": ["cut though"] },
+      { "term": "packed", "type": "Adjective", "def": "extremely crowded or full" }
+    ],
+    "supplementaryVocabulary": [
+      { "term": "road rage", "type": "Noun", "def": "extreme anger toward other drivers while driving" },
+      { "term": "back street", "type": "Noun", "def": "a small street away from the main roads" },
+      { "term": "u-turn", "type": "Noun", "def": "a turn that makes a vehicle face the opposite direction" },
+      { "term": "back up", "type": "Phrasal verb", "def": "move a vehicle backward" },
+      { "term": "pass", "type": "Verb", "def": "drive past another vehicle" },
+      { "term": "park", "type": "Verb", "def": "stop a vehicle and leave it in a place" }
+    ],
+    "commonPatterns": []
+  },
+  {
+    "id": "B0017",
+    "title": "Here Comes the Bride",
+    "category": "Elementary",
+    "description": "",
+    "dialogue": [
+      {
+        "speaker": "A",
+        "text": "I can't believe that Anthony is finally getting married!"
+      },
+      {
+        "speaker": "B",
+        "text": "Yeah well it's about time! He's been living with his parents for 40 years!"
+      },
+      {
+        "speaker": "A",
+        "text": "Don't be mean. Look here come the bridesmaids! Their dresses look beautiful!"
+      },
+      {
+        "speaker": "B",
+        "text": "Who are those kids walking down the aisle?"
+      },
+      {
+        "speaker": "A",
+        "text": "That's the flower girl and the ring bearer. I'm pretty sure they're the groom's niece and nephew. Oh, they look so cute!"
+      },
+      {
+        "speaker": "B",
+        "text": "I just hope the priest makes it quick. I'm starving. I hope the food's good at the reception."
+      },
+      {
+        "speaker": "A",
+        "text": "That's all you ever think about, food! Oh, I think the bride's coming now! She looks gorgeous. Wait, what's she doing? Where's she going?"
+      },
+      {
+        "speaker": "B",
+        "text": "Oh great! Does this mean that the reception is canceled?"
+      }
+    ],
+    "vocabulary": [
+      { "term": "married", "type": "Adjective", "def": "joined to another person in marriage" },
+      { "term": "it's about time", "type": "Phrase", "def": "used to say something should finally happen after a long wait" },
+      { "term": "bridesmaid", "type": "Noun", "def": "a woman who assists the bride at a wedding" },
+      { "term": "aisle", "type": "Noun", "def": "a passage between rows of seats" },
+      { "term": "flower girl", "type": "Noun", "def": "a young girl who scatters flower petals during a wedding ceremony" },
+      { "term": "ring bearer", "type": "Noun", "def": "a child who carries the wedding rings during a ceremony" },
+      { "term": "reception", "type": "Noun", "def": "a party held after a wedding ceremony" },
+      { "term": "groom", "type": "Noun", "def": "a man who is getting married" },
+      { "term": "bride", "type": "Noun", "def": "a woman who is getting married" },
+      { "term": "gorgeous", "type": "Adjective", "def": "very beautiful or attractive" }
+    ],
+    "supplementaryVocabulary": [
+      { "term": "groomsman", "type": "Noun", "def": "a man who assists the groom at a wedding" },
+      { "term": "maid of honor", "type": "Noun", "def": "the bride's main attendant at a wedding" },
+      { "term": "best man", "type": "Noun", "def": "the groom's main attendant at a wedding" },
+      { "term": "ushers", "type": "Plural noun", "def": "people who help guests find their seats" },
+      { "term": "vows", "type": "Plural noun", "def": "promises that a couple make to each other during a wedding ceremony" }
+    ],
+    "commonPatterns": []
+  },
+  {
+    "id": "D0018",
+    "title": "Protest!",
+    "category": "Upper-Intermediate",
+    "description": "",
+    "dialogue": [
+      {
+        "speaker": "A",
+        "text": "This is Action 5 News reporter Sarah O'Connell reporting live from Washington, D.C. where a protest has broken out. Thousands of angry citizens are protesting against the proposed bailout of the auto manufacturing industry! Sir, sir, Sarah O'Connell, Action 5 News. Can you tell us what's happening?"
+      },
+      {
+        "speaker": "B",
+        "text": "Yeah, yeah, we're here because we feel this is an injustice! The financial irresponsibility of big business has to stop! We're here to show the government that we don't like the way that they're spending our tax dollars!"
+      },
+      {
+        "speaker": "A",
+        "text": "Sir, but what exactly is making everyone so angry?"
+      },
+      {
+        "speaker": "B",
+        "text": "It's an absolute outrage, Sarah, the US government wants to give 25 billion dollars of taxpayers' money to the auto industry. These are companies that have been mismanaged and are now nearly bankrupt."
+      },
+      {
+        "speaker": "A",
+        "text": "I see. But, many supporters of the bailout argue that it could help save the jobs of millions of hardworking Americans."
+      },
+      {
+        "speaker": "B",
+        "text": "That may be true, and I for one don't want to see anyone lose their job, but how can these CEOs ask for a bailout when they're making millions of dollars? And then, they have the nerve to fly to Washington in private jets! This costs hundreds of thousands of dollars! And they're asking for money! That is just not right!"
+      },
+      {
+        "speaker": "A",
+        "text": "Good point. This is Sarah O'Connell reporting live from Washington D.C., back to you, Tom."
+      }
+    ],
+    "vocabulary": [
+      { "term": "protest", "type": "Noun", "def": "an event where people gather to publicly express disapproval" },
+      { "term": "break out", "type": "Phrasal verb", "def": "start suddenly", "dialogueForms": ["broken out"] },
+      { "term": "bailout", "type": "Noun", "def": "financial help given to save a company from serious money problems" },
+      { "term": "injustice", "type": "Noun", "def": "an unfair situation or action" },
+      { "term": "outrage", "type": "Noun", "def": "an action or situation that causes strong anger because it is morally wrong" },
+      { "term": "mismanage", "type": "Verb", "def": "manage something badly" },
+      { "term": "have the nerve", "type": "Phrase", "def": "dare to do something considered rude or unreasonable" }
+    ],
+    "supplementaryVocabulary": [
+      { "term": "placard", "type": "Noun", "def": "a sign carried in public, especially during a protest" },
+      { "term": "rally", "type": "Noun", "def": "a public meeting held in support of or opposition to something" },
+      { "term": "demonstration", "type": "Noun", "def": "an organized public event showing support for or opposition to something" },
+      { "term": "demonstrators", "type": "Plural noun", "def": "people who take part in a public protest or demonstration" },
+      { "term": "opponent", "type": "Noun", "def": "a person who opposes an idea, action, or person" },
+      { "term": "proponent", "type": "Noun", "def": "a person who supports an idea or proposal" }
+    ],
+    "commonPatterns": []
+  },
+  {
+    "id": "C0019",
+    "title": "Christmas Chronicles I",
+    "category": "The Weekend",
+    "description": "",
+    "dialogue": [
+      {
+        "speaker": "A",
+        "text": "I hate working on Christmas Eve! Whoa! Get a load of this guy! Come in central, I think we've got ourselves a situation here."
+      },
+      {
+        "speaker": "B",
+        "text": "License and registration please. Have you been drinking tonight, sir?"
+      },
+      {
+        "speaker": "A",
+        "text": "I had one or two glasses of eggnog, but nothing else."
+      },
+      {
+        "speaker": "B",
+        "text": "Step out of the vehicle, please. Sir, what do you have in the back?"
+      },
+      {
+        "speaker": "A",
+        "text": "Just a few Christmas gifts, 'tis the season, after all!"
+      },
+      {
+        "speaker": "B",
+        "text": "Don't take that tone with me. Do you have an invoice for these items?"
+      },
+      {
+        "speaker": "A",
+        "text": "Umm... no... I make these in my workshop in the North Pole!"
+      },
+      {
+        "speaker": "B",
+        "text": "You are under arrest, sir. You have the right to remain silent. You better not pout, you better not cry. Anything you say can and will be used against you. You have the right to an attorney; if you cannot afford one, the state will appoint one for you."
+      },
+      {
+        "speaker": "A",
+        "text": "You can't take me to jail! What about my sleigh? It's Christmas Eve! I have presents to deliver! Rudolph! Prancer! Dancer! Get help!"
+      }
+    ],
+    "vocabulary": [
+      { "term": "get a load of", "type": "Phrase", "def": "look at or notice something surprising" },
+      { "term": "license", "type": "Noun", "def": "an official document giving permission to drive a vehicle" },
+      { "term": "eggnog", "type": "Uncountable noun", "def": "a traditional Christmas drink made with eggs, cream, sugar, and often alcohol" },
+      { "term": "vehicle", "type": "Noun", "def": "a machine used to transport people or goods, such as a car or truck" },
+      { "term": "step out", "type": "Phrasal verb", "def": "leave or come out of a place briefly" },
+      { "term": "take that tone", "type": "Phrase", "def": "speak in a particular, usually disrespectful, manner" },
+      { "term": "invoice", "type": "Noun", "def": "an official document listing goods or services and the amount owed" },
+      { "term": "arrest", "type": "Noun", "def": "the legal act of taking someone into police custody" },
+      { "term": "pout", "type": "Verb", "def": "push out your lips to show unhappiness or annoyance" },
+      { "term": "sleigh", "type": "Noun", "def": "an open vehicle pulled over snow or ice" }
+    ],
+    "supplementaryVocabulary": [
+      { "term": "handcuffs", "type": "Plural noun", "def": "two linked metal rings used by police to secure a person's wrists" },
+      { "term": "prison", "type": "Noun", "def": "a building where criminals are kept as punishment" },
+      { "term": "read someone's rights", "type": "Phrase", "def": "tell an arrested person about their legal rights" },
+      { "term": "DUI", "type": "Abbreviation", "def": "driving under the influence of alcohol or drugs" },
+      { "term": "speeding ticket", "type": "Noun", "def": "a penalty notice issued for driving faster than the legal limit" }
+    ],
+    "commonPatterns": []
+  },
+  {
+    "id": "B0020",
+    "title": "I Can See Clearly Now",
+    "category": "Elementary",
+    "description": "",
+    "dialogue": [
+      {
+        "speaker": "A",
+        "text": "Hello, Arthur. What seems to be the problem?"
+      },
+      {
+        "speaker": "B",
+        "text": "Hey doc. Well, I think I might need glasses. I'm getting headaches, and I really struggle to see things that are far away. But I have always had 20/20 vision."
+      },
+      {
+        "speaker": "A",
+        "text": "Sounds like you may be far-sighted. OK, then, cover your left eye and read the chart in front of you."
+      },
+      {
+        "speaker": "B",
+        "text": "Mmm... X, E, R, 3, a question mark, and I can't quite make out the other symbol but I think it's the peace sign."
+      },
+      {
+        "speaker": "A",
+        "text": "Wow, Arthur! You're as blind as a bat!"
+      },
+      {
+        "speaker": "B",
+        "text": "Yeah, I know, my vision is really blurry at times."
+      },
+      {
+        "speaker": "A",
+        "text": "Ok then, head on over to the other room and pick out some frames while I fill out your prescription."
+      },
+      {
+        "speaker": "B",
+        "text": "Thanks doc!"
+      },
+      {
+        "speaker": "A",
+        "text": "Arthur, that's the bathroom."
+      }
+    ],
+    "vocabulary": [
+      { "term": "seem to be", "type": "Phrase", "def": "appear to be", "dialogueForms": ["seems to be"] },
+      { "term": "struggle", "type": "Verb", "def": "try very hard to do something difficult" },
+      { "term": "20/20 vision", "type": "Phrase", "def": "normal, clear eyesight measured at twenty feet" },
+      { "term": "make out", "type": "Phrasal verb", "def": "see or understand something with difficulty" },
+      { "term": "far-sighted", "type": "Adjective", "def": "able to see distant objects more clearly than nearby ones" },
+      { "term": "as blind as a bat", "type": "Phrase", "def": "having very poor eyesight" },
+      { "term": "vision", "type": "Noun", "def": "the ability to see" },
+      { "term": "blurry", "type": "Adjective", "def": "not clear or sharply focused" },
+      { "term": "pick out", "type": "Phrasal verb", "def": "choose something from several options" },
+      { "term": "prescription", "type": "Noun", "def": "written instructions from a medical professional for medicine or corrective lenses" }
+    ],
+    "supplementaryVocabulary": [
+      { "term": "check-up", "type": "Noun", "def": "a routine medical examination" },
+      { "term": "short-sighted", "type": "Adjective", "def": "unable to see distant objects clearly, especially in British English" },
+      { "term": "nearsighted", "type": "Adjective", "def": "unable to see distant objects clearly, especially in American English" },
+      { "term": "contacts", "type": "Plural noun", "def": "contact lenses worn directly on the eyes to improve vision" },
+      { "term": "optometrist", "type": "Noun", "def": "a healthcare professional who examines eyes and tests vision" },
+      { "term": "prescribe", "type": "Verb", "def": "officially recommend a medicine or treatment" },
+      { "term": "lenses", "type": "Plural noun", "def": "clear curved pieces of glass or plastic that help improve vision" }
+    ],
+    "commonPatterns": []
   }
 ];
