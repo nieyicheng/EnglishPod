@@ -13,6 +13,20 @@
       ::-webkit-scrollbar-track { background: transparent; }
       ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
       ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+      @keyframes speaking-confetti-fall {
+        0% { transform: translate3d(0, -10vh, 0) rotate(0deg); opacity: 1; }
+        100% { transform: translate3d(30px, 115vh, 0) rotate(720deg); opacity: 0.9; }
+      }
+      @keyframes speaking-complete-enter {
+        0% { transform: scale(0.88) translateY(24px); opacity: 0; }
+        70% { transform: scale(1.02) translateY(0); opacity: 1; }
+        100% { transform: scale(1); opacity: 1; }
+      }
+      .speaking-confetti { animation: speaking-confetti-fall linear infinite; }
+      .speaking-complete-card { animation: speaking-complete-enter 500ms ease-out both; }
+      @media (prefers-reduced-motion: reduce) {
+        .speaking-confetti, .speaking-complete-card { animation: none; }
+      }
     </style>
 </head>
   <body>

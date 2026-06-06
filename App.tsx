@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   BookOpen,
   CheckCircle,
+  ChevronLeft,
   ChevronRight,
   Gauge,
   GraduationCap,
@@ -17,6 +18,7 @@ import {
   Sparkles,
   Star,
   StopCircle,
+  Trophy,
   Volume2,
   X,
 } from 'lucide-react';
@@ -161,6 +163,8 @@ export default function EnglishPodApp() {
   const [practiceAttempt, setPracticeAttempt] = useState('');
   const [interimAttempt, setInterimAttempt] = useState('');
   const [practiceRecordingUrl, setPracticeRecordingUrl] = useState<string | null>(null);
+  const [speakingScores, setSpeakingScores] = useState<Record<number, number>>({});
+  const [showSpeakingCompletion, setShowSpeakingCompletion] = useState(false);
   const [isTranscribing, setIsTranscribing] = useState(false);
   const [isListening, setIsListening] = useState(false);
   const [speechSupported, setSpeechSupported] = useState(true);
@@ -226,6 +230,8 @@ export default function EnglishPodApp() {
     setCorrectQuizChoice(null);
     setPracticeIndex(0);
     setPracticeAttempt('');
+    setSpeakingScores({});
+    setShowSpeakingCompletion(false);
     if (recordingUrlRef.current) URL.revokeObjectURL(recordingUrlRef.current);
     recordingUrlRef.current = null;
     setPracticeRecordingUrl(null);
@@ -309,6 +315,11 @@ export default function EnglishPodApp() {
   const progressPercent = quizItems.length > 0 ? Math.round((Math.min(quizIndex + 1, quizItems.length) / quizItems.length) * 100) : 0;
   const practiceLine = currentEpisode.dialogue[practiceIndex] || currentEpisode.dialogue[0];
   const practiceScore = practiceAttempt ? similarityScore(practiceLine.text, practiceAttempt) : null;
+  const canGoToPreviousPracticeLine = practiceIndex > 0 && !isListening;
+  const canGoToNextPracticeLine = Boolean(practiceRecordingUrl && practiceScore !== null && practiceScore >= 80 && !isListening);
+  const speakingAverageScore = Math.round(
+    Object.values(speakingScores).reduce((total, score) => total + score, 0) / Math.max(1, currentEpisode.dialogue.length),
+  );
   const SpeechRecognitionConstructor = typeof window !== 'undefined' ? window.SpeechRecognition || window.webkitSpeechRecognition : undefined;
 
   useEffect(() => {
@@ -687,7 +698,15 @@ Use short sections with bold headings.`;
   };
 
   const nextPracticeLine = () => {
+    if (!canGoToNextPracticeLine || practiceScore === null) return;
+    setSpeakingScores((prev) => ({ ...prev, [practiceIndex]: practiceScore }));
     recordingAudioRef.current?.pause();
+
+    if (practiceIndex === currentEpisode.dialogue.length - 1) {
+      setShowSpeakingCompletion(true);
+      return;
+    }
+
     setPracticeAttempt('');
     setInterimAttempt('');
     if (recordingUrlRef.current) URL.revokeObjectURL(recordingUrlRef.current);
@@ -695,6 +714,75 @@ Use short sections with bold headings.`;
     setPracticeRecordingUrl(null);
     setPracticeIndex((prev) => (prev + 1) % currentEpisode.dialogue.length);
   };
+
+  const previousPracticeLine = () => {
+    if (!canGoToPreviousPracticeLine) return;
+    recordingAudioRef.current?.pause();
+    setPracticeAttempt('');
+    setInterimAttempt('');
+    if (recordingUrlRef.current) URL.revokeObjectURL(recordingUrlRef.current);
+    recordingUrlRef.current = null;
+    setPracticeRecordingUrl(null);
+    setPracticeIndex((prev) => Math.max(0, prev - 1));
+  };
+
+  const restartSpeakingPractice = () => {
+    recordingAudioRef.current?.pause();
+    setShowSpeakingCompletion(false);
+    setSpeakingScores({});
+    setPracticeAttempt('');
+    setInterimAttempt('');
+    if (recordingUrlRef.current) URL.revokeObjectURL(recordingUrlRef.current);
+    recordingUrlRef.current = null;
+    setPracticeRecordingUrl(null);
+    setPracticeIndex(0);
+  };
+
+  useEffect(() => {
+    const isLastPracticeLine = practiceIndex === currentEpisode.dialogue.length - 1;
+    if (activeTab !== 'speaking' || !isLastPracticeLine || !canGoToNextPracticeLine || practiceScore === null) return;
+
+    setSpeakingScores((prev) => ({ ...prev, [practiceIndex]: practiceScore }));
+    setShowSpeakingCompletion(true);
+  }, [activeTab, canGoToNextPracticeLine, practiceIndex, practiceScore, currentEpisode.dialogue.length]);
+
+  useEffect(() => {
+    if (activeTab !== 'speaking' || showSpeakingCompletion) return;
+
+    const handleSpeakingShortcut = (event: KeyboardEvent) => {
+      if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey || event.repeat) return;
+
+      const target = event.target as HTMLElement | null;
+      const isEditing =
+        target?.isContentEditable ||
+        target?.tagName === 'INPUT' ||
+        target?.tagName === 'TEXTAREA' ||
+        target?.tagName === 'SELECT';
+      if (isEditing) return;
+
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        if (isListening) {
+          stopListening();
+        } else {
+          void startListening();
+        }
+      } else if (event.key === 'ArrowRight') {
+        if (canGoToNextPracticeLine) {
+          event.preventDefault();
+          nextPracticeLine();
+        }
+      } else if (event.key === 'ArrowLeft') {
+        if (canGoToPreviousPracticeLine) {
+          event.preventDefault();
+          previousPracticeLine();
+        }
+      }
+    };
+
+    window.addEventListener('keydown', handleSpeakingShortcut);
+    return () => window.removeEventListener('keydown', handleSpeakingShortcut);
+  });
 
   const cacheCurrentEpisodeAudio = async () => {
     if (isCachingAudio) return;
@@ -1040,7 +1128,18 @@ Use short sections with bold headings.`;
 
                 <div className="mb-4 flex flex-wrap gap-2">
                   <button
+                    onClick={previousPracticeLine}
+                    disabled={!canGoToPreviousPracticeLine}
+                    aria-keyshortcuts="ArrowLeft"
+                    title="Previous line (Left Arrow)"
+                    className="inline-flex items-center gap-2 rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-white"
+                  >
+                    <ChevronLeft size={16} /> Previous Line
+                  </button>
+                  <button
                     onClick={isListening ? stopListening : startListening}
+                    aria-keyshortcuts="Enter"
+                    title={isListening ? 'Stop recording (Enter)' : 'Record my voice (Enter)'}
                     className={`inline-flex items-center gap-2 rounded-md px-4 py-2 text-sm font-semibold ${
                       isListening ? 'bg-rose-600 text-white hover:bg-rose-700' : 'bg-teal-700 text-white hover:bg-teal-800'
                     }`}
@@ -1048,9 +1147,16 @@ Use short sections with bold headings.`;
                     <Mic size={16} />
                     {isListening ? 'Stop Listening' : 'Record My Voice'}
                   </button>
-                  <button onClick={nextPracticeLine} className="inline-flex items-center gap-2 rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">
-                    Next Line <ChevronRight size={16} />
-                  </button>
+                  {canGoToNextPracticeLine && (
+                    <button
+                      onClick={nextPracticeLine}
+                      aria-keyshortcuts="ArrowRight"
+                      title={practiceIndex === currentEpisode.dialogue.length - 1 ? 'Finish speaking practice (Right Arrow)' : 'Next line (Right Arrow)'}
+                      className="inline-flex items-center gap-2 rounded-md border border-emerald-300 bg-emerald-50 px-4 py-2 text-sm font-semibold text-emerald-800 hover:bg-emerald-100"
+                    >
+                      {practiceIndex === currentEpisode.dialogue.length - 1 ? 'Finish Speaking' : 'Next Line'} <ChevronRight size={16} />
+                    </button>
+                  )}
                   <label className="inline-flex items-center gap-2 rounded-md border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-700">
                     <input
                       type="checkbox"
@@ -1121,6 +1227,62 @@ Use short sections with bold headings.`;
                   </div>
                 )}
               </div>
+
+              {showSpeakingCompletion && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center overflow-hidden bg-slate-950/65 p-4 backdrop-blur-sm">
+                  <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+                    {Array.from({ length: 32 }, (_, index) => (
+                      <span
+                        key={index}
+                        className="speaking-confetti absolute top-[-10%] block h-3 w-2"
+                        style={{
+                          left: `${(index * 37) % 100}%`,
+                          backgroundColor: ['#0d9488', '#f59e0b', '#0ea5e9', '#e11d48', '#22c55e'][index % 5],
+                          animationDelay: `${(index % 8) * 0.14}s`,
+                          animationDuration: `${2.4 + (index % 5) * 0.35}s`,
+                        }}
+                      />
+                    ))}
+                  </div>
+
+                  <div className="speaking-complete-card relative z-10 max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-md bg-white p-6 shadow-2xl sm:p-8">
+                    <div className="text-center">
+                      <div className="mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-full bg-amber-100 text-amber-600">
+                        <Trophy size={42} />
+                      </div>
+                      <p className="text-sm font-bold uppercase text-teal-700">Speaking Complete</p>
+                      <h4 className="mt-1 text-2xl font-bold text-slate-900">{currentEpisode.title}</h4>
+                      <p className="mt-2 text-sm text-slate-500">你已经完成本集全部 {currentEpisode.dialogue.length} 句跟读。</p>
+                      <div className="mx-auto my-6 flex h-32 w-32 flex-col items-center justify-center rounded-full border-8 border-emerald-100 bg-emerald-50">
+                        <span className="text-4xl font-bold text-emerald-700">{speakingAverageScore}</span>
+                        <span className="text-xs font-semibold uppercase text-emerald-700">Average</span>
+                      </div>
+                      <p className="font-semibold text-slate-700">
+                        {speakingAverageScore >= 95 ? 'Excellent pronunciation!' : speakingAverageScore >= 88 ? 'Great job!' : 'Speaking practice passed!'}
+                      </p>
+                    </div>
+
+                    <div className="mt-6 grid grid-cols-5 gap-2 sm:grid-cols-10">
+                      {currentEpisode.dialogue.map((_, index) => (
+                        <div key={index} className="rounded-md bg-slate-50 px-2 py-2 text-center">
+                          <div className="text-[10px] font-semibold uppercase text-slate-400">Line {index + 1}</div>
+                          <div className="mt-1 text-sm font-bold text-emerald-700">{speakingScores[index] ?? 0}%</div>
+                        </div>
+                      ))}
+                    </div>
+
+                    <div className="mt-7 flex flex-wrap justify-center gap-3">
+                      <button onClick={restartSpeakingPractice} className="inline-flex items-center gap-2 rounded-md bg-teal-700 px-5 py-3 text-sm font-bold text-white hover:bg-teal-800">
+                        <RefreshCw size={17} />
+                        Practice Again
+                      </button>
+                      <button onClick={() => setShowSpeakingCompletion(false)} className="rounded-md border border-slate-300 bg-white px-5 py-3 text-sm font-bold text-slate-700 hover:bg-slate-50">
+                        Review Scores
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )}
             </section>
           )}
 
