@@ -25,7 +25,7 @@ import {
 import { EPISODES_DATA } from './constants';
 import { AudioPlayerButton, RoleplayInterface, RoleplayState, TranslationPopup } from './components/Components';
 import { PatternItem, SelectionData, VocabularyItem } from './types';
-import { GeminiVoice, generateSpeech, generateText, playSpeech, SpeechPlayback, transcribeAudio } from './services/geminiService';
+import { GeminiVoice, generateSpeech, generateText, playSpeech, SpeechPlayback } from './services/geminiService';
 
 type TabId = 'dialogue' | 'patterns' | 'vocab' | 'speaking' | 'roleplay' | 'quiz';
 
@@ -37,6 +37,14 @@ interface EpisodeProgress {
 }
 
 type ProgressMap = Record<string, EpisodeProgress>;
+
+interface SpeakingEpisodeProgress {
+  scores: Record<number, number>;
+  currentLine: number;
+  completed: boolean;
+}
+
+type SpeakingProgressMap = Record<string, SpeakingEpisodeProgress>;
 
 interface SpeechRecognitionLike {
   lang: string;
@@ -73,6 +81,7 @@ type QuizItem =
     };
 
 const PROGRESS_KEY = 'englishpod-pilot-progress-v1';
+const SPEAKING_PROGRESS_KEY = 'englishpod-speaking-progress-v1';
 
 const loadProgress = (): ProgressMap => {
   try {
@@ -84,6 +93,25 @@ const loadProgress = (): ProgressMap => {
 
 const saveProgress = (progress: ProgressMap) => {
   window.localStorage.setItem(PROGRESS_KEY, JSON.stringify(progress));
+};
+
+const loadSpeakingProgress = (): SpeakingProgressMap => {
+  try {
+    return JSON.parse(window.localStorage.getItem(SPEAKING_PROGRESS_KEY) || '{}');
+  } catch {
+    return {};
+  }
+};
+
+const saveSpeakingEpisodeProgress = (episodeId: string, episodeProgress: SpeakingEpisodeProgress) => {
+  const progress = loadSpeakingProgress();
+  window.localStorage.setItem(
+    SPEAKING_PROGRESS_KEY,
+    JSON.stringify({
+      ...progress,
+      [episodeId]: episodeProgress,
+    }),
+  );
 };
 
 const shuffle = <T,>(items: T[]) => {
@@ -164,15 +192,14 @@ export default function EnglishPodApp() {
   const [interimAttempt, setInterimAttempt] = useState('');
   const [practiceRecordingUrl, setPracticeRecordingUrl] = useState<string | null>(null);
   const [speakingScores, setSpeakingScores] = useState<Record<number, number>>({});
+  const [speakingCompleted, setSpeakingCompleted] = useState(false);
   const [showSpeakingCompletion, setShowSpeakingCompletion] = useState(false);
-  const [isTranscribing, setIsTranscribing] = useState(false);
   const [isListening, setIsListening] = useState(false);
   const [speechSupported, setSpeechSupported] = useState(true);
   const [speechRecognitionStatus, setSpeechRecognitionStatus] = useState('Browser speech recognition idle');
   const [recordingSupported, setRecordingSupported] = useState(true);
   const [isCachingAudio, setIsCachingAudio] = useState(false);
   const [cacheProgress, setCacheProgress] = useState<{ done: number; total: number } | null>(null);
-  const [preferGeminiTranscription, setPreferGeminiTranscription] = useState(false);
   const [roleplayState, setRoleplayState] = useState<RoleplayState>({
     messages: [],
     userInput: '',
@@ -224,14 +251,21 @@ export default function EnglishPodApp() {
   }, [activeTab, currentEpisodeId]);
 
   useEffect(() => {
+    const savedSpeakingProgress = loadSpeakingProgress()[currentEpisodeId];
+    const restoredPracticeIndex = Math.min(
+      Math.max(0, savedSpeakingProgress?.currentLine ?? 0),
+      Math.max(0, currentEpisode.dialogue.length - 1),
+    );
+
     setAnalysis(null);
     setQuizIndex(0);
     setWrongQuizChoices([]);
     setCorrectQuizChoice(null);
-    setPracticeIndex(0);
+    setPracticeIndex(restoredPracticeIndex);
     setPracticeAttempt('');
-    setSpeakingScores({});
-    setShowSpeakingCompletion(false);
+    setSpeakingScores(savedSpeakingProgress?.scores || {});
+    setSpeakingCompleted(savedSpeakingProgress?.completed || false);
+    setShowSpeakingCompletion(savedSpeakingProgress?.completed || false);
     if (recordingUrlRef.current) URL.revokeObjectURL(recordingUrlRef.current);
     recordingUrlRef.current = null;
     setPracticeRecordingUrl(null);
@@ -244,7 +278,7 @@ export default function EnglishPodApp() {
       episodeId: currentEpisodeId,
     });
     mainRef.current?.scrollTo({ top: 0 });
-  }, [currentEpisodeId]);
+  }, [currentEpisodeId, currentEpisode.dialogue.length]);
 
   useEffect(() => {
     const handleTextSelection = () => {
@@ -315,8 +349,13 @@ export default function EnglishPodApp() {
   const progressPercent = quizItems.length > 0 ? Math.round((Math.min(quizIndex + 1, quizItems.length) / quizItems.length) * 100) : 0;
   const practiceLine = currentEpisode.dialogue[practiceIndex] || currentEpisode.dialogue[0];
   const practiceScore = practiceAttempt ? similarityScore(practiceLine.text, practiceAttempt) : null;
+  const displayedPracticeScore = practiceScore ?? speakingScores[practiceIndex] ?? null;
   const canGoToPreviousPracticeLine = practiceIndex > 0 && !isListening;
-  const canGoToNextPracticeLine = Boolean(practiceRecordingUrl && practiceScore !== null && practiceScore >= 80 && !isListening);
+  const canGoToNextPracticeLine =
+    !isListening &&
+    (speakingCompleted
+      ? practiceIndex < currentEpisode.dialogue.length - 1
+      : Boolean(practiceRecordingUrl && practiceScore !== null && practiceScore >= 80));
   const speakingAverageScore = Math.round(
     Object.values(speakingScores).reduce((total, score) => total + score, 0) / Math.max(1, currentEpisode.dialogue.length),
   );
@@ -325,6 +364,19 @@ export default function EnglishPodApp() {
   useEffect(() => {
     practiceLineRef.current = practiceLine;
   }, [practiceLine]);
+
+  useEffect(() => {
+    if (practiceScore === null) return;
+    setSpeakingScores((prev) => {
+      const next = { ...prev, [practiceIndex]: practiceScore };
+      saveSpeakingEpisodeProgress(currentEpisodeId, {
+        scores: next,
+        currentLine: practiceIndex,
+        completed: speakingCompleted,
+      });
+      return next;
+    });
+  }, [currentEpisodeId, practiceIndex, practiceScore, speakingCompleted]);
 
   useEffect(() => {
     if (activeTab !== 'speaking' || !practiceLine) {
@@ -601,14 +653,6 @@ Use short sections with bold headings.`;
             const audio = new Audio(url);
             recordingAudioRef.current = audio;
             audio.play().catch((error) => console.warn('Failed to autoplay recording:', error));
-            if (preferGeminiTranscription) {
-              setIsTranscribing(true);
-              transcribeAudio(blob, practiceLineRef.current.text)
-                .then((text) => {
-                  if (text.trim()) setPracticeAttempt(text.trim());
-                })
-                .finally(() => setIsTranscribing(false));
-            }
           }
         };
         recorderRef.current = recorder;
@@ -698,11 +742,37 @@ Use short sections with bold headings.`;
   };
 
   const nextPracticeLine = () => {
-    if (!canGoToNextPracticeLine || practiceScore === null) return;
-    setSpeakingScores((prev) => ({ ...prev, [practiceIndex]: practiceScore }));
+    if (!canGoToNextPracticeLine) return;
     recordingAudioRef.current?.pause();
 
-    if (practiceIndex === currentEpisode.dialogue.length - 1) {
+    if (speakingCompleted) {
+      setPracticeAttempt('');
+      setInterimAttempt('');
+      if (recordingUrlRef.current) URL.revokeObjectURL(recordingUrlRef.current);
+      recordingUrlRef.current = null;
+      setPracticeRecordingUrl(null);
+      const nextIndex = Math.min(practiceIndex + 1, currentEpisode.dialogue.length - 1);
+      setPracticeIndex(nextIndex);
+      saveSpeakingEpisodeProgress(currentEpisodeId, {
+        scores: speakingScores,
+        currentLine: nextIndex,
+        completed: true,
+      });
+      return;
+    }
+
+    if (practiceScore === null) return;
+    const nextScores = { ...speakingScores, [practiceIndex]: practiceScore };
+    const isLastLine = practiceIndex === currentEpisode.dialogue.length - 1;
+    setSpeakingScores(nextScores);
+    saveSpeakingEpisodeProgress(currentEpisodeId, {
+      scores: nextScores,
+      currentLine: practiceIndex,
+      completed: isLastLine,
+    });
+
+    if (isLastLine) {
+      setSpeakingCompleted(true);
       setShowSpeakingCompletion(true);
       return;
     }
@@ -712,7 +782,13 @@ Use short sections with bold headings.`;
     if (recordingUrlRef.current) URL.revokeObjectURL(recordingUrlRef.current);
     recordingUrlRef.current = null;
     setPracticeRecordingUrl(null);
-    setPracticeIndex((prev) => (prev + 1) % currentEpisode.dialogue.length);
+    const nextIndex = (practiceIndex + 1) % currentEpisode.dialogue.length;
+    setPracticeIndex(nextIndex);
+    saveSpeakingEpisodeProgress(currentEpisodeId, {
+      scores: nextScores,
+      currentLine: nextIndex,
+      completed: false,
+    });
   };
 
   const previousPracticeLine = () => {
@@ -723,11 +799,18 @@ Use short sections with bold headings.`;
     if (recordingUrlRef.current) URL.revokeObjectURL(recordingUrlRef.current);
     recordingUrlRef.current = null;
     setPracticeRecordingUrl(null);
-    setPracticeIndex((prev) => Math.max(0, prev - 1));
+    const previousIndex = Math.max(0, practiceIndex - 1);
+    setPracticeIndex(previousIndex);
+    saveSpeakingEpisodeProgress(currentEpisodeId, {
+      scores: speakingScores,
+      currentLine: previousIndex,
+      completed: speakingCompleted,
+    });
   };
 
   const restartSpeakingPractice = () => {
     recordingAudioRef.current?.pause();
+    setSpeakingCompleted(false);
     setShowSpeakingCompletion(false);
     setSpeakingScores({});
     setPracticeAttempt('');
@@ -736,15 +819,29 @@ Use short sections with bold headings.`;
     recordingUrlRef.current = null;
     setPracticeRecordingUrl(null);
     setPracticeIndex(0);
+    saveSpeakingEpisodeProgress(currentEpisodeId, {
+      scores: {},
+      currentLine: 0,
+      completed: false,
+    });
   };
 
   useEffect(() => {
     const isLastPracticeLine = practiceIndex === currentEpisode.dialogue.length - 1;
     if (activeTab !== 'speaking' || !isLastPracticeLine || !canGoToNextPracticeLine || practiceScore === null) return;
 
-    setSpeakingScores((prev) => ({ ...prev, [practiceIndex]: practiceScore }));
+    setSpeakingScores((prev) => {
+      const next = { ...prev, [practiceIndex]: practiceScore };
+      saveSpeakingEpisodeProgress(currentEpisodeId, {
+        scores: next,
+        currentLine: practiceIndex,
+        completed: true,
+      });
+      return next;
+    });
+    setSpeakingCompleted(true);
     setShowSpeakingCompletion(true);
-  }, [activeTab, canGoToNextPracticeLine, practiceIndex, practiceScore, currentEpisode.dialogue.length]);
+  }, [activeTab, canGoToNextPracticeLine, practiceIndex, practiceScore, currentEpisode.dialogue.length, currentEpisodeId]);
 
   useEffect(() => {
     if (activeTab !== 'speaking' || showSpeakingCompletion) return;
@@ -1100,8 +1197,18 @@ Use short sections with bold headings.`;
           {activeTab === 'speaking' && (
             <section className="mx-auto max-w-3xl">
               <div className="mb-6">
-                <h3 className="text-xl font-bold text-slate-800">Speaking Practice</h3>
-                <p className="text-sm text-slate-500">先听原句，再跟读。浏览器支持时会自动识别你的朗读并给出匹配度。</p>
+                <div className="flex flex-wrap items-center gap-2">
+                  <h3 className="text-xl font-bold text-slate-800">Speaking Practice</h3>
+                  {speakingCompleted && (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-1 text-xs font-bold text-emerald-700">
+                      <CheckCircle size={13} />
+                      All lines unlocked
+                    </span>
+                  )}
+                </div>
+                <p className="text-sm text-slate-500">
+                  {speakingCompleted ? '本集已通关，可以自由切换句子并继续跟读。' : '先听原句，再跟读。浏览器支持时会自动识别你的朗读并给出匹配度。'}
+                </p>
               </div>
 
               <div className="rounded-md border border-slate-100 bg-white p-6 shadow-sm">
@@ -1151,21 +1258,12 @@ Use short sections with bold headings.`;
                     <button
                       onClick={nextPracticeLine}
                       aria-keyshortcuts="ArrowRight"
-                      title={practiceIndex === currentEpisode.dialogue.length - 1 ? 'Finish speaking practice (Right Arrow)' : 'Next line (Right Arrow)'}
+                      title={!speakingCompleted && practiceIndex === currentEpisode.dialogue.length - 1 ? 'Finish speaking practice (Right Arrow)' : 'Next line (Right Arrow)'}
                       className="inline-flex items-center gap-2 rounded-md border border-emerald-300 bg-emerald-50 px-4 py-2 text-sm font-semibold text-emerald-800 hover:bg-emerald-100"
                     >
-                      {practiceIndex === currentEpisode.dialogue.length - 1 ? 'Finish Speaking' : 'Next Line'} <ChevronRight size={16} />
+                      {!speakingCompleted && practiceIndex === currentEpisode.dialogue.length - 1 ? 'Finish Speaking' : 'Next Line'} <ChevronRight size={16} />
                     </button>
                   )}
-                  <label className="inline-flex items-center gap-2 rounded-md border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-700">
-                    <input
-                      type="checkbox"
-                      checked={preferGeminiTranscription}
-                      onChange={(event) => setPreferGeminiTranscription(event.target.checked)}
-                      className="h-4 w-4 accent-teal-700"
-                    />
-                    Gemini transcript
-                  </label>
                 </div>
 
                 <div className="mb-4 rounded-md bg-slate-50 px-3 py-2 text-xs text-slate-500">
@@ -1194,15 +1292,7 @@ Use short sections with bold headings.`;
                   </div>
                 )}
 
-                <div className="mb-2 flex items-center gap-2">
-                  <label className="block text-sm font-semibold text-slate-600">My attempt</label>
-                  {isTranscribing && (
-                    <span className="inline-flex items-center gap-1 text-xs font-medium text-teal-700">
-                      <Loader2 size={12} className="animate-spin" />
-                      Transcribing...
-                    </span>
-                  )}
-                </div>
+                <label className="mb-2 block text-sm font-semibold text-slate-600">My attempt</label>
                 <textarea
                   value={interimAttempt ? `${practiceAttempt}${practiceAttempt ? ' ' : ''}${interimAttempt}` : practiceAttempt}
                   onChange={(event) => setPracticeAttempt(event.target.value)}
@@ -1210,19 +1300,27 @@ Use short sections with bold headings.`;
                   className="min-h-24 w-full rounded-md border border-slate-300 bg-white p-3 text-slate-900 outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-100"
                 />
 
-                {practiceScore !== null && (
+                {displayedPracticeScore !== null && (
                   <div className="mt-4 rounded-md border border-slate-100 bg-slate-50 p-4">
                     <div className="mb-2 flex items-center justify-between text-sm">
-                      <span className="font-semibold text-slate-700">Match score</span>
-                      <span className={`font-bold ${practiceScore >= 80 ? 'text-emerald-700' : practiceScore >= 55 ? 'text-amber-700' : 'text-rose-700'}`}>
-                        {practiceScore}%
+                      <span className="font-semibold text-slate-700">
+                        Match score {practiceScore === null ? <span className="font-normal text-slate-400">(saved)</span> : null}
+                      </span>
+                      <span className={`font-bold ${displayedPracticeScore >= 80 ? 'text-emerald-700' : displayedPracticeScore >= 55 ? 'text-amber-700' : 'text-rose-700'}`}>
+                        {displayedPracticeScore}%
                       </span>
                     </div>
                     <div className="h-2 overflow-hidden rounded-full bg-slate-200">
-                      <div className={`h-full ${practiceScore >= 80 ? 'bg-emerald-600' : practiceScore >= 55 ? 'bg-amber-500' : 'bg-rose-500'}`} style={{ width: `${practiceScore}%` }} />
+                      <div className={`h-full ${displayedPracticeScore >= 80 ? 'bg-emerald-600' : displayedPracticeScore >= 55 ? 'bg-amber-500' : 'bg-rose-500'}`} style={{ width: `${displayedPracticeScore}%` }} />
                     </div>
                     <p className="mt-3 text-sm text-slate-600">
-                      {practiceScore >= 80 ? '很接近原句，可以继续下一句。' : practiceScore >= 55 ? '大意接近，建议再听一遍重点句式。' : '差距较大，先慢速听一句再跟读。'}
+                      {practiceScore === null
+                        ? '这是上次保存的成绩。重新录制本句后可继续练习。'
+                        : displayedPracticeScore >= 80
+                          ? '很接近原句，可以继续下一句。'
+                          : displayedPracticeScore >= 55
+                            ? '大意接近，建议再听一遍重点句式。'
+                            : '差距较大，先慢速听一句再跟读。'}
                     </p>
                   </div>
                 )}
