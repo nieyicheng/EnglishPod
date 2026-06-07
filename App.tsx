@@ -478,21 +478,25 @@ Use short sections with bold headings.`;
     return masked;
   };
 
-  const renderLearningText = (text: string, patternIds?: string[], highlightPatterns = true) => {
-    const patterns = highlightPatterns
+  const renderLearningText = (text: string, patternIds?: string[], patternStyle: 'filled' | 'outline' | 'none' = 'filled') => {
+    const patterns = patternStyle !== 'none'
       ? (patternIds || [])
           .map((id) => currentPatternsById.get(id))
           .filter((pattern): pattern is PatternItem => Boolean(pattern))
           .sort((a, b) => b.text.length - a.text.length)
       : [];
 
+    type PatternRange = { start: number; end: number; pattern: PatternItem };
+    type VocabularyRange = { start: number; end: number; vocabulary: VocabularyItem };
     type HighlightRange =
-      | { start: number; end: number; kind: 'pattern'; pattern: PatternItem }
-      | { start: number; end: number; kind: 'vocabulary'; vocabulary: VocabularyItem };
+      | (PatternRange & { kind: 'pattern' })
+      | (VocabularyRange & { kind: 'vocabulary' });
 
-    const ranges: HighlightRange[] = [];
+    const patternRanges: PatternRange[] = [];
+    const vocabularyRanges: VocabularyRange[] = [];
     const lower = text.toLowerCase();
-    const overlapsExistingRange = (start: number, end: number) => ranges.some((range) => start < range.end && end > range.start);
+    const overlapsRange = <T extends { start: number; end: number }>(ranges: T[], start: number, end: number) =>
+      ranges.some((range) => start < range.end && end > range.start);
     const hasWordBoundaries = (start: number, end: number) => {
       const before = start > 0 ? lower[start - 1] : '';
       const after = end < lower.length ? lower[end] : '';
@@ -504,7 +508,7 @@ Use short sections with bold headings.`;
       let start = lower.indexOf(form);
       while (start >= 0) {
         const end = start + form.length;
-        if (!overlapsExistingRange(start, end)) ranges.push({ start, end, kind: 'pattern', pattern });
+        if (!overlapsRange(patternRanges, start, end)) patternRanges.push({ start, end, pattern });
         start = lower.indexOf(form, start + form.length);
       }
     });
@@ -522,13 +526,120 @@ Use short sections with bold headings.`;
         let start = lower.indexOf(lowerForm);
         while (start >= 0) {
           const end = start + lowerForm.length;
-          if (hasWordBoundaries(start, end) && !overlapsExistingRange(start, end)) {
-            ranges.push({ start, end, kind: 'vocabulary', vocabulary });
+          const blockedByFilledPattern = patternStyle === 'filled' && overlapsRange(patternRanges, start, end);
+          if (hasWordBoundaries(start, end) && !blockedByFilledPattern && !overlapsRange(vocabularyRanges, start, end)) {
+            vocabularyRanges.push({ start, end, vocabulary });
           }
           start = lower.indexOf(lowerForm, start + lowerForm.length);
         }
       });
 
+    if (patternStyle === 'outline') {
+      if (patternRanges.length === 0 && vocabularyRanges.length === 0) return maskVocabulary(text);
+
+      const boundaries = Array.from(
+        new Set([
+          0,
+          text.length,
+          ...patternRanges.flatMap((range) => [range.start, range.end]),
+          ...vocabularyRanges.flatMap((range) => [range.start, range.end]),
+        ]),
+      ).sort((a, b) => a - b);
+
+      const parts: React.ReactNode[] = [];
+      for (let index = 0; index < boundaries.length - 1; index += 1) {
+        const start = boundaries[index];
+        const end = boundaries[index + 1];
+        if (start === end) continue;
+
+        const segment = text.slice(start, end);
+        const activePattern = patternRanges.find((range) => start >= range.start && end <= range.end);
+        const activeVocabulary = vocabularyRanges.find((range) => start >= range.start && end <= range.end);
+        const key = `${start}-${end}`;
+
+        if (!activePattern && !activeVocabulary) {
+          parts.push(maskVocabulary(segment));
+          continue;
+        }
+
+        const leadingWhitespace = segment.match(/^\s*/)?.[0] || '';
+        const trailingWhitespace = segment.match(/\s*$/)?.[0] || '';
+        const segmentCore = segment.slice(leadingWhitespace.length, segment.length - trailingWhitespace.length);
+        if (leadingWhitespace) parts.push(leadingWhitespace);
+        if (!segmentCore) {
+          if (trailingWhitespace) parts.push(trailingWhitespace);
+          continue;
+        }
+
+        const patternFrameClass = activePattern ? ' ring-1 ring-amber-300 shadow-[inset_0_0_0_1px_rgba(252,211,77,0.35)]' : '';
+
+        if (activeVocabulary) {
+          const vocabularyClass = hideKeywords
+            ? `rounded bg-teal-100 px-1 py-0.5 font-semibold text-teal-900 ring-1 ring-teal-200${patternFrameClass}`
+            : `rounded bg-teal-100 px-1 py-0.5 font-semibold text-teal-900 ring-1 ring-teal-200 hover:bg-teal-200 focus:outline-none focus:ring-2 focus:ring-teal-500${patternFrameClass}`;
+
+          if (hideKeywords) {
+            parts.push(
+              <span key={key} className={vocabularyClass} title={activePattern ? `${activePattern.pattern.meaningZh} - ${activePattern.pattern.usageZh}` : undefined}>
+                ???
+              </span>,
+            );
+          } else {
+            parts.push(
+              <button
+                key={key}
+                type="button"
+                className={vocabularyClass}
+                title={`${activeVocabulary.vocabulary.type}: ${activeVocabulary.vocabulary.def}`}
+                onClick={(event) => {
+                  event.stopPropagation();
+                  const rect = event.currentTarget.getBoundingClientRect();
+                  setPatternPopup(null);
+                  setVocabularyPopup({
+                    item: activeVocabulary.vocabulary,
+                    rect: { top: rect.top, bottom: rect.bottom, left: rect.left },
+                  });
+                }}
+              >
+                {segmentCore}
+              </button>,
+            );
+          }
+          if (trailingWhitespace) parts.push(trailingWhitespace);
+          continue;
+        }
+
+        if (activePattern) {
+          parts.push(
+            <button
+              key={key}
+              type="button"
+              className="rounded px-1 py-0.5 font-semibold text-amber-900 ring-1 ring-amber-300 transition-colors hover:bg-amber-50 focus:outline-none focus:ring-2 focus:ring-amber-400"
+              title={`${activePattern.pattern.meaningZh} - ${activePattern.pattern.usageZh}`}
+              onClick={(event) => {
+                event.stopPropagation();
+                const rect = event.currentTarget.getBoundingClientRect();
+                setVocabularyPopup(null);
+                setPatternPopup({
+                  item: activePattern.pattern,
+                  rect: { top: rect.top, bottom: rect.bottom, left: rect.left },
+                });
+              }}
+            >
+              {maskVocabulary(segmentCore)}
+            </button>,
+          );
+        }
+        if (trailingWhitespace) parts.push(trailingWhitespace);
+      }
+
+      return parts;
+    }
+
+    const ranges: HighlightRange[] = [
+      ...patternRanges.map((range) => ({ ...range, kind: 'pattern' as const })),
+      ...vocabularyRanges.map((range) => ({ ...range, kind: 'vocabulary' as const })),
+    ];
     if (ranges.length === 0) return maskVocabulary(text);
     ranges.sort((a, b) => a.start - b.start);
 
@@ -1184,7 +1295,7 @@ Use short sections with bold headings.`;
               <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <h3 className="text-xl font-bold text-slate-800">Transcript</h3>
-                  <p className="text-sm text-slate-500">选择任意英文可翻译；正文青绿色为 Key Vocabulary，对话框下方黄色标签为常用句式。</p>
+                  <p className="text-sm text-slate-500">选择任意英文可翻译；青绿色为 Key Vocabulary，细黄框为常用句式。</p>
                 </div>
                 <div className="flex flex-wrap gap-2">
                   <button
@@ -1261,7 +1372,7 @@ Use short sections with bold headings.`;
                           className="bg-white opacity-40 shadow-sm group-hover:opacity-100"
                         />
                       </div>
-                      <p className="text-lg leading-relaxed text-slate-800">{renderLearningText(line.text, line.patternIds, false)}</p>
+                      <p className="text-lg leading-relaxed text-slate-800">{renderLearningText(line.text, line.patternIds, 'outline')}</p>
                       {renderPatternChips(line.patternIds)}
                     </div>
                   </div>

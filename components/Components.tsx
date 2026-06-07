@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { AlertCircle, Loader2, Pause, Volume2, X, Languages, CheckCircle, ChevronRight, Lightbulb, User, Bot, Highlighter, Send } from 'lucide-react';
-import { generateText, GeminiVoice, playSpeech, SpeechPlayback } from '../services/geminiService';
+import { generateText, GeminiVoice, isSpeechCachedInProject, playSpeech, SpeechPlayback, speechCacheKeyFor } from '../services/geminiService';
 import { Episode, PatternItem, VocabularyItem, SelectionData, RoleplayResponse } from '../types';
 
 // --- Audio Player Button ---
@@ -17,19 +17,94 @@ export const AudioPlayerButton: React.FC<AudioPlayerButtonProps> = ({ text, voic
   const [isPlaying, setIsPlaying] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [playbackError, setPlaybackError] = useState(false);
+  const [isProjectCached, setIsProjectCached] = useState(false);
   const playbackRef = useRef<SpeechPlayback | null>(null);
+  const playbackRunRef = useRef(0);
 
-  useEffect(() => () => playbackRef.current?.stop(), []);
+  const clearErrorWhenCached = async (runId?: number) => {
+    if (!persistAudio && !cachedUrl) return false;
+    const cached = await isSpeechCachedInProject(text, voice);
+    if (runId !== undefined && playbackRunRef.current !== runId) return cached;
+    setIsProjectCached(cached);
+    if (cached) setPlaybackError(false);
+    return cached;
+  };
+
+  const showErrorOnlyAfterCacheMiss = async (runId: number) => {
+    if (await clearErrorWhenCached(runId)) return;
+    await new Promise((resolve) => window.setTimeout(resolve, 500));
+    if (playbackRunRef.current !== runId) return;
+    if (await clearErrorWhenCached(runId)) return;
+    if (playbackRunRef.current !== runId) return;
+    setPlaybackError(true);
+  };
+
+  useEffect(() => () => {
+    playbackRunRef.current += 1;
+    playbackRef.current?.stop();
+  }, []);
+
+  useEffect(() => {
+    let mounted = true;
+    const cacheKey = speechCacheKeyFor(text, voice);
+
+    setIsPlaying(false);
+    setPlaybackError(false);
+    setIsProjectCached(Boolean(cachedUrl));
+
+    const checkProjectCache = async () => {
+      if (!persistAudio) return;
+      const cached = await isSpeechCachedInProject(text, voice);
+      if (!mounted) return;
+      setIsProjectCached(cached);
+      if (cached) setPlaybackError(false);
+    };
+
+    const handleCacheUpdated = (event: Event) => {
+      const detail = (event as CustomEvent<{ key?: string }>).detail;
+      if (detail?.key !== cacheKey) return;
+      setIsProjectCached(true);
+      setPlaybackError(false);
+    };
+
+    void checkProjectCache();
+    window.addEventListener('englishpod-audio-cache-updated', handleCacheUpdated);
+
+    return () => {
+      mounted = false;
+      window.removeEventListener('englishpod-audio-cache-updated', handleCacheUpdated);
+    };
+  }, [cachedUrl, persistAudio, text, voice]);
+
+  useEffect(() => {
+    if (!playbackError || (!persistAudio && !cachedUrl)) return;
+
+    let mounted = true;
+    const timer = window.setTimeout(async () => {
+      const cached = await isSpeechCachedInProject(text, voice);
+      if (!mounted || !cached) return;
+      setIsProjectCached(true);
+      setPlaybackError(false);
+    }, 300);
+
+    return () => {
+      mounted = false;
+      window.clearTimeout(timer);
+    };
+  }, [cachedUrl, persistAudio, playbackError, text, voice]);
 
   const handlePlay = async (e: React.MouseEvent) => {
     e.stopPropagation();
     if (isPlaying) {
+      playbackRunRef.current += 1;
       playbackRef.current?.stop();
       playbackRef.current = null;
       setIsPlaying(false);
       return;
     }
 
+    const runId = playbackRunRef.current + 1;
+    playbackRunRef.current = runId;
     setIsLoading(true);
     setPlaybackError(false);
     try {
@@ -56,17 +131,26 @@ export const AudioPlayerButton: React.FC<AudioPlayerButtonProps> = ({ text, voic
 
       if (!playback) {
         setIsPlaying(false);
-        setPlaybackError(true);
+        await showErrorOnlyAfterCacheMiss(runId);
         return;
       }
 
+      if (persistAudio || cachedUrl) setIsProjectCached(true);
+      setPlaybackError(false);
       playbackRef.current = playback;
       setIsPlaying(true);
-      playback.failed?.then(() => {
-        if (playbackRef.current === playback) setPlaybackError(true);
+      playback.failed?.then(async () => {
+        if (playbackRef.current !== playback) return;
+        await showErrorOnlyAfterCacheMiss(runId);
       });
-      playback.finished.finally(() => {
+      playback.finished.finally(async () => {
         if (playbackRef.current === playback) {
+          if (persistAudio || cachedUrl) {
+            const cached = await isSpeechCachedInProject(text, voice);
+            if (playbackRef.current !== playback) return;
+            setIsProjectCached(cached);
+            if (cached) setPlaybackError(false);
+          }
           playbackRef.current = null;
           setIsPlaying(false);
         }
@@ -74,9 +158,9 @@ export const AudioPlayerButton: React.FC<AudioPlayerButtonProps> = ({ text, voic
     } catch (error) {
       console.error("Playback failed", error);
       setIsPlaying(false);
-      setPlaybackError(true);
+      await showErrorOnlyAfterCacheMiss(runId);
     } finally {
-      setIsLoading(false);
+      if (playbackRunRef.current === runId) setIsLoading(false);
     }
   };
 
@@ -90,7 +174,9 @@ export const AudioPlayerButton: React.FC<AudioPlayerButtonProps> = ({ text, voic
       title={
         playbackError
           ? '语音暂时无法播放：该内容尚未缓存，三个 Gemini TTS 模型或浏览器语音当前均不可用。点击重试。'
-          : persistAudio
+          : isProjectCached
+            ? "Play cached audio"
+            : persistAudio
             ? "Play and save audio locally"
             : cachedUrl
               ? "Play cached audio"

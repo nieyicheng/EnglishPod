@@ -70,47 +70,27 @@ export const EPISODES_DATA: Episode[] = [
       {
         "term": "still working on",
         "type": "Phrase",
-        "def": "not yet completed, need more time"
+        "def": "not yet completed; still needing more time"
       },
       {
         "term": "would recommend",
-        "type": "Verb",
-        "def": "suggest"
+        "type": "Phrase",
+        "def": "would suggest as a good choice"
       },
       {
         "term": "complimentary",
         "type": "Adjective",
-        "def": "free"
+        "def": "provided free of charge"
       },
       {
         "term": "go with",
-        "type": "Phrase",
-        "def": "to choose, pick"
+        "type": "Phrasal verb",
+        "def": "choose or select"
       },
       {
         "term": "grab",
         "type": "Verb",
-        "def": "get quickly"
-      },
-      {
-        "term": "fast food",
-        "type": "Phrase",
-        "def": "food prepared and served quickly"
-      },
-      {
-        "term": "impatient",
-        "type": "Adjective",
-        "def": "uncomfortable waiting, wanting to go"
-      },
-      {
-        "term": "fancy",
-        "type": "Adjective",
-        "def": "nice, expensive, upscale"
-      },
-      {
-        "term": "casual",
-        "type": "Adjective",
-        "def": "relaxed, not dressy"
+        "def": "get something quickly"
       }
     ],
     "commonPatterns": [
@@ -214,6 +194,28 @@ export const EPISODES_DATA: Episode[] = [
           "decision"
         ]
       }
+    ],
+    "supplementaryVocabulary": [
+      {
+        "term": "fast food",
+        "type": "Phrase",
+        "def": "food prepared and served quickly"
+      },
+      {
+        "term": "impatient",
+        "type": "Adjective",
+        "def": "uncomfortable with waiting"
+      },
+      {
+        "term": "fancy",
+        "type": "Adjective",
+        "def": "expensive, stylish, or elaborate"
+      },
+      {
+        "term": "casual",
+        "type": "Adjective",
+        "def": "relaxed and informal"
+      }
     ]
   },
   {
@@ -280,53 +282,28 @@ export const EPISODES_DATA: Episode[] = [
     "vocabulary": [
       {
         "term": "was hoping",
-        "type": "phrase",
-        "def": "to kindly expect"
+        "type": "Phrase",
+        "def": "used to make a polite request or express a wish"
       },
       {
         "term": "calling in sick",
-        "type": "phrase",
-        "def": "report that you will not go to work because you are sick"
+        "type": "Phrase",
+        "def": "telling work that you cannot come because you are ill"
       },
       {
-        "term": "coming down",
-        "type": "phrase",
-        "def": "getting, acquiring"
+        "term": "coming down with",
+        "type": "Phrase",
+        "def": "beginning to become ill with something"
       },
       {
         "term": "quite ill",
-        "type": "phrase",
+        "type": "Phrase",
         "def": "very sick"
       },
       {
         "term": "how may I help you?",
-        "type": "",
-        "def": "Polite ofer to help"
-      },
-      {
-        "term": "make it into",
-        "type": "phrase",
-        "def": "work go to work"
-      },
-      {
-        "term": "sick day",
-        "type": "phrase",
-        "def": "day of because you're sick"
-      },
-      {
-        "term": "impolite",
-        "type": "Adjective",
-        "def": "rude"
-      },
-      {
-        "term": "permission",
-        "type": "common noun, singular",
-        "def": "allow"
-      },
-      {
-        "term": "symptom",
-        "type": "common noun, singular",
-        "def": "a sign, indication"
+        "type": "Polite expression",
+        "def": "a polite offer to help someone"
       }
     ],
     "commonPatterns": [
@@ -428,6 +405,33 @@ export const EPISODES_DATA: Episode[] = [
           "request"
         ]
       }
+    ],
+    "supplementaryVocabulary": [
+      {
+        "term": "make it into work",
+        "type": "Phrase",
+        "def": "be able to go to work"
+      },
+      {
+        "term": "sick day",
+        "type": "Noun phrase",
+        "def": "a day away from work because of illness"
+      },
+      {
+        "term": "impolite",
+        "type": "Adjective",
+        "def": "not polite; rude"
+      },
+      {
+        "term": "permission",
+        "type": "Noun",
+        "def": "approval to do something"
+      },
+      {
+        "term": "symptom",
+        "type": "Noun",
+        "def": "a sign of an illness or condition"
+      }
     ]
   },
   {
@@ -496,73 +500,41 @@ export const EPISODES_DATA: Episode[] = [
     "vocabulary": [
       {
         "term": "check in",
-        "type": "principle verb, infinitive",
-        "def": "register at a hotel or airport"
+        "type": "Phrasal verb",
+        "def": "register when arriving at a hotel or airport"
       },
       {
         "term": "under the name",
-        "type": "phrase",
-        "def": "name used for the reservation"
+        "type": "Phrase",
+        "def": "using a particular name for a reservation"
       },
       {
         "term": "reservation",
-        "type": "common noun, singular",
-        "def": "booking"
+        "type": "Noun",
+        "def": "an arrangement to keep a room, table, or seat for someone"
       },
       {
-        "term": "confirmation common noun, singular",
-        "type": "",
-        "def": "an approval, verification"
+        "term": "confirmation",
+        "type": "Noun",
+        "def": "proof that an arrangement or booking is approved"
       },
       {
-        "term": "mix-up common",
-        "type": "",
-        "def": "confusion"
+        "term": "mix-up",
+        "type": "Noun",
+        "def": "a mistake caused by confusion",
+        "dialogueForms": [
+          "mixup"
+        ]
       },
       {
-        "term": "complimentary",
-        "type": "phrase",
-        "def": "free improvement of"
-      },
-      {
-        "term": "upgrade",
-        "type": "",
-        "def": "quality"
+        "term": "complimentary upgrade",
+        "type": "Phrase",
+        "def": "a free move to a better room or service"
       },
       {
         "term": "overbooked",
         "type": "Adjective",
-        "def": "full"
-      },
-      {
-        "term": "check out",
-        "type": "verb",
-        "def": "pay and leave a hotel"
-      },
-      {
-        "term": "booking common",
-        "type": "",
-        "def": "reservation"
-      },
-      {
-        "term": "concierge common",
-        "type": "",
-        "def": "hotel employee that"
-      },
-      {
-        "term": "noun, singular",
-        "type": "",
-        "def": "helps guests"
-      },
-      {
-        "term": "deluxe room common",
-        "type": "",
-        "def": "hotel room, better than"
-      },
-      {
-        "term": "noun, singular",
-        "type": "",
-        "def": "standard"
+        "def": "having accepted more bookings than available places"
       }
     ],
     "commonPatterns": [
@@ -664,6 +636,28 @@ export const EPISODES_DATA: Episode[] = [
           "offer"
         ]
       }
+    ],
+    "supplementaryVocabulary": [
+      {
+        "term": "check out",
+        "type": "Phrasal verb",
+        "def": "pay and leave a hotel"
+      },
+      {
+        "term": "booking",
+        "type": "Noun",
+        "def": "a reservation"
+      },
+      {
+        "term": "concierge",
+        "type": "Noun",
+        "def": "a hotel employee who helps guests"
+      },
+      {
+        "term": "deluxe room",
+        "type": "Noun phrase",
+        "def": "a room better than the standard type"
+      }
     ]
   },
   {
@@ -736,58 +730,33 @@ export const EPISODES_DATA: Episode[] = [
     "vocabulary": [
       {
         "term": "resources",
-        "type": "common noun, plural",
-        "def": "money"
+        "type": "Plural noun",
+        "def": "money, people, or materials available for use"
       },
       {
         "term": "understaffed",
         "type": "Adjective",
-        "def": "not enough people to do the job"
+        "def": "not having enough employees"
       },
       {
         "term": "the timing is just not right",
-        "type": "phrase",
-        "def": "it is not now a good time"
+        "type": "Phrase",
+        "def": "this is not a suitable time"
       },
       {
         "term": "weight off my shoulders",
-        "type": "phrase",
-        "def": "remove stress pressure or"
+        "type": "Phrase",
+        "def": "a reduction in worry or responsibility"
       },
       {
         "term": "give me a hand",
-        "type": "phrase",
-        "def": "help"
+        "type": "Phrase",
+        "def": "help me"
       },
       {
-        "term": "that sounds",
-        "type": "phrase",
-        "def": "is OK"
-      },
-      {
-        "term": "recruit",
-        "type": "principle verb, infinitive",
-        "def": "hire"
-      },
-      {
-        "term": "overworked",
-        "type": "Adjective",
-        "def": "working too much"
-      },
-      {
-        "term": "short staffed",
-        "type": "Adjective",
-        "def": "not enough people to do the job"
-      },
-      {
-        "term": "cut costs",
-        "type": "phrase",
-        "def": "reduce spending"
-      },
-      {
-        "term": "overstaffed",
-        "type": "Adjective",
-        "def": "having too many employees"
+        "term": "that sounds reasonable",
+        "type": "Phrase",
+        "def": "that idea seems sensible"
       }
     ],
     "commonPatterns": [
@@ -887,6 +856,33 @@ export const EPISODES_DATA: Episode[] = [
           "help"
         ]
       }
+    ],
+    "supplementaryVocabulary": [
+      {
+        "term": "recruit",
+        "type": "Verb",
+        "def": "find and hire a new employee"
+      },
+      {
+        "term": "overworked",
+        "type": "Adjective",
+        "def": "working too much"
+      },
+      {
+        "term": "short-staffed",
+        "type": "Adjective",
+        "def": "not having enough employees"
+      },
+      {
+        "term": "cut costs",
+        "type": "Phrase",
+        "def": "reduce spending"
+      },
+      {
+        "term": "overstaffed",
+        "type": "Adjective",
+        "def": "having more employees than needed"
+      }
     ]
   },
   {
@@ -914,7 +910,8 @@ export const EPISODES_DATA: Episode[] = [
         "speaker": "A",
         "text": "Oh no! Look at that line! It must be a mile long! There's no way I'm waiting for another two hours.",
         "patternIds": [
-          "C0005-P4"
+          "C0005-P4",
+          "C0005-P6"
         ]
       },
       {
@@ -956,32 +953,41 @@ export const EPISODES_DATA: Episode[] = [
     "vocabulary": [
       {
         "term": "traffic jam",
-        "type": "phrase",
-        "def": "many cars not moving on the road"
+        "type": "Noun phrase",
+        "def": "a line of vehicles moving very slowly or not at all",
+        "dialogueForms": [
+          "traffic"
+        ]
       },
       {
         "term": "a few hours from now",
-        "type": "phrase",
-        "def": "soon, in a couple of hours"
+        "type": "Phrase",
+        "def": "several hours after the present time",
+        "dialogueForms": [
+          "in a few hours"
+        ]
       },
       {
         "term": "form a queue",
-        "type": "phrase",
-        "def": "to get in line"
+        "type": "Phrase",
+        "def": "make a line of people waiting"
       },
       {
         "term": "jump the queue",
-        "type": "phrase",
-        "def": "cut in line ( Br E)"
+        "type": "Phrase",
+        "def": "move ahead of others waiting in line",
+        "dialogueForms": [
+          "cut in line"
+        ]
       },
       {
         "term": "stand in line",
-        "type": "phrase",
-        "def": "wait in line"
+        "type": "Phrase",
+        "def": "wait in a line"
       },
       {
         "term": "line up",
-        "type": "phrase",
+        "type": "Phrasal verb",
         "def": "form a line"
       }
     ],
@@ -1065,8 +1071,26 @@ export const EPISODES_DATA: Episode[] = [
         "tags": [
           "public"
         ]
+      },
+      {
+        "id": "C0005-P6",
+        "text": "There's no way I'm",
+        "meaningZh": "我绝不可能……",
+        "usageZh": "强烈表示自己不会做某事或认为某事不可能。",
+        "examples": [
+          "There's no way I'm paying that much.",
+          "There's no way I'm leaving without you."
+        ],
+        "lineRefs": [
+          3
+        ],
+        "tags": [
+          "refusal",
+          "emphasis"
+        ]
       }
-    ]
+    ],
+    "supplementaryVocabulary": []
   },
   {
     "id": "C0006",
@@ -1143,73 +1167,54 @@ export const EPISODES_DATA: Episode[] = [
     "vocabulary": [
       {
         "term": "all ready to go",
-        "type": "phrase",
-        "def": "prepared, ready to leave"
+        "type": "Phrase",
+        "def": "fully prepared to leave"
       },
       {
         "term": "packed",
         "type": "Adjective",
-        "def": "full, everything is inside"
+        "def": "filled with everything needed"
       },
       {
         "term": "munchies",
-        "type": "common noun, nonvariable",
-        "def": "snacks, food"
+        "type": "Plural noun",
+        "def": "small snacks"
       },
       {
         "term": "fill up the tank",
-        "type": "phrase",
-        "def": "put gas in the car"
+        "type": "Phrase",
+        "def": "put fuel in a vehicle until the tank is full"
       },
       {
         "term": "all set",
-        "type": "phrase",
-        "def": "ready"
+        "type": "Phrase",
+        "def": "completely ready"
       },
       {
         "term": "got all the bases covered",
-        "type": "phrase",
-        "def": "have everything ready"
+        "type": "Phrase",
+        "def": "prepared for every important possibility",
+        "dialogueForms": [
+          "got all our bases covered"
+        ]
       },
       {
         "term": "get going",
-        "type": "phrase",
-        "def": "start, leave, depart"
+        "type": "Phrase",
+        "def": "start moving or leave"
       },
       {
-        "term": "road trip pit stop",
-        "type": "phrase phrase",
-        "def": "long car trip quick stop for food or gas"
+        "term": "road trip",
+        "type": "Noun phrase",
+        "def": "a long journey by car",
+        "dialogueForms": [
+          "road trips"
+        ]
       },
       {
-        "term": "Supplementary",
-        "type": "",
-        "def": "Vocabulary"
-      },
-      {
-        "term": "trunk",
-        "type": "common noun, singular",
-        "def": "the luggage area of a car"
-      },
-      {
-        "term": "passenger",
-        "type": "common noun, singular",
-        "def": "person in a car, not the driver"
-      },
-      {
-        "term": "freeway",
-        "type": "common noun, singular",
-        "def": "highway"
-      },
-      {
-        "term": "rental car",
-        "type": "phrase",
-        "def": "a car you rent, a car you pay to borrow"
-      },
-      {
-        "term": "highway toll",
-        "type": "phrase",
-        "def": "fee paid for using the highway"
+        "term": "pit stop",
+        "type": "Noun phrase",
+        "def": "a quick stop during a journey"
       }
     ],
     "commonPatterns": [
@@ -1325,6 +1330,33 @@ export const EPISODES_DATA: Episode[] = [
           "travel"
         ]
       }
+    ],
+    "supplementaryVocabulary": [
+      {
+        "term": "trunk",
+        "type": "Noun",
+        "def": "the luggage storage area of a car"
+      },
+      {
+        "term": "passenger",
+        "type": "Noun",
+        "def": "a person traveling in a vehicle but not driving"
+      },
+      {
+        "term": "freeway",
+        "type": "Noun",
+        "def": "a major high-speed road"
+      },
+      {
+        "term": "rental car",
+        "type": "Noun phrase",
+        "def": "a car hired for temporary use"
+      },
+      {
+        "term": "highway toll",
+        "type": "Noun phrase",
+        "def": "a fee paid to use a road"
+      }
     ]
   },
   {
@@ -1335,14 +1367,14 @@ export const EPISODES_DATA: Episode[] = [
     "dialogue": [
       {
         "speaker": "A",
-        "text": "Oh great! This stupid computer froze again! That ' s the third time today! Hey Samuel, can you come take a look at my PC? It ' s acting up again. It must have a virus or something.",
+        "text": "Oh great! This stupid computer froze again! That's the third time today! Hey Samuel, can you come take a look at my PC? It's acting up again. It must have a virus or something.",
         "patternIds": [
           "C0007-P1"
         ]
       },
       {
         "speaker": "B",
-        "text": "Just give me a second; I ' ll be right up.",
+        "text": "Just give me a second; I'll be right up.",
         "patternIds": [
           "C0007-P2"
         ]
@@ -1356,7 +1388,7 @@ export const EPISODES_DATA: Episode[] = [
       },
       {
         "speaker": "A",
-        "text": "But I ' m quite careful when I ' m browsing the internet, I have no idea how I could have picked up a virus."
+        "text": "But I'm quite careful when I'm browsing the internet, I have no idea how I could have picked up a virus."
       },
       {
         "speaker": "B",
@@ -1385,63 +1417,53 @@ export const EPISODES_DATA: Episode[] = [
     "vocabulary": [
       {
         "term": "freeze",
-        "type": "principle verb, present simple",
-        "def": "to stop working properly"
+        "type": "Verb",
+        "def": "stop working properly",
+        "dialogueForms": [
+          "froze"
+        ]
       },
       {
         "term": "take a look",
-        "type": "phrase",
-        "def": "see, revise"
+        "type": "Phrase",
+        "def": "look at or examine something"
       },
       {
         "term": "act up",
-        "type": "principle verb, present simple",
-        "def": "not working properly"
+        "type": "Phrasal verb",
+        "def": "behave or work badly",
+        "dialogueForms": [
+          "acting up"
+        ]
       },
       {
         "term": "be right up",
-        "type": "phrase",
-        "def": "go upstairs soon"
+        "type": "Phrase",
+        "def": "come upstairs very soon",
+        "dialogueForms": [
+          "I'll be right up"
+        ]
       },
       {
         "term": "pick up",
-        "type": "principle verb, present simple",
-        "def": "get, acquire"
+        "type": "Phrasal verb",
+        "def": "get or acquire",
+        "dialogueForms": [
+          "picked up"
+        ]
       },
       {
         "term": "browse",
-        "type": "principle verb, present simple",
-        "def": "look, search"
+        "type": "Verb",
+        "def": "look through information casually",
+        "dialogueForms": [
+          "browsing"
+        ]
       },
       {
         "term": "up to date",
-        "type": "phrase",
-        "def": "having all the most recent information"
-      },
-      {
-        "term": "Supplementary Vocabulary monitor common noun, sin",
-        "type": "Supplementary Vocabulary monitor common noun, sin-",
-        "def": "computer screen"
-      },
-      {
-        "term": "computer tech",
-        "type": "common noun, singular",
-        "def": "person in a company who fixes computers"
-      },
-      {
-        "term": "corrupt file",
-        "type": "common noun, singular",
-        "def": "damaged or broken computer file that can't be opened"
-      },
-      {
-        "term": "surf the net",
-        "type": "phrase",
-        "def": "look for information on the internet"
-      },
-      {
-        "term": "web browser common noun, singular",
-        "type": "web browser common noun, singular",
-        "def": "computer program that allows you to go on the internet"
+        "type": "Phrase",
+        "def": "containing the latest information"
       }
     ],
     "commonPatterns": [
@@ -1542,6 +1564,33 @@ export const EPISODES_DATA: Episode[] = [
           "advice"
         ]
       }
+    ],
+    "supplementaryVocabulary": [
+      {
+        "term": "monitor",
+        "type": "Noun",
+        "def": "a computer screen"
+      },
+      {
+        "term": "computer tech",
+        "type": "Noun phrase",
+        "def": "a person who repairs and supports computers"
+      },
+      {
+        "term": "corrupt file",
+        "type": "Noun phrase",
+        "def": "a damaged computer file that cannot work correctly"
+      },
+      {
+        "term": "surf the net",
+        "type": "Phrase",
+        "def": "browse websites on the internet"
+      },
+      {
+        "term": "web browser",
+        "type": "Noun phrase",
+        "def": "a program used to access websites"
+      }
     ]
   },
   {
@@ -1607,63 +1656,41 @@ export const EPISODES_DATA: Episode[] = [
     "vocabulary": [
       {
         "term": "how's it going",
-        "type": "how's it going",
-        "def": "phrase how are you"
+        "type": "Phrase",
+        "def": "how are you?"
       },
       {
         "term": "around here",
-        "type": "around here",
-        "def": "phrase close to here"
+        "type": "Phrase",
+        "def": "near this place"
       },
       {
-        "term": "around corner",
-        "type": "the",
-        "def": "phrase on the next street"
+        "term": "around the corner",
+        "type": "Phrase",
+        "def": "very close, often on the next street"
       },
       {
-        "term": "in bit hurry",
-        "type": "of a",
-        "def": "phrase moving quickly, having no time"
+        "term": "in a bit of a hurry",
+        "type": "Phrase",
+        "def": "moving quickly because there is little time"
       },
       {
-        "term": "contact tails",
-        "type": "de-",
-        "def": "phrase information to contact i.e. telephone number,"
+        "term": "contact details",
+        "type": "Noun phrase",
+        "def": "information used to contact someone"
       },
       {
         "term": "slip my mind",
-        "type": "phrase",
-        "def": "been forgotten"
+        "type": "Phrase",
+        "def": "be forgotten",
+        "dialogueForms": [
+          "slipped my mind"
+        ]
       },
       {
         "term": "terrible with",
-        "type": "phrase",
-        "def": "bad at"
-      },
-      {
-        "term": "Supplementary Vocabulary around there",
-        "type": "phrase",
-        "def": "close to there"
-      },
-      {
-        "term": "to recognize principle verb, imperative",
-        "type": "",
-        "def": "to know and remember someone or something you have seen before"
-      },
-      {
-        "term": "acquaintance common noun, singular",
-        "type": "",
-        "def": "someone you know, but who is not a close friend"
-      },
-      {
-        "term": "in a rush",
-        "type": "phrase",
-        "def": "move quickly, not have much time"
-      },
-      {
-        "term": "forgetful",
-        "type": "Adjective",
-        "def": "forgetting things easily"
+        "type": "Phrase",
+        "def": "very bad at handling or remembering something"
       }
     ],
     "commonPatterns": [
@@ -1779,6 +1806,33 @@ export const EPISODES_DATA: Episode[] = [
           "request"
         ]
       }
+    ],
+    "supplementaryVocabulary": [
+      {
+        "term": "around there",
+        "type": "Phrase",
+        "def": "near that place"
+      },
+      {
+        "term": "recognize",
+        "type": "Verb",
+        "def": "know someone or something because you have seen them before"
+      },
+      {
+        "term": "acquaintance",
+        "type": "Noun",
+        "def": "someone you know but not closely"
+      },
+      {
+        "term": "in a rush",
+        "type": "Phrase",
+        "def": "in a hurry"
+      },
+      {
+        "term": "forgetful",
+        "type": "Adjective",
+        "def": "often forgetting things"
+      }
     ]
   },
   {
@@ -1789,21 +1843,21 @@ export const EPISODES_DATA: Episode[] = [
     "dialogue": [
       {
         "speaker": "A",
-        "text": "Those people in front of us are making so much noise. It ' s so inconsiderate!",
+        "text": "Those people in front of us are making so much noise. It's so inconsiderate!",
         "patternIds": [
           "C0009-P1"
         ]
       },
       {
         "speaker": "B",
-        "text": "Don ' t worry about it; it's not such a big deal.",
+        "text": "Don't worry about it; it's not such a big deal.",
         "patternIds": [
           "C0009-P2"
         ]
       },
       {
         "speaker": "A",
-        "text": "Oh... I can ' t hear a thing! Excuse me, can you keep it down?",
+        "text": "Oh... I can't hear a thing! Excuse me, can you keep it down?",
         "patternIds": [
           "C0009-P3",
           "C0009-P4"
@@ -1815,22 +1869,22 @@ export const EPISODES_DATA: Episode[] = [
       },
       {
         "speaker": "A",
-        "text": "Someone ' s phone is ringing!"
+        "text": "Someone's phone is ringing!"
       },
       {
         "speaker": "B",
-        "text": "Honey, I think it ' s your phone. Did you forget to switch it off?",
+        "text": "Honey, I think it's your phone. Did you forget to switch it off?",
         "patternIds": [
           "C0009-P5"
         ]
       },
       {
         "speaker": "A",
-        "text": "Oh, no! You ' re right. That ' s so embarrassing!"
+        "text": "Oh, no! You're right. That's so embarrassing!"
       },
       {
         "speaker": "C",
-        "text": "Do you mind keeping it down? I ' m trying to watch a movie here!",
+        "text": "Do you mind keeping it down? I'm trying to watch a movie here!",
         "patternIds": [
           "C0009-P6",
           "C0009-P7"
@@ -1841,57 +1895,35 @@ export const EPISODES_DATA: Episode[] = [
       {
         "term": "inconsiderate",
         "type": "Adjective",
-        "def": "not thinking of the feelings of other people; not thoughtful"
+        "def": "not thinking about other people's feelings"
       },
       {
-        "term": "not such a big",
-        "type": "phrase",
-        "def": "deal not a big problem"
+        "term": "not such a big deal",
+        "type": "Phrase",
+        "def": "not a serious problem"
       },
       {
         "term": "can't hear a thing",
-        "type": "",
-        "def": "unable to hear"
+        "type": "Phrase",
+        "def": "cannot hear anything"
       },
       {
         "term": "keep it down",
-        "type": "phrase",
-        "def": "be quiet"
+        "type": "Phrase",
+        "def": "be quieter"
       },
       {
         "term": "switch off",
-        "type": "phrase",
-        "def": "turn of"
+        "type": "Phrasal verb",
+        "def": "turn off",
+        "dialogueForms": [
+          "switch it off"
+        ]
       },
       {
         "term": "do you mind",
-        "type": "phrase",
-        "def": "could you please"
-      },
-      {
-        "term": "noisy",
-        "type": "Adjective",
-        "def": "very loud"
-      },
-      {
-        "term": "rude",
-        "type": "Adjective",
-        "def": "impolite"
-      },
-      {
-        "term": "to disturb",
-        "type": "principle verb, infinitive",
-        "def": "to interrupt, bother, or upset"
-      },
-      {
-        "term": "to interrupt",
-        "type": "principle verb, infinitive",
-        "def": "to speak or make noise when someone else is speaking"
-      },
-      {
-        "term": "to whisper",
-        "type": "principle verb, infinitive",
-        "def": "to speak very softly"
+        "type": "Phrase",
+        "def": "used to make a polite request"
       }
     ],
     "commonPatterns": [
@@ -2008,6 +2040,33 @@ export const EPISODES_DATA: Episode[] = [
           "action"
         ]
       }
+    ],
+    "supplementaryVocabulary": [
+      {
+        "term": "noisy",
+        "type": "Adjective",
+        "def": "making a lot of sound"
+      },
+      {
+        "term": "rude",
+        "type": "Adjective",
+        "def": "impolite"
+      },
+      {
+        "term": "disturb",
+        "type": "Verb",
+        "def": "interrupt, bother, or upset"
+      },
+      {
+        "term": "interrupt",
+        "type": "Verb",
+        "def": "stop someone while they are speaking or doing something"
+      },
+      {
+        "term": "whisper",
+        "type": "Verb",
+        "def": "speak very quietly"
+      }
     ]
   },
   {
@@ -2053,7 +2112,7 @@ export const EPISODES_DATA: Episode[] = [
       },
       {
         "speaker": "C",
-        "text": "Yes Mr. Swan, we were kind of considering a twofor-one offer to get more competitive.",
+        "text": "Yes Mr. Swan, we were kind of considering a two-for-one offer to get more competitive.",
         "patternIds": [
           "C0010-P6"
         ]
@@ -2073,78 +2132,57 @@ export const EPISODES_DATA: Episode[] = [
     "vocabulary": [
       {
         "term": "concrete solutions",
-        "type": "phrase",
-        "def": "a real or specific solution to a problem"
+        "type": "Phrase",
+        "def": "specific and practical answers to a problem"
       },
       {
         "term": "drive sales",
-        "type": "Preposition",
+        "type": "Phrase",
         "def": "increase sales"
       },
       {
         "term": "in the market",
-        "type": "phrase",
-        "def": "in the industry"
+        "type": "Phrase",
+        "def": "in the relevant industry or business area"
       },
       {
-        "term": "to match the competitors",
-        "type": "",
-        "def": "be the as good as or better than others companies in the same industry"
+        "term": "match the competitors",
+        "type": "Phrase",
+        "def": "be as good as competing companies",
+        "dialogueForms": [
+          "to match the competitors"
+        ]
       },
       {
         "term": "will never fly",
-        "type": "phrase",
-        "def": "will not work, will not be approved"
+        "type": "Phrase",
+        "def": "will not work or be approved",
+        "dialogueForms": [
+          "It'll never fly"
+        ]
       },
       {
         "term": "promotion",
-        "type": "phrase",
-        "def": "something done to make people aware of a product"
+        "type": "Noun",
+        "def": "an activity designed to increase awareness or sales"
       },
       {
         "term": "be here any minute",
-        "type": "",
-        "def": "will arrive very soon"
+        "type": "Phrase",
+        "def": "arrive very soon"
       },
       {
-        "term": "to consider principle",
-        "type": "",
-        "def": "thinking about"
+        "term": "consider",
+        "type": "Verb",
+        "def": "think carefully about something",
+        "dialogueForms": [
+          "considering"
+        ]
       },
       {
         "term": "brilliant",
         "type": "Adjective",
-        "def": "excellent"
-      },
-      {
-        "term": "competitive",
-        "type": "Adjective",
-        "def": "as good as or better than others of the same type"
-      },
-      {
-        "term": "win sales",
-        "type": "phrase",
-        "def": "make sales sucessfully"
-      },
-      {
-        "term": "sales strategy",
-        "type": "phrase",
-        "def": "plans for a company's sales activities"
-      },
-      {
-        "term": "sales cycle",
-        "type": "phrase",
-        "def": "the process a customer goes though when deciding to buy a product"
-      },
-      {
-        "term": "to outsell",
-        "type": "principle verb, infinitive",
-        "def": "to sell more than others"
-      },
-      {
-        "term": "customer loyalty",
-        "type": "phrase",
-        "def": "when a customer buys the same brand over and over"
+        "def": "excellent or very clever"
       }
     ],
     "commonPatterns": [
@@ -2260,6 +2298,38 @@ export const EPISODES_DATA: Episode[] = [
           "response"
         ]
       }
+    ],
+    "supplementaryVocabulary": [
+      {
+        "term": "competitive",
+        "type": "Adjective",
+        "def": "as good as or better than similar alternatives"
+      },
+      {
+        "term": "win sales",
+        "type": "Phrase",
+        "def": "successfully gain customer purchases"
+      },
+      {
+        "term": "sales strategy",
+        "type": "Noun phrase",
+        "def": "a plan for a company's sales activities"
+      },
+      {
+        "term": "sales cycle",
+        "type": "Noun phrase",
+        "def": "the process a customer follows before buying"
+      },
+      {
+        "term": "outsell",
+        "type": "Verb",
+        "def": "sell more than another company or product"
+      },
+      {
+        "term": "customer loyalty",
+        "type": "Noun phrase",
+        "def": "customers repeatedly choosing the same brand"
+      }
     ]
   },
   {
@@ -2330,21 +2400,79 @@ export const EPISODES_DATA: Episode[] = [
       }
     ],
     "vocabulary": [
-      { "term": "I don't know if you heard", "type": "Phrase", "def": "used to introduce a piece of information or news" },
-      { "term": "fill me in", "type": "Phrasal verb", "def": "tell me the details about something" },
-      { "term": "a bad feeling", "type": "Phrase", "def": "a sense that something bad may happen" },
-      { "term": "weird", "type": "Adjective", "def": "strange or unusual" },
-      { "term": "kick out", "type": "Phrasal verb", "def": "force someone to leave a place", "dialogueForms": ["kicked me out"] },
-      { "term": "creep me out", "type": "Phrasal verb", "def": "make me feel uncomfortable or frightened" },
-      { "term": "you'll never guess", "type": "Phrase", "def": "used to introduce surprising news" },
-      { "term": "scare the heck out of me", "type": "Phrase", "def": "frighten me very badly", "dialogueForms": ["scared the heck out of me"] }
+      {
+        "term": "I don't know if you heard",
+        "type": "Phrase",
+        "def": "used to introduce a piece of information or news"
+      },
+      {
+        "term": "fill me in",
+        "type": "Phrasal verb",
+        "def": "tell me the details about something"
+      },
+      {
+        "term": "a bad feeling",
+        "type": "Phrase",
+        "def": "a sense that something bad may happen"
+      },
+      {
+        "term": "weird",
+        "type": "Adjective",
+        "def": "strange or unusual"
+      },
+      {
+        "term": "kick out",
+        "type": "Phrasal verb",
+        "def": "force someone to leave a place",
+        "dialogueForms": [
+          "kicked me out"
+        ]
+      },
+      {
+        "term": "creep me out",
+        "type": "Phrasal verb",
+        "def": "make me feel uncomfortable or frightened"
+      },
+      {
+        "term": "you'll never guess",
+        "type": "Phrase",
+        "def": "used to introduce surprising news"
+      },
+      {
+        "term": "scare the heck out of me",
+        "type": "Phrase",
+        "def": "frighten me very badly",
+        "dialogueForms": [
+          "scared the heck out of me"
+        ]
+      }
     ],
     "supplementaryVocabulary": [
-      { "term": "bizarre", "type": "Adjective", "def": "very strange or unusual" },
-      { "term": "creepy", "type": "Adjective", "def": "strange or frightening in a way that makes people nervous" },
-      { "term": "vampire", "type": "Noun", "def": "a mythical dead person who drinks the blood of living people" },
-      { "term": "have you heard", "type": "Phrase", "def": "used to introduce gossip or news" },
-      { "term": "guess what", "type": "Phrase", "def": "used to introduce interesting or surprising information" }
+      {
+        "term": "bizarre",
+        "type": "Adjective",
+        "def": "very strange or unusual"
+      },
+      {
+        "term": "creepy",
+        "type": "Adjective",
+        "def": "strange or frightening in a way that makes people nervous"
+      },
+      {
+        "term": "vampire",
+        "type": "Noun",
+        "def": "a mythical dead person who drinks the blood of living people"
+      },
+      {
+        "term": "have you heard",
+        "type": "Phrase",
+        "def": "used to introduce gossip or news"
+      },
+      {
+        "term": "guess what",
+        "type": "Phrase",
+        "def": "used to introduce interesting or surprising information"
+      }
     ],
     "commonPatterns": [
       {
@@ -2459,15 +2587,27 @@ export const EPISODES_DATA: Episode[] = [
     "dialogue": [
       {
         "speaker": "A",
-        "text": "Honey, the house is such a mess! I need you to help me tidy up a bit. My boss and her husband are coming over for dinner and the house needs to be spotless!"
+        "text": "Honey, the house is such a mess! I need you to help me tidy up a bit. My boss and her husband are coming over for dinner and the house needs to be spotless!",
+        "patternIds": [
+          "C0012-P1",
+          "C0012-P2",
+          "C0012-P3"
+        ]
       },
       {
         "speaker": "B",
-        "text": "I'm in the middle of something right now. I'll be there in a second."
+        "text": "I'm in the middle of something right now. I'll be there in a second.",
+        "patternIds": [
+          "C0012-P4",
+          "C0012-P5"
+        ]
       },
       {
         "speaker": "A",
-        "text": "This can't wait! I need your help now!"
+        "text": "This can't wait! I need your help now!",
+        "patternIds": [
+          "C0012-P6"
+        ]
       },
       {
         "speaker": "B",
@@ -2475,15 +2615,25 @@ export const EPISODES_DATA: Episode[] = [
       },
       {
         "speaker": "A",
-        "text": "Ok, here's a list of chores we need to get done. I'll do the dishes and get all the groceries for tonight. You can sweep and mop the floors. Oh, and the furniture needs to be dusted."
+        "text": "Ok, here's a list of chores we need to get done. I'll do the dishes and get all the groceries for tonight. You can sweep and mop the floors. Oh, and the furniture needs to be dusted.",
+        "patternIds": [
+          "C0012-P7"
+        ]
       },
       {
         "speaker": "B",
-        "text": "You know what, I have to pick something up at the mall, so why don't you clean the floors and I'll go to the supermarket and get all the groceries."
+        "text": "You know what, I have to pick something up at the mall, so why don't you clean the floors and I'll go to the supermarket and get all the groceries.",
+        "patternIds": [
+          "C0012-P8"
+        ]
       },
       {
         "speaker": "A",
-        "text": "Sure that's fine. Here is the list of all the things you need to get. Don't forget anything! And can you pick up a bottle of wine on your way home?"
+        "text": "Sure that's fine. Here is the list of all the things you need to get. Don't forget anything! And can you pick up a bottle of wine on your way home?",
+        "patternIds": [
+          "C0012-P9",
+          "C0012-P10"
+        ]
       },
       {
         "speaker": "B",
@@ -2495,7 +2645,11 @@ export const EPISODES_DATA: Episode[] = [
       },
       {
         "speaker": "B",
-        "text": "Just a sec, I'm just gonna vacuum this rug real fast."
+        "text": "Just a sec, I'm just gonna vacuum this rug real fast.",
+        "patternIds": [
+          "C0012-P11",
+          "C0012-P12"
+        ]
       },
       {
         "speaker": "A",
@@ -2503,22 +2657,272 @@ export const EPISODES_DATA: Episode[] = [
       }
     ],
     "vocabulary": [
-      { "term": "such a mess", "type": "Phrase", "def": "very dirty, untidy, or disorganized" },
-      { "term": "tidy up", "type": "Phrasal verb", "def": "put things in their proper places and make an area neat" },
-      { "term": "spotless", "type": "Adjective", "def": "perfectly clean" },
-      { "term": "in the middle of something", "type": "Phrase", "def": "busy doing something at the moment" },
-      { "term": "chores", "type": "Plural noun", "def": "routine tasks, especially jobs around the house" },
-      { "term": "groceries", "type": "Plural noun", "def": "food and household supplies bought at a store" }
+      {
+        "term": "such a mess",
+        "type": "Phrase",
+        "def": "very dirty, untidy, or disorganized"
+      },
+      {
+        "term": "tidy up",
+        "type": "Phrasal verb",
+        "def": "put things in their proper places and make an area neat"
+      },
+      {
+        "term": "spotless",
+        "type": "Adjective",
+        "def": "perfectly clean"
+      },
+      {
+        "term": "in the middle of something",
+        "type": "Phrase",
+        "def": "busy doing something at the moment"
+      },
+      {
+        "term": "chores",
+        "type": "Plural noun",
+        "def": "routine tasks, especially jobs around the house"
+      },
+      {
+        "term": "groceries",
+        "type": "Plural noun",
+        "def": "food and household supplies bought at a store"
+      }
     ],
     "supplementaryVocabulary": [
-      { "term": "spring cleaning", "type": "Phrase", "def": "a careful and thorough cleaning of a home, traditionally done in spring" },
-      { "term": "immaculate", "type": "Adjective", "def": "perfectly clean and neat" },
-      { "term": "do the laundry", "type": "Phrase", "def": "wash and dry dirty clothes" },
-      { "term": "dish detergent", "type": "Noun", "def": "soap used to wash dishes and kitchen utensils" },
-      { "term": "trash", "type": "Uncountable noun", "def": "waste material or garbage, especially in American English" },
-      { "term": "rubbish", "type": "Uncountable noun", "def": "waste material or garbage, especially in British English" }
+      {
+        "term": "spring cleaning",
+        "type": "Phrase",
+        "def": "a careful and thorough cleaning of a home, traditionally done in spring"
+      },
+      {
+        "term": "immaculate",
+        "type": "Adjective",
+        "def": "perfectly clean and neat"
+      },
+      {
+        "term": "do the laundry",
+        "type": "Phrase",
+        "def": "wash and dry dirty clothes"
+      },
+      {
+        "term": "dish detergent",
+        "type": "Noun",
+        "def": "soap used to wash dishes and kitchen utensils"
+      },
+      {
+        "term": "trash",
+        "type": "Uncountable noun",
+        "def": "waste material or garbage, especially in American English"
+      },
+      {
+        "term": "rubbish",
+        "type": "Uncountable noun",
+        "def": "waste material or garbage, especially in British English"
+      }
     ],
-    "commonPatterns": []
+    "commonPatterns": [
+      {
+        "id": "C0012-P1",
+        "text": "such a mess",
+        "meaningZh": "真是一团糟。",
+        "usageZh": "形容房间、安排、情况等非常乱或混乱。",
+        "examples": [
+          "My desk is such a mess.",
+          "The schedule is such a mess today."
+        ],
+        "lineRefs": [
+          1
+        ],
+        "tags": [
+          "description",
+          "daily"
+        ]
+      },
+      {
+        "id": "C0012-P2",
+        "text": "I need you to help me",
+        "meaningZh": "我需要你帮我。",
+        "usageZh": "直接但常见地请求对方帮助。",
+        "examples": [
+          "I need you to help me move this table.",
+          "I need you to help me finish the report."
+        ],
+        "lineRefs": [
+          1
+        ],
+        "tags": [
+          "request",
+          "help"
+        ]
+      },
+      {
+        "id": "C0012-P3",
+        "text": "coming over for dinner",
+        "meaningZh": "过来吃晚饭。",
+        "usageZh": "说明某人要来家里吃饭或做客。",
+        "examples": [
+          "My parents are coming over for dinner.",
+          "Are they coming over for dinner tonight?"
+        ],
+        "lineRefs": [
+          1
+        ],
+        "tags": [
+          "visit",
+          "dinner"
+        ]
+      },
+      {
+        "id": "C0012-P4",
+        "text": "I'm in the middle of something",
+        "meaningZh": "我正忙着做某事。",
+        "usageZh": "表示自己当前正忙，暂时无法处理别的事情。",
+        "examples": [
+          "I'm in the middle of a meeting.",
+          "I'm in the middle of cooking dinner."
+        ],
+        "lineRefs": [
+          2
+        ],
+        "tags": [
+          "busy",
+          "delay"
+        ]
+      },
+      {
+        "id": "C0012-P5",
+        "text": "I'll be there in a second",
+        "meaningZh": "我马上就来。",
+        "usageZh": "告诉对方自己很快就到。",
+        "examples": [
+          "I'll be there in a minute.",
+          "I'll be there as soon as I can."
+        ],
+        "lineRefs": [
+          2
+        ],
+        "tags": [
+          "time",
+          "response"
+        ]
+      },
+      {
+        "id": "C0012-P6",
+        "text": "This can't wait",
+        "meaningZh": "这事不能等。",
+        "usageZh": "强调事情紧急，需要立即处理。",
+        "examples": [
+          "The repair can't wait.",
+          "This decision can't wait until tomorrow."
+        ],
+        "lineRefs": [
+          3
+        ],
+        "tags": [
+          "urgency"
+        ]
+      },
+      {
+        "id": "C0012-P7",
+        "text": "here's a list of",
+        "meaningZh": "这是……的清单。",
+        "usageZh": "把一组事项交给别人时使用。",
+        "examples": [
+          "Here's a list of things to buy.",
+          "Here's a list of people to call."
+        ],
+        "lineRefs": [
+          5
+        ],
+        "tags": [
+          "instruction",
+          "list"
+        ]
+      },
+      {
+        "id": "C0012-P8",
+        "text": "Why don't you",
+        "meaningZh": "你为什么不……？/不如你……",
+        "usageZh": "自然地向对方提出建议。",
+        "examples": [
+          "Why don't you take a break?",
+          "Why don't you call her first?"
+        ],
+        "lineRefs": [
+          6
+        ],
+        "tags": [
+          "suggestion"
+        ]
+      },
+      {
+        "id": "C0012-P9",
+        "text": "Don't forget anything",
+        "meaningZh": "别忘了任何东西。",
+        "usageZh": "提醒别人完整带齐、买齐或做完。",
+        "examples": [
+          "Don't forget anything on the list.",
+          "Check your bag and don't forget anything."
+        ],
+        "lineRefs": [
+          7
+        ],
+        "tags": [
+          "reminder"
+        ]
+      },
+      {
+        "id": "C0012-P10",
+        "text": "on your way home",
+        "meaningZh": "在你回家的路上。",
+        "usageZh": "让对方在回家途中顺便做某事。",
+        "examples": [
+          "Can you buy milk on your way home?",
+          "Call me on your way home."
+        ],
+        "lineRefs": [
+          7
+        ],
+        "tags": [
+          "errand",
+          "time"
+        ]
+      },
+      {
+        "id": "C0012-P11",
+        "text": "Just a sec",
+        "meaningZh": "等一下。",
+        "usageZh": "口语中让对方稍等片刻。",
+        "examples": [
+          "Just a sec, I'm almost ready.",
+          "Just a sec, let me check."
+        ],
+        "lineRefs": [
+          10
+        ],
+        "tags": [
+          "casual",
+          "delay"
+        ]
+      },
+      {
+        "id": "C0012-P12",
+        "text": "I'm just gonna",
+        "meaningZh": "我就打算……/我只是要……",
+        "usageZh": "口语中轻描淡写地说明自己马上要做的事。",
+        "examples": [
+          "I'm just gonna grab a coffee.",
+          "I'm just gonna make a quick call."
+        ],
+        "lineRefs": [
+          10
+        ],
+        "tags": [
+          "casual",
+          "intention"
+        ]
+      }
+    ]
   },
   {
     "id": "C0013",
@@ -2528,15 +2932,24 @@ export const EPISODES_DATA: Episode[] = [
     "dialogue": [
       {
         "speaker": "A",
-        "text": "OK, so now the last point on our agenda. Jill, let's go over the profit and loss statement."
+        "text": "OK, so now the last point on our agenda. Jill, let's go over the profit and loss statement.",
+        "patternIds": [
+          "C0013-P1"
+        ]
       },
       {
         "speaker": "B",
-        "text": "Great. Well, the main issue here, as you can see, is that our expenses are through the roof."
+        "text": "Great. Well, the main issue here, as you can see, is that our expenses are through the roof.",
+        "patternIds": [
+          "C0013-P2"
+        ]
       },
       {
         "speaker": "A",
-        "text": "Let's see... These numbers are off the charts! What's going on here!"
+        "text": "Let's see... These numbers are off the charts! What's going on here!",
+        "patternIds": [
+          "C0013-P3"
+        ]
       },
       {
         "speaker": "B",
@@ -2544,15 +2957,24 @@ export const EPISODES_DATA: Episode[] = [
       },
       {
         "speaker": "A",
-        "text": "OK, thank you. I'll look into it."
+        "text": "OK, thank you. I'll look into it.",
+        "patternIds": [
+          "C0013-P4"
+        ]
       },
       {
         "speaker": "B",
-        "text": "The list goes on and on. Here, this is a bill for five thousand dollars for spa treatments!"
+        "text": "The list goes on and on. Here, this is a bill for five thousand dollars for spa treatments!",
+        "patternIds": [
+          "C0013-P5"
+        ]
       },
       {
         "speaker": "A",
-        "text": "Thank you; that will be all. I'll take care of it."
+        "text": "Thank you; that will be all. I'll take care of it.",
+        "patternIds": [
+          "C0013-P6"
+        ]
       },
       {
         "speaker": "B",
@@ -2564,24 +2986,184 @@ export const EPISODES_DATA: Episode[] = [
       }
     ],
     "vocabulary": [
-      { "term": "go over", "type": "Phrasal verb", "def": "review or examine something carefully" },
-      { "term": "through the roof", "type": "Phrase", "def": "extremely or suddenly high" },
-      { "term": "off the charts", "type": "Phrase", "def": "far beyond the usual or expected level" },
-      { "term": "expenditures", "type": "Plural noun", "def": "amounts of money spent on something" },
-      { "term": "out of control", "type": "Phrase", "def": "no longer being managed or limited effectively" },
-      { "term": "look into", "type": "Phrasal verb", "def": "investigate and gather information about something" },
-      { "term": "go on and on", "type": "Phrase", "def": "continue for a long time, often longer than expected", "dialogueForms": ["goes on and on"] },
-      { "term": "take care of", "type": "Phrasal verb", "def": "deal with or resolve something" }
+      {
+        "term": "go over",
+        "type": "Phrasal verb",
+        "def": "review or examine something carefully"
+      },
+      {
+        "term": "through the roof",
+        "type": "Phrase",
+        "def": "extremely or suddenly high"
+      },
+      {
+        "term": "off the charts",
+        "type": "Phrase",
+        "def": "far beyond the usual or expected level"
+      },
+      {
+        "term": "expenditures",
+        "type": "Plural noun",
+        "def": "amounts of money spent on something"
+      },
+      {
+        "term": "out of control",
+        "type": "Phrase",
+        "def": "no longer being managed or limited effectively"
+      },
+      {
+        "term": "look into",
+        "type": "Phrasal verb",
+        "def": "investigate and gather information about something"
+      },
+      {
+        "term": "go on and on",
+        "type": "Phrase",
+        "def": "continue for a long time, often longer than expected",
+        "dialogueForms": [
+          "goes on and on"
+        ]
+      },
+      {
+        "term": "take care of",
+        "type": "Phrasal verb",
+        "def": "deal with or resolve something"
+      }
     ],
     "supplementaryVocabulary": [
-      { "term": "revenue", "type": "Uncountable noun", "def": "money received by a business from its activities" },
-      { "term": "cash flow", "type": "Noun", "def": "the movement of money into and out of a business" },
-      { "term": "the bottom line", "type": "Phrase", "def": "a company's net profit or final financial result" },
-      { "term": "finances", "type": "Plural noun", "def": "money and the way it is managed" },
-      { "term": "income", "type": "Uncountable noun", "def": "money earned by a person or business" },
-      { "term": "assets", "type": "Plural noun", "def": "valuable things owned by a person or company" }
+      {
+        "term": "revenue",
+        "type": "Uncountable noun",
+        "def": "money received by a business from its activities"
+      },
+      {
+        "term": "cash flow",
+        "type": "Noun",
+        "def": "the movement of money into and out of a business"
+      },
+      {
+        "term": "the bottom line",
+        "type": "Phrase",
+        "def": "a company's net profit or final financial result"
+      },
+      {
+        "term": "finances",
+        "type": "Plural noun",
+        "def": "money and the way it is managed"
+      },
+      {
+        "term": "income",
+        "type": "Uncountable noun",
+        "def": "money earned by a person or business"
+      },
+      {
+        "term": "assets",
+        "type": "Plural noun",
+        "def": "valuable things owned by a person or company"
+      }
     ],
-    "commonPatterns": []
+    "commonPatterns": [
+      {
+        "id": "C0013-P1",
+        "text": "Let's go over",
+        "meaningZh": "我们来检查/过一遍……",
+        "usageZh": "提议一起审阅信息或计划。",
+        "examples": [
+          "Let's go over the numbers.",
+          "Let's go over the plan again."
+        ],
+        "lineRefs": [
+          1
+        ],
+        "tags": [
+          "review",
+          "work"
+        ]
+      },
+      {
+        "id": "C0013-P2",
+        "text": "as you can see",
+        "meaningZh": "正如你所看到的。",
+        "usageZh": "指向明显的证据或情况。",
+        "examples": [
+          "As you can see, sales are improving.",
+          "As you can see, the room is full."
+        ],
+        "lineRefs": [
+          2
+        ],
+        "tags": [
+          "explanation"
+        ]
+      },
+      {
+        "id": "C0013-P3",
+        "text": "What's going on here",
+        "meaningZh": "这里怎么回事？",
+        "usageZh": "询问异常情况或表达不满。",
+        "examples": [
+          "What's going on here? Why is everyone leaving?",
+          "Can someone tell me what's going on here?"
+        ],
+        "lineRefs": [
+          3
+        ],
+        "tags": [
+          "question",
+          "problem"
+        ]
+      },
+      {
+        "id": "C0013-P4",
+        "text": "I'll look into it",
+        "meaningZh": "我会调查一下。",
+        "usageZh": "承诺调查问题并寻找更多信息。",
+        "examples": [
+          "I'll look into the billing issue.",
+          "I'll look into it and get back to you."
+        ],
+        "lineRefs": [
+          5
+        ],
+        "tags": [
+          "investigation",
+          "work"
+        ]
+      },
+      {
+        "id": "C0013-P5",
+        "text": "The list goes on and on",
+        "meaningZh": "类似情况还有很多。",
+        "usageZh": "说明例子或问题多得列不完。",
+        "examples": [
+          "The complaints go on and on.",
+          "The list of expenses goes on and on."
+        ],
+        "lineRefs": [
+          6
+        ],
+        "tags": [
+          "emphasis"
+        ]
+      },
+      {
+        "id": "C0013-P6",
+        "text": "That will be all",
+        "meaningZh": "就这些了/你可以走了。",
+        "usageZh": "正式结束谈话、服务或任务。",
+        "examples": [
+          "Thank you, that will be all.",
+          "That will be all for today."
+        ],
+        "lineRefs": [
+          7
+        ],
+        "tags": [
+          "closing",
+          "formal"
+        ]
+      }
+    ]
   },
   {
     "id": "B0014",
@@ -2591,7 +3173,10 @@ export const EPISODES_DATA: Episode[] = [
     "dialogue": [
       {
         "speaker": "A",
-        "text": "Hello, I'm here to see Mr. Corleone."
+        "text": "Hello, I'm here to see Mr. Corleone.",
+        "patternIds": [
+          "B0014-P1"
+        ]
       },
       {
         "speaker": "B",
@@ -2599,15 +3184,24 @@ export const EPISODES_DATA: Episode[] = [
       },
       {
         "speaker": "C",
-        "text": "Charlie! What can I do for you?"
+        "text": "Charlie! What can I do for you?",
+        "patternIds": [
+          "B0014-P2"
+        ]
       },
       {
         "speaker": "B",
-        "text": "Mr. Corleone, I'm really sorry to trouble you, but I need your help."
+        "text": "Mr. Corleone, I'm really sorry to trouble you, but I need your help.",
+        "patternIds": [
+          "B0014-P3"
+        ]
       },
       {
         "speaker": "C",
-        "text": "Anything for you, Charlie! Your father was like a brother to me."
+        "text": "Anything for you, Charlie! Your father was like a brother to me.",
+        "patternIds": [
+          "B0014-P4"
+        ]
       },
       {
         "speaker": "B",
@@ -2619,7 +3213,10 @@ export const EPISODES_DATA: Episode[] = [
       },
       {
         "speaker": "B",
-        "text": "Yeah, you know, I've got credit card bills, car payments, I've got to pay my mortgage; and on top of all that, I have to pay my son's college tuition."
+        "text": "Yeah, you know, I've got credit card bills, car payments, I've got to pay my mortgage; and on top of all that, I have to pay my son's college tuition.",
+        "patternIds": [
+          "B0014-P5"
+        ]
       },
       {
         "speaker": "C",
@@ -2627,7 +3224,10 @@ export const EPISODES_DATA: Episode[] = [
       },
       {
         "speaker": "B",
-        "text": "Well, I just thought maybe you could help me out."
+        "text": "Well, I just thought maybe you could help me out.",
+        "patternIds": [
+          "B0014-P6"
+        ]
       },
       {
         "speaker": "C",
@@ -2635,22 +3235,173 @@ export const EPISODES_DATA: Episode[] = [
       }
     ],
     "vocabulary": [
-      { "term": "trouble", "type": "Verb", "def": "disturb or bother someone" },
-      { "term": "recession", "type": "Noun", "def": "a period when a country's economy performs poorly" },
-      { "term": "hit me pretty hard", "type": "Phrase", "def": "have a strong negative effect on me" },
-      { "term": "debt", "type": "Uncountable noun", "def": "money owed to another person, bank, or company" },
-      { "term": "on top of all that", "type": "Phrase", "def": "in addition to everything already mentioned" },
-      { "term": "broke", "type": "Adjective", "def": "having no money" }
+      {
+        "term": "trouble",
+        "type": "Verb",
+        "def": "disturb or bother someone"
+      },
+      {
+        "term": "recession",
+        "type": "Noun",
+        "def": "a period when a country's economy performs poorly"
+      },
+      {
+        "term": "hit me pretty hard",
+        "type": "Phrase",
+        "def": "have a strong negative effect on me"
+      },
+      {
+        "term": "debt",
+        "type": "Uncountable noun",
+        "def": "money owed to another person, bank, or company"
+      },
+      {
+        "term": "on top of all that",
+        "type": "Phrase",
+        "def": "in addition to everything already mentioned"
+      },
+      {
+        "term": "broke",
+        "type": "Adjective",
+        "def": "having no money"
+      }
     ],
     "supplementaryVocabulary": [
-      { "term": "borrow", "type": "Verb", "def": "take and use something temporarily with the intention of returning it" },
-      { "term": "pay back", "type": "Phrasal verb", "def": "return money that was borrowed" },
-      { "term": "a loan", "type": "Noun", "def": "an amount of money borrowed and expected to be repaid" },
-      { "term": "take out a loan", "type": "Phrase", "def": "borrow money formally from a bank or lender" },
-      { "term": "unemployed", "type": "Adjective", "def": "without a job" },
-      { "term": "downturn", "type": "Noun", "def": "a period when economic or business activity becomes worse" }
+      {
+        "term": "borrow",
+        "type": "Verb",
+        "def": "take and use something temporarily with the intention of returning it"
+      },
+      {
+        "term": "pay back",
+        "type": "Phrasal verb",
+        "def": "return money that was borrowed"
+      },
+      {
+        "term": "a loan",
+        "type": "Noun",
+        "def": "an amount of money borrowed and expected to be repaid"
+      },
+      {
+        "term": "take out a loan",
+        "type": "Phrase",
+        "def": "borrow money formally from a bank or lender"
+      },
+      {
+        "term": "unemployed",
+        "type": "Adjective",
+        "def": "without a job"
+      },
+      {
+        "term": "downturn",
+        "type": "Noun",
+        "def": "a period when economic or business activity becomes worse"
+      }
     ],
-    "commonPatterns": []
+    "commonPatterns": [
+      {
+        "id": "B0014-P1",
+        "text": "I'm here to see",
+        "meaningZh": "我是来见……的。",
+        "usageZh": "到办公室或接待处说明拜访对象。",
+        "examples": [
+          "I'm here to see Dr. Lee.",
+          "We're here to see the manager."
+        ],
+        "lineRefs": [
+          1
+        ],
+        "tags": [
+          "visit",
+          "reception"
+        ]
+      },
+      {
+        "id": "B0014-P2",
+        "text": "What can I do for you?",
+        "meaningZh": "我能为你做什么？",
+        "usageZh": "询问对方需要什么帮助。",
+        "examples": [
+          "What can I do for you today?",
+          "Is there anything I can do for you?"
+        ],
+        "lineRefs": [
+          3
+        ],
+        "tags": [
+          "offer",
+          "help"
+        ]
+      },
+      {
+        "id": "B0014-P3",
+        "text": "I'm really sorry to trouble you, but",
+        "meaningZh": "很抱歉打扰你，但是……",
+        "usageZh": "在提出请求前礼貌致歉。",
+        "examples": [
+          "I'm sorry to trouble you, but I need some advice.",
+          "I'm sorry to trouble you, but could you check this?"
+        ],
+        "lineRefs": [
+          4
+        ],
+        "tags": [
+          "polite",
+          "request"
+        ]
+      },
+      {
+        "id": "B0014-P4",
+        "text": "Anything for you",
+        "meaningZh": "为你做什么都可以。",
+        "usageZh": "热情表示愿意帮助关系亲近的人。",
+        "examples": [
+          "Anything for you, my friend.",
+          "You know I would do anything for you."
+        ],
+        "lineRefs": [
+          5
+        ],
+        "tags": [
+          "offer",
+          "relationship"
+        ]
+      },
+      {
+        "id": "B0014-P5",
+        "text": "on top of all that",
+        "meaningZh": "除此之外，更糟的是……",
+        "usageZh": "在已经列出的情况上再补充一项。",
+        "examples": [
+          "On top of all that, my car broke down.",
+          "The job is stressful, and on top of all that, it pays badly."
+        ],
+        "lineRefs": [
+          8
+        ],
+        "tags": [
+          "addition",
+          "problem"
+        ]
+      },
+      {
+        "id": "B0014-P6",
+        "text": "I just thought maybe you could",
+        "meaningZh": "我只是想也许你可以……",
+        "usageZh": "非常委婉地提出请求。",
+        "examples": [
+          "I just thought maybe you could help me.",
+          "I thought maybe you could give me some advice."
+        ],
+        "lineRefs": [
+          10
+        ],
+        "tags": [
+          "polite",
+          "request"
+        ]
+      }
+    ]
   },
   {
     "id": "C0015",
@@ -2660,15 +3411,24 @@ export const EPISODES_DATA: Episode[] = [
     "dialogue": [
       {
         "speaker": "A",
-        "text": "Whoa, whoa, what's going on? Watch out!"
+        "text": "Whoa, whoa, what's going on? Watch out!",
+        "patternIds": [
+          "C0015-P1"
+        ]
       },
       {
         "speaker": "B",
-        "text": "Hey, watch where you're going!"
+        "text": "Hey, watch where you're going!",
+        "patternIds": [
+          "C0015-P2"
+        ]
       },
       {
         "speaker": "A",
-        "text": "Oh, no! I'm so sorry! Are you all right?"
+        "text": "Oh, no! I'm so sorry! Are you all right?",
+        "patternIds": [
+          "C0015-P3"
+        ]
       },
       {
         "speaker": "B",
@@ -2676,7 +3436,11 @@ export const EPISODES_DATA: Episode[] = [
       },
       {
         "speaker": "A",
-        "text": "I feel terrible, I really didn't mean to knock you over. My tire just exploded, and I lost control of my bike. Really, it was an accident. Please accept my apologies."
+        "text": "I feel terrible, I really didn't mean to knock you over. My tire just exploded, and I lost control of my bike. Really, it was an accident. Please accept my apologies.",
+        "patternIds": [
+          "C0015-P4",
+          "C0015-P5"
+        ]
       },
       {
         "speaker": "B",
@@ -2692,7 +3456,10 @@ export const EPISODES_DATA: Episode[] = [
       },
       {
         "speaker": "A",
-        "text": "Yeah, I think we have met somewhere before. That's right! We met at Aaron's place last weekend! What a coincidence! But anyway, I'm glad to see that you're not too badly hurt, and I should probably get going. I have a nine o'clock meeting."
+        "text": "Yeah, I think we have met somewhere before. That's right! We met at Aaron's place last weekend! What a coincidence! But anyway, I'm glad to see that you're not too badly hurt, and I should probably get going. I have a nine o'clock meeting.",
+        "patternIds": [
+          "C0015-P6"
+        ]
       },
       {
         "speaker": "B",
@@ -2704,23 +3471,178 @@ export const EPISODES_DATA: Episode[] = [
       }
     ],
     "vocabulary": [
-      { "term": "feel terrible", "type": "Phrase", "def": "feel very sorry or upset about something" },
-      { "term": "mean", "type": "Verb", "def": "intend or plan to do something" },
-      { "term": "explode", "type": "Verb", "def": "suddenly burst or break apart violently" },
-      { "term": "accident", "type": "Noun", "def": "an event that happens unintentionally" },
-      { "term": "familiar", "type": "Adjective", "def": "recognized or known, although perhaps not clearly remembered" },
-      { "term": "place", "type": "Noun", "def": "someone's home or house" },
-      { "term": "coincidence", "type": "Noun", "def": "an unexpected situation in which related events happen at the same time" },
-      { "term": "knock over", "type": "Phrasal verb", "def": "cause someone or something to fall", "dialogueForms": ["knock you over"] }
+      {
+        "term": "feel terrible",
+        "type": "Phrase",
+        "def": "feel very sorry or upset about something"
+      },
+      {
+        "term": "mean",
+        "type": "Verb",
+        "def": "intend or plan to do something"
+      },
+      {
+        "term": "explode",
+        "type": "Verb",
+        "def": "suddenly burst or break apart violently"
+      },
+      {
+        "term": "accident",
+        "type": "Noun",
+        "def": "an event that happens unintentionally"
+      },
+      {
+        "term": "familiar",
+        "type": "Adjective",
+        "def": "recognized or known, although perhaps not clearly remembered"
+      },
+      {
+        "term": "place",
+        "type": "Noun",
+        "def": "someone's home or house"
+      },
+      {
+        "term": "coincidence",
+        "type": "Noun",
+        "def": "an unexpected situation in which related events happen at the same time"
+      },
+      {
+        "term": "knock over",
+        "type": "Phrasal verb",
+        "def": "cause someone or something to fall",
+        "dialogueForms": [
+          "knock you over"
+        ]
+      }
     ],
     "supplementaryVocabulary": [
-      { "term": "regret", "type": "Verb", "def": "feel sorry or sad about something that happened" },
-      { "term": "apologetic", "type": "Adjective", "def": "showing that you are sorry" },
-      { "term": "feel guilty", "type": "Phrase", "def": "feel responsible for doing something wrong" },
-      { "term": "unfamiliar", "type": "Adjective", "def": "not known or recognized" },
-      { "term": "love at first sight", "type": "Phrase", "def": "falling in love with someone the first time you see them" }
+      {
+        "term": "regret",
+        "type": "Verb",
+        "def": "feel sorry or sad about something that happened"
+      },
+      {
+        "term": "apologetic",
+        "type": "Adjective",
+        "def": "showing that you are sorry"
+      },
+      {
+        "term": "feel guilty",
+        "type": "Phrase",
+        "def": "feel responsible for doing something wrong"
+      },
+      {
+        "term": "unfamiliar",
+        "type": "Adjective",
+        "def": "not known or recognized"
+      },
+      {
+        "term": "love at first sight",
+        "type": "Phrase",
+        "def": "falling in love with someone the first time you see them"
+      }
     ],
-    "commonPatterns": []
+    "commonPatterns": [
+      {
+        "id": "C0015-P1",
+        "text": "What's going on?",
+        "meaningZh": "发生什么事了？",
+        "usageZh": "询问当前发生的事情。",
+        "examples": [
+          "What's going on outside?",
+          "What's going on with the project?"
+        ],
+        "lineRefs": [
+          1
+        ],
+        "tags": [
+          "question"
+        ]
+      },
+      {
+        "id": "C0015-P2",
+        "text": "Watch where you're going",
+        "meaningZh": "看着点路。",
+        "usageZh": "提醒或责备别人走路、开车时注意前方。",
+        "examples": [
+          "Watch where you're going next time.",
+          "You should watch where you're going."
+        ],
+        "lineRefs": [
+          2
+        ],
+        "tags": [
+          "warning"
+        ]
+      },
+      {
+        "id": "C0015-P3",
+        "text": "Are you all right?",
+        "meaningZh": "你没事吧？",
+        "usageZh": "关心对方是否受伤或感觉不适。",
+        "examples": [
+          "Are you all right after the fall?",
+          "You look upset. Are you all right?"
+        ],
+        "lineRefs": [
+          3
+        ],
+        "tags": [
+          "concern",
+          "health"
+        ]
+      },
+      {
+        "id": "C0015-P4",
+        "text": "I really didn't mean to",
+        "meaningZh": "我真的不是故意要……",
+        "usageZh": "为意外造成的结果道歉。",
+        "examples": [
+          "I didn't mean to hurt you.",
+          "I really didn't mean to interrupt."
+        ],
+        "lineRefs": [
+          5
+        ],
+        "tags": [
+          "apology"
+        ]
+      },
+      {
+        "id": "C0015-P5",
+        "text": "Please accept my apologies",
+        "meaningZh": "请接受我的道歉。",
+        "usageZh": "较正式、诚恳地道歉。",
+        "examples": [
+          "Please accept my apologies for the delay.",
+          "Please accept our sincere apologies."
+        ],
+        "lineRefs": [
+          5
+        ],
+        "tags": [
+          "apology",
+          "formal"
+        ]
+      },
+      {
+        "id": "C0015-P6",
+        "text": "I think we have met somewhere before",
+        "meaningZh": "我觉得我们以前在哪里见过。",
+        "usageZh": "认出一个似曾相识的人时使用。",
+        "examples": [
+          "I think we have met before.",
+          "Haven't we met somewhere before?"
+        ],
+        "lineRefs": [
+          9
+        ],
+        "tags": [
+          "meeting",
+          "recognition"
+        ]
+      }
+    ]
   },
   {
     "id": "B0016",
@@ -2742,15 +3664,24 @@ export const EPISODES_DATA: Episode[] = [
       },
       {
         "speaker": "B",
-        "text": "Geez! What's the rush?"
+        "text": "Geez! What's the rush?",
+        "patternIds": [
+          "B0016-P1"
+        ]
       },
       {
         "speaker": "A",
-        "text": "Don't worry about it, just drive. Oh, no, the light is about to change... step on it!"
+        "text": "Don't worry about it, just drive. Oh, no, the light is about to change... step on it!",
+        "patternIds": [
+          "B0016-P2"
+        ]
       },
       {
         "speaker": "B",
-        "text": "Are you nuts! I'm not going to run a red light!"
+        "text": "Are you nuts! I'm not going to run a red light!",
+        "patternIds": [
+          "B0016-P3"
+        ]
       },
       {
         "speaker": "A",
@@ -2758,19 +3689,28 @@ export const EPISODES_DATA: Episode[] = [
       },
       {
         "speaker": "B",
-        "text": "What's your problem! Geez. Having a fit is not going to help!"
+        "text": "What's your problem! Geez. Having a fit is not going to help!",
+        "patternIds": [
+          "B0016-P4"
+        ]
       },
       {
         "speaker": "A",
-        "text": "Here, I know a short cut... just go down here, and we'll cut though Ashburn Heights. Let's go, let's go! Watch out for that lady!"
+        "text": "Here, I know a short cut... just go down here, and we'll cut through Ashburn Heights. Let's go, let's go! Watch out for that lady!"
       },
       {
         "speaker": "B",
-        "text": "I'm going as fast as I can!"
+        "text": "I'm going as fast as I can!",
+        "patternIds": [
+          "B0016-P5"
+        ]
       },
       {
         "speaker": "A",
-        "text": "Yes! We made it. 5:58, just before the library closes."
+        "text": "Yes! We made it. 5:58, just before the library closes.",
+        "patternIds": [
+          "B0016-P6"
+        ]
       },
       {
         "speaker": "B",
@@ -2778,24 +3718,188 @@ export const EPISODES_DATA: Episode[] = [
       }
     ],
     "vocabulary": [
-      { "term": "hurry up", "type": "Phrasal verb", "def": "move or act faster" },
-      { "term": "make a left", "type": "Phrase", "def": "turn left" },
-      { "term": "step on it", "type": "Phrase", "def": "drive or move much faster" },
-      { "term": "nuts", "type": "Adjective", "def": "crazy or unreasonable" },
-      { "term": "speed up", "type": "Phrasal verb", "def": "go faster" },
-      { "term": "have a fit", "type": "Phrase", "def": "become extremely angry or upset", "dialogueForms": ["having a fit"] },
-      { "term": "cut through", "type": "Phrasal verb", "def": "take a shorter route through a place", "dialogueForms": ["cut though"] },
-      { "term": "packed", "type": "Adjective", "def": "extremely crowded or full" }
+      {
+        "term": "hurry up",
+        "type": "Phrasal verb",
+        "def": "move or act faster"
+      },
+      {
+        "term": "make a left",
+        "type": "Phrase",
+        "def": "turn left"
+      },
+      {
+        "term": "step on it",
+        "type": "Phrase",
+        "def": "drive or move much faster"
+      },
+      {
+        "term": "nuts",
+        "type": "Adjective",
+        "def": "crazy or unreasonable"
+      },
+      {
+        "term": "speed up",
+        "type": "Phrasal verb",
+        "def": "go faster"
+      },
+      {
+        "term": "have a fit",
+        "type": "Phrase",
+        "def": "become extremely angry or upset",
+        "dialogueForms": [
+          "having a fit"
+        ]
+      },
+      {
+        "term": "cut through",
+        "type": "Phrasal verb",
+        "def": "take a shorter route through a place",
+        "dialogueForms": [
+          "cut through"
+        ]
+      },
+      {
+        "term": "packed",
+        "type": "Adjective",
+        "def": "extremely crowded or full"
+      }
     ],
     "supplementaryVocabulary": [
-      { "term": "road rage", "type": "Noun", "def": "extreme anger toward other drivers while driving" },
-      { "term": "back street", "type": "Noun", "def": "a small street away from the main roads" },
-      { "term": "u-turn", "type": "Noun", "def": "a turn that makes a vehicle face the opposite direction" },
-      { "term": "back up", "type": "Phrasal verb", "def": "move a vehicle backward" },
-      { "term": "pass", "type": "Verb", "def": "drive past another vehicle" },
-      { "term": "park", "type": "Verb", "def": "stop a vehicle and leave it in a place" }
+      {
+        "term": "road rage",
+        "type": "Noun",
+        "def": "extreme anger toward other drivers while driving"
+      },
+      {
+        "term": "back street",
+        "type": "Noun",
+        "def": "a small street away from the main roads"
+      },
+      {
+        "term": "u-turn",
+        "type": "Noun",
+        "def": "a turn that makes a vehicle face the opposite direction"
+      },
+      {
+        "term": "back up",
+        "type": "Phrasal verb",
+        "def": "move a vehicle backward"
+      },
+      {
+        "term": "pass",
+        "type": "Verb",
+        "def": "drive past another vehicle"
+      },
+      {
+        "term": "park",
+        "type": "Verb",
+        "def": "stop a vehicle and leave it in a place"
+      }
     ],
-    "commonPatterns": []
+    "commonPatterns": [
+      {
+        "id": "B0016-P1",
+        "text": "What's the rush?",
+        "meaningZh": "急什么？",
+        "usageZh": "询问对方为什么如此着急。",
+        "examples": [
+          "What's the rush? We have plenty of time.",
+          "Why are you running? What's the rush?"
+        ],
+        "lineRefs": [
+          4
+        ],
+        "tags": [
+          "question",
+          "urgency"
+        ]
+      },
+      {
+        "id": "B0016-P2",
+        "text": "about to change",
+        "meaningZh": "马上要变了。",
+        "usageZh": "表示某事即将发生变化。",
+        "examples": [
+          "The weather is about to change.",
+          "The light is about to change."
+        ],
+        "lineRefs": [
+          5
+        ],
+        "tags": [
+          "imminent"
+        ]
+      },
+      {
+        "id": "B0016-P3",
+        "text": "I'm not going to",
+        "meaningZh": "我不会/不打算……",
+        "usageZh": "明确拒绝或表达没有某个计划。",
+        "examples": [
+          "I'm not going to argue.",
+          "I'm not going to miss the meeting."
+        ],
+        "lineRefs": [
+          6
+        ],
+        "tags": [
+          "refusal",
+          "future"
+        ]
+      },
+      {
+        "id": "B0016-P4",
+        "text": "What's your problem",
+        "meaningZh": "你怎么回事？",
+        "usageZh": "生气或困惑地质问对方。",
+        "examples": [
+          "What's your problem today?",
+          "Hey, what's your problem?"
+        ],
+        "lineRefs": [
+          8
+        ],
+        "tags": [
+          "conflict",
+          "question"
+        ]
+      },
+      {
+        "id": "B0016-P5",
+        "text": "I'm going as fast as I can",
+        "meaningZh": "我已经尽可能快了。",
+        "usageZh": "表示自己正在尽最大努力加快速度。",
+        "examples": [
+          "I'm working as fast as I can.",
+          "We're moving as fast as we can."
+        ],
+        "lineRefs": [
+          10
+        ],
+        "tags": [
+          "effort",
+          "speed"
+        ]
+      },
+      {
+        "id": "B0016-P6",
+        "text": "We made it",
+        "meaningZh": "我们赶上了/成功到了。",
+        "usageZh": "成功到达或完成某事时使用。",
+        "examples": [
+          "We made it just in time.",
+          "It was difficult, but we made it."
+        ],
+        "lineRefs": [
+          11
+        ],
+        "tags": [
+          "success",
+          "arrival"
+        ]
+      }
+    ]
   },
   {
     "id": "B0017",
@@ -2805,15 +3909,24 @@ export const EPISODES_DATA: Episode[] = [
     "dialogue": [
       {
         "speaker": "A",
-        "text": "I can't believe that Anthony is finally getting married!"
+        "text": "I can't believe that Anthony is finally getting married!",
+        "patternIds": [
+          "B0017-P1"
+        ]
       },
       {
         "speaker": "B",
-        "text": "Yeah well it's about time! He's been living with his parents for 40 years!"
+        "text": "Yeah well it's about time! He's been living with his parents for 40 years!",
+        "patternIds": [
+          "B0017-P2"
+        ]
       },
       {
         "speaker": "A",
-        "text": "Don't be mean. Look here come the bridesmaids! Their dresses look beautiful!"
+        "text": "Don't be mean. Look here come the bridesmaids! Their dresses look beautiful!",
+        "patternIds": [
+          "B0017-P3"
+        ]
       },
       {
         "speaker": "B",
@@ -2821,11 +3934,17 @@ export const EPISODES_DATA: Episode[] = [
       },
       {
         "speaker": "A",
-        "text": "That's the flower girl and the ring bearer. I'm pretty sure they're the groom's niece and nephew. Oh, they look so cute!"
+        "text": "That's the flower girl and the ring bearer. I'm pretty sure they're the groom's niece and nephew. Oh, they look so cute!",
+        "patternIds": [
+          "B0017-P4"
+        ]
       },
       {
         "speaker": "B",
-        "text": "I just hope the priest makes it quick. I'm starving. I hope the food's good at the reception."
+        "text": "I just hope the priest makes it quick. I'm starving. I hope the food's good at the reception.",
+        "patternIds": [
+          "B0017-P5"
+        ]
       },
       {
         "speaker": "A",
@@ -2833,29 +3952,192 @@ export const EPISODES_DATA: Episode[] = [
       },
       {
         "speaker": "B",
-        "text": "Oh great! Does this mean that the reception is canceled?"
+        "text": "Oh great! Does this mean that the reception is canceled?",
+        "patternIds": [
+          "B0017-P6"
+        ]
       }
     ],
     "vocabulary": [
-      { "term": "married", "type": "Adjective", "def": "joined to another person in marriage" },
-      { "term": "it's about time", "type": "Phrase", "def": "used to say something should finally happen after a long wait" },
-      { "term": "bridesmaid", "type": "Noun", "def": "a woman who assists the bride at a wedding" },
-      { "term": "aisle", "type": "Noun", "def": "a passage between rows of seats" },
-      { "term": "flower girl", "type": "Noun", "def": "a young girl who scatters flower petals during a wedding ceremony" },
-      { "term": "ring bearer", "type": "Noun", "def": "a child who carries the wedding rings during a ceremony" },
-      { "term": "reception", "type": "Noun", "def": "a party held after a wedding ceremony" },
-      { "term": "groom", "type": "Noun", "def": "a man who is getting married" },
-      { "term": "bride", "type": "Noun", "def": "a woman who is getting married" },
-      { "term": "gorgeous", "type": "Adjective", "def": "very beautiful or attractive" }
+      {
+        "term": "married",
+        "type": "Adjective",
+        "def": "joined to another person in marriage"
+      },
+      {
+        "term": "it's about time",
+        "type": "Phrase",
+        "def": "used to say something should finally happen after a long wait"
+      },
+      {
+        "term": "bridesmaid",
+        "type": "Noun",
+        "def": "a woman who assists the bride at a wedding"
+      },
+      {
+        "term": "aisle",
+        "type": "Noun",
+        "def": "a passage between rows of seats"
+      },
+      {
+        "term": "flower girl",
+        "type": "Noun",
+        "def": "a young girl who scatters flower petals during a wedding ceremony"
+      },
+      {
+        "term": "ring bearer",
+        "type": "Noun",
+        "def": "a child who carries the wedding rings during a ceremony"
+      },
+      {
+        "term": "reception",
+        "type": "Noun",
+        "def": "a party held after a wedding ceremony"
+      },
+      {
+        "term": "groom",
+        "type": "Noun",
+        "def": "a man who is getting married"
+      },
+      {
+        "term": "bride",
+        "type": "Noun",
+        "def": "a woman who is getting married"
+      },
+      {
+        "term": "gorgeous",
+        "type": "Adjective",
+        "def": "very beautiful or attractive"
+      }
     ],
     "supplementaryVocabulary": [
-      { "term": "groomsman", "type": "Noun", "def": "a man who assists the groom at a wedding" },
-      { "term": "maid of honor", "type": "Noun", "def": "the bride's main attendant at a wedding" },
-      { "term": "best man", "type": "Noun", "def": "the groom's main attendant at a wedding" },
-      { "term": "ushers", "type": "Plural noun", "def": "people who help guests find their seats" },
-      { "term": "vows", "type": "Plural noun", "def": "promises that a couple make to each other during a wedding ceremony" }
+      {
+        "term": "groomsman",
+        "type": "Noun",
+        "def": "a man who assists the groom at a wedding"
+      },
+      {
+        "term": "maid of honor",
+        "type": "Noun",
+        "def": "the bride's main attendant at a wedding"
+      },
+      {
+        "term": "best man",
+        "type": "Noun",
+        "def": "the groom's main attendant at a wedding"
+      },
+      {
+        "term": "ushers",
+        "type": "Plural noun",
+        "def": "people who help guests find their seats"
+      },
+      {
+        "term": "vows",
+        "type": "Plural noun",
+        "def": "promises that a couple make to each other during a wedding ceremony"
+      }
     ],
-    "commonPatterns": []
+    "commonPatterns": [
+      {
+        "id": "B0017-P1",
+        "text": "I can't believe that",
+        "meaningZh": "我真不敢相信……",
+        "usageZh": "表达惊讶或难以置信。",
+        "examples": [
+          "I can't believe that you remembered.",
+          "I can't believe that it's already Friday."
+        ],
+        "lineRefs": [
+          1
+        ],
+        "tags": [
+          "surprise"
+        ]
+      },
+      {
+        "id": "B0017-P2",
+        "text": "It's about time",
+        "meaningZh": "早该如此了。",
+        "usageZh": "表示某事等了很久，终于发生。",
+        "examples": [
+          "It's about time you arrived.",
+          "It's about time we replaced this computer."
+        ],
+        "lineRefs": [
+          2
+        ],
+        "tags": [
+          "time",
+          "relief"
+        ]
+      },
+      {
+        "id": "B0017-P3",
+        "text": "Don't be mean",
+        "meaningZh": "别这么刻薄。",
+        "usageZh": "劝别人不要说伤人的话。",
+        "examples": [
+          "Don't be mean to your brother.",
+          "Come on, don't be mean."
+        ],
+        "lineRefs": [
+          3
+        ],
+        "tags": [
+          "advice",
+          "behavior"
+        ]
+      },
+      {
+        "id": "B0017-P4",
+        "text": "I'm pretty sure",
+        "meaningZh": "我很确定。",
+        "usageZh": "较有把握但仍保留一点不确定性。",
+        "examples": [
+          "I'm pretty sure this is the right way.",
+          "I'm pretty sure we've met before."
+        ],
+        "lineRefs": [
+          5
+        ],
+        "tags": [
+          "certainty"
+        ]
+      },
+      {
+        "id": "B0017-P5",
+        "text": "I just hope",
+        "meaningZh": "我只希望……",
+        "usageZh": "表达对未来结果的希望。",
+        "examples": [
+          "I just hope everyone is safe.",
+          "I just hope the food is good."
+        ],
+        "lineRefs": [
+          6
+        ],
+        "tags": [
+          "hope"
+        ]
+      },
+      {
+        "id": "B0017-P6",
+        "text": "Does this mean that",
+        "meaningZh": "这是否意味着……？",
+        "usageZh": "询问某件事产生的结果或含义。",
+        "examples": [
+          "Does this mean that we can leave?",
+          "Does this mean that the meeting is canceled?"
+        ],
+        "lineRefs": [
+          8
+        ],
+        "tags": [
+          "question",
+          "meaning"
+        ]
+      }
+    ]
   },
   {
     "id": "D0018",
@@ -2865,7 +4147,11 @@ export const EPISODES_DATA: Episode[] = [
     "dialogue": [
       {
         "speaker": "A",
-        "text": "This is Action 5 News reporter Sarah O'Connell reporting live from Washington, D.C. where a protest has broken out. Thousands of angry citizens are protesting against the proposed bailout of the auto manufacturing industry! Sir, sir, Sarah O'Connell, Action 5 News. Can you tell us what's happening?"
+        "text": "This is Action 5 News reporter Sarah O'Connell reporting live from Washington, D.C. where a protest has broken out. Thousands of angry citizens are protesting against the proposed bailout of the auto manufacturing industry! Sir, sir, Sarah O'Connell, Action 5 News. Can you tell us what's happening?",
+        "patternIds": [
+          "D0018-P1",
+          "D0018-P2"
+        ]
       },
       {
         "speaker": "B",
@@ -2873,7 +4159,10 @@ export const EPISODES_DATA: Episode[] = [
       },
       {
         "speaker": "A",
-        "text": "Sir, but what exactly is making everyone so angry?"
+        "text": "Sir, but what exactly is making everyone so angry?",
+        "patternIds": [
+          "D0018-P3"
+        ]
       },
       {
         "speaker": "B",
@@ -2885,7 +4174,12 @@ export const EPISODES_DATA: Episode[] = [
       },
       {
         "speaker": "B",
-        "text": "That may be true, and I for one don't want to see anyone lose their job, but how can these CEOs ask for a bailout when they're making millions of dollars? And then, they have the nerve to fly to Washington in private jets! This costs hundreds of thousands of dollars! And they're asking for money! That is just not right!"
+        "text": "That may be true, and I for one don't want to see anyone lose their job, but how can these CEOs ask for a bailout when they're making millions of dollars? And then, they have the nerve to fly to Washington in private jets! This costs hundreds of thousands of dollars! And they're asking for money! That is just not right!",
+        "patternIds": [
+          "D0018-P4",
+          "D0018-P5",
+          "D0018-P6"
+        ]
       },
       {
         "speaker": "A",
@@ -2893,23 +4187,181 @@ export const EPISODES_DATA: Episode[] = [
       }
     ],
     "vocabulary": [
-      { "term": "protest", "type": "Noun", "def": "an event where people gather to publicly express disapproval" },
-      { "term": "break out", "type": "Phrasal verb", "def": "start suddenly", "dialogueForms": ["broken out"] },
-      { "term": "bailout", "type": "Noun", "def": "financial help given to save a company from serious money problems" },
-      { "term": "injustice", "type": "Noun", "def": "an unfair situation or action" },
-      { "term": "outrage", "type": "Noun", "def": "an action or situation that causes strong anger because it is morally wrong" },
-      { "term": "mismanage", "type": "Verb", "def": "manage something badly" },
-      { "term": "have the nerve", "type": "Phrase", "def": "dare to do something considered rude or unreasonable" }
+      {
+        "term": "protest",
+        "type": "Noun",
+        "def": "an event where people gather to publicly express disapproval"
+      },
+      {
+        "term": "break out",
+        "type": "Phrasal verb",
+        "def": "start suddenly",
+        "dialogueForms": [
+          "broken out"
+        ]
+      },
+      {
+        "term": "bailout",
+        "type": "Noun",
+        "def": "financial help given to save a company from serious money problems"
+      },
+      {
+        "term": "injustice",
+        "type": "Noun",
+        "def": "an unfair situation or action"
+      },
+      {
+        "term": "outrage",
+        "type": "Noun",
+        "def": "an action or situation that causes strong anger because it is morally wrong"
+      },
+      {
+        "term": "mismanage",
+        "type": "Verb",
+        "def": "manage something badly"
+      },
+      {
+        "term": "have the nerve",
+        "type": "Phrase",
+        "def": "dare to do something considered rude or unreasonable"
+      }
     ],
     "supplementaryVocabulary": [
-      { "term": "placard", "type": "Noun", "def": "a sign carried in public, especially during a protest" },
-      { "term": "rally", "type": "Noun", "def": "a public meeting held in support of or opposition to something" },
-      { "term": "demonstration", "type": "Noun", "def": "an organized public event showing support for or opposition to something" },
-      { "term": "demonstrators", "type": "Plural noun", "def": "people who take part in a public protest or demonstration" },
-      { "term": "opponent", "type": "Noun", "def": "a person who opposes an idea, action, or person" },
-      { "term": "proponent", "type": "Noun", "def": "a person who supports an idea or proposal" }
+      {
+        "term": "placard",
+        "type": "Noun",
+        "def": "a sign carried in public, especially during a protest"
+      },
+      {
+        "term": "rally",
+        "type": "Noun",
+        "def": "a public meeting held in support of or opposition to something"
+      },
+      {
+        "term": "demonstration",
+        "type": "Noun",
+        "def": "an organized public event showing support for or opposition to something"
+      },
+      {
+        "term": "demonstrators",
+        "type": "Plural noun",
+        "def": "people who take part in a public protest or demonstration"
+      },
+      {
+        "term": "opponent",
+        "type": "Noun",
+        "def": "a person who opposes an idea, action, or person"
+      },
+      {
+        "term": "proponent",
+        "type": "Noun",
+        "def": "a person who supports an idea or proposal"
+      }
     ],
-    "commonPatterns": []
+    "commonPatterns": [
+      {
+        "id": "D0018-P1",
+        "text": "reporting live from",
+        "meaningZh": "正在从……进行现场报道。",
+        "usageZh": "新闻记者介绍现场报道地点。",
+        "examples": [
+          "This is Anna reporting live from London.",
+          "We are reporting live from the scene."
+        ],
+        "lineRefs": [
+          1
+        ],
+        "tags": [
+          "news",
+          "reporting"
+        ]
+      },
+      {
+        "id": "D0018-P2",
+        "text": "Can you tell us what's happening?",
+        "meaningZh": "你能告诉我们发生了什么吗？",
+        "usageZh": "采访或询问现场情况。",
+        "examples": [
+          "Can you tell me what's happening?",
+          "Can you tell us what happened here?"
+        ],
+        "lineRefs": [
+          1
+        ],
+        "tags": [
+          "question",
+          "interview"
+        ]
+      },
+      {
+        "id": "D0018-P3",
+        "text": "what exactly is making",
+        "meaningZh": "究竟是什么导致……？",
+        "usageZh": "要求对方更具体地解释原因。",
+        "examples": [
+          "What exactly is making you nervous?",
+          "What exactly is causing the delay?"
+        ],
+        "lineRefs": [
+          3
+        ],
+        "tags": [
+          "question",
+          "cause"
+        ]
+      },
+      {
+        "id": "D0018-P4",
+        "text": "That may be true",
+        "meaningZh": "那可能是真的，不过……",
+        "usageZh": "先承认对方观点，再提出不同意见。",
+        "examples": [
+          "That may be true, but we need more evidence.",
+          "That may be true for some people."
+        ],
+        "lineRefs": [
+          6
+        ],
+        "tags": [
+          "discussion",
+          "contrast"
+        ]
+      },
+      {
+        "id": "D0018-P5",
+        "text": "I for one",
+        "meaningZh": "至少我本人……",
+        "usageZh": "强调自己的个人立场。",
+        "examples": [
+          "I for one don't agree.",
+          "I for one would welcome the change."
+        ],
+        "lineRefs": [
+          6
+        ],
+        "tags": [
+          "opinion",
+          "emphasis"
+        ]
+      },
+      {
+        "id": "D0018-P6",
+        "text": "have the nerve to",
+        "meaningZh": "竟然有脸/胆敢……",
+        "usageZh": "强烈批评某人做出无礼或大胆的事情。",
+        "examples": [
+          "He had the nerve to blame me.",
+          "They have the nerve to ask for more money."
+        ],
+        "lineRefs": [
+          6
+        ],
+        "tags": [
+          "criticism",
+          "emphasis"
+        ]
+      }
+    ]
   },
   {
     "id": "C0019",
@@ -2919,7 +4371,11 @@ export const EPISODES_DATA: Episode[] = [
     "dialogue": [
       {
         "speaker": "A",
-        "text": "I hate working on Christmas Eve! Whoa! Get a load of this guy! Come in central, I think we've got ourselves a situation here."
+        "text": "I hate working on Christmas Eve! Whoa! Get a load of this guy! Come in central, I think we've got ourselves a situation here.",
+        "patternIds": [
+          "C0019-P1",
+          "C0019-P2"
+        ]
       },
       {
         "speaker": "B",
@@ -2931,7 +4387,10 @@ export const EPISODES_DATA: Episode[] = [
       },
       {
         "speaker": "B",
-        "text": "Step out of the vehicle, please. Sir, what do you have in the back?"
+        "text": "Step out of the vehicle, please. Sir, what do you have in the back?",
+        "patternIds": [
+          "C0019-P3"
+        ]
       },
       {
         "speaker": "A",
@@ -2939,7 +4398,10 @@ export const EPISODES_DATA: Episode[] = [
       },
       {
         "speaker": "B",
-        "text": "Don't take that tone with me. Do you have an invoice for these items?"
+        "text": "Don't take that tone with me. Do you have an invoice for these items?",
+        "patternIds": [
+          "C0019-P4"
+        ]
       },
       {
         "speaker": "A",
@@ -2947,7 +4409,11 @@ export const EPISODES_DATA: Episode[] = [
       },
       {
         "speaker": "B",
-        "text": "You are under arrest, sir. You have the right to remain silent. You better not pout, you better not cry. Anything you say can and will be used against you. You have the right to an attorney; if you cannot afford one, the state will appoint one for you."
+        "text": "You are under arrest, sir. You have the right to remain silent. You better not pout, you better not cry. Anything you say can and will be used against you. You have the right to an attorney; if you cannot afford one, the state will appoint one for you.",
+        "patternIds": [
+          "C0019-P5",
+          "C0019-P6"
+        ]
       },
       {
         "speaker": "A",
@@ -2955,25 +4421,187 @@ export const EPISODES_DATA: Episode[] = [
       }
     ],
     "vocabulary": [
-      { "term": "get a load of", "type": "Phrase", "def": "look at or notice something surprising" },
-      { "term": "license", "type": "Noun", "def": "an official document giving permission to drive a vehicle" },
-      { "term": "eggnog", "type": "Uncountable noun", "def": "a traditional Christmas drink made with eggs, cream, sugar, and often alcohol" },
-      { "term": "vehicle", "type": "Noun", "def": "a machine used to transport people or goods, such as a car or truck" },
-      { "term": "step out", "type": "Phrasal verb", "def": "leave or come out of a place briefly" },
-      { "term": "take that tone", "type": "Phrase", "def": "speak in a particular, usually disrespectful, manner" },
-      { "term": "invoice", "type": "Noun", "def": "an official document listing goods or services and the amount owed" },
-      { "term": "arrest", "type": "Noun", "def": "the legal act of taking someone into police custody" },
-      { "term": "pout", "type": "Verb", "def": "push out your lips to show unhappiness or annoyance" },
-      { "term": "sleigh", "type": "Noun", "def": "an open vehicle pulled over snow or ice" }
+      {
+        "term": "get a load of",
+        "type": "Phrase",
+        "def": "look at or notice something surprising"
+      },
+      {
+        "term": "license",
+        "type": "Noun",
+        "def": "an official document giving permission to drive a vehicle"
+      },
+      {
+        "term": "eggnog",
+        "type": "Uncountable noun",
+        "def": "a traditional Christmas drink made with eggs, cream, sugar, and often alcohol"
+      },
+      {
+        "term": "vehicle",
+        "type": "Noun",
+        "def": "a machine used to transport people or goods, such as a car or truck"
+      },
+      {
+        "term": "step out",
+        "type": "Phrasal verb",
+        "def": "leave or come out of a place briefly"
+      },
+      {
+        "term": "take that tone",
+        "type": "Phrase",
+        "def": "speak in a particular, usually disrespectful, manner"
+      },
+      {
+        "term": "invoice",
+        "type": "Noun",
+        "def": "an official document listing goods or services and the amount owed"
+      },
+      {
+        "term": "arrest",
+        "type": "Noun",
+        "def": "the legal act of taking someone into police custody"
+      },
+      {
+        "term": "pout",
+        "type": "Verb",
+        "def": "push out your lips to show unhappiness or annoyance"
+      },
+      {
+        "term": "sleigh",
+        "type": "Noun",
+        "def": "an open vehicle pulled over snow or ice"
+      }
     ],
     "supplementaryVocabulary": [
-      { "term": "handcuffs", "type": "Plural noun", "def": "two linked metal rings used by police to secure a person's wrists" },
-      { "term": "prison", "type": "Noun", "def": "a building where criminals are kept as punishment" },
-      { "term": "read someone's rights", "type": "Phrase", "def": "tell an arrested person about their legal rights" },
-      { "term": "DUI", "type": "Abbreviation", "def": "driving under the influence of alcohol or drugs" },
-      { "term": "speeding ticket", "type": "Noun", "def": "a penalty notice issued for driving faster than the legal limit" }
+      {
+        "term": "handcuffs",
+        "type": "Plural noun",
+        "def": "two linked metal rings used by police to secure a person's wrists"
+      },
+      {
+        "term": "prison",
+        "type": "Noun",
+        "def": "a building where criminals are kept as punishment"
+      },
+      {
+        "term": "read someone's rights",
+        "type": "Phrase",
+        "def": "tell an arrested person about their legal rights"
+      },
+      {
+        "term": "DUI",
+        "type": "Abbreviation",
+        "def": "driving under the influence of alcohol or drugs"
+      },
+      {
+        "term": "speeding ticket",
+        "type": "Noun",
+        "def": "a penalty notice issued for driving faster than the legal limit"
+      }
     ],
-    "commonPatterns": []
+    "commonPatterns": [
+      {
+        "id": "C0019-P1",
+        "text": "Get a load of this",
+        "meaningZh": "看看这个。",
+        "usageZh": "吸引别人注意令人惊讶或有趣的事。",
+        "examples": [
+          "Get a load of this car.",
+          "You have to get a load of this story."
+        ],
+        "lineRefs": [
+          1
+        ],
+        "tags": [
+          "attention",
+          "surprise"
+        ]
+      },
+      {
+        "id": "C0019-P2",
+        "text": "I think we've got ourselves",
+        "meaningZh": "我想我们碰上了……",
+        "usageZh": "口语中表示发现或遇到了某种情况。",
+        "examples": [
+          "I think we've got ourselves a problem.",
+          "Looks like we've got ourselves a winner."
+        ],
+        "lineRefs": [
+          1
+        ],
+        "tags": [
+          "situation",
+          "informal"
+        ]
+      },
+      {
+        "id": "C0019-P3",
+        "text": "Step out of",
+        "meaningZh": "请从……出来。",
+        "usageZh": "要求某人离开车辆或空间。",
+        "examples": [
+          "Please step out of the car.",
+          "Step out of the room for a moment."
+        ],
+        "lineRefs": [
+          4
+        ],
+        "tags": [
+          "instruction"
+        ]
+      },
+      {
+        "id": "C0019-P4",
+        "text": "Don't take that tone with me",
+        "meaningZh": "别用那种语气跟我说话。",
+        "usageZh": "制止对方使用不尊重的语气。",
+        "examples": [
+          "Don't take that tone with your mother.",
+          "Please don't take that tone with me."
+        ],
+        "lineRefs": [
+          6
+        ],
+        "tags": [
+          "conflict",
+          "tone"
+        ]
+      },
+      {
+        "id": "C0019-P5",
+        "text": "You are under arrest",
+        "meaningZh": "你被逮捕了。",
+        "usageZh": "警察正式告知某人已被逮捕。",
+        "examples": [
+          "You are under arrest for theft.",
+          "Sir, you are under arrest."
+        ],
+        "lineRefs": [
+          8
+        ],
+        "tags": [
+          "police",
+          "formal"
+        ]
+      },
+      {
+        "id": "C0019-P6",
+        "text": "You have the right to",
+        "meaningZh": "你有权……",
+        "usageZh": "正式说明某人的权利。",
+        "examples": [
+          "You have the right to remain silent.",
+          "You have the right to ask questions."
+        ],
+        "lineRefs": [
+          8
+        ],
+        "tags": [
+          "rights",
+          "formal"
+        ]
+      }
+    ]
   },
   {
     "id": "B0020",
@@ -2983,23 +4611,38 @@ export const EPISODES_DATA: Episode[] = [
     "dialogue": [
       {
         "speaker": "A",
-        "text": "Hello, Arthur. What seems to be the problem?"
+        "text": "Hello, Arthur. What seems to be the problem?",
+        "patternIds": [
+          "B0020-P1"
+        ]
       },
       {
         "speaker": "B",
-        "text": "Hey doc. Well, I think I might need glasses. I'm getting headaches, and I really struggle to see things that are far away. But I have always had 20/20 vision."
+        "text": "Hey doc. Well, I think I might need glasses. I'm getting headaches, and I really struggle to see things that are far away. But I have always had 20/20 vision.",
+        "patternIds": [
+          "B0020-P2"
+        ]
       },
       {
         "speaker": "A",
-        "text": "Sounds like you may be far-sighted. OK, then, cover your left eye and read the chart in front of you."
+        "text": "Sounds like you may be far-sighted. OK, then, cover your left eye and read the chart in front of you.",
+        "patternIds": [
+          "B0020-P3"
+        ]
       },
       {
         "speaker": "B",
-        "text": "Mmm... X, E, R, 3, a question mark, and I can't quite make out the other symbol but I think it's the peace sign."
+        "text": "Mmm... X, E, R, 3, a question mark, and I can't quite make out the other symbol but I think it's the peace sign.",
+        "patternIds": [
+          "B0020-P4"
+        ]
       },
       {
         "speaker": "A",
-        "text": "Wow, Arthur! You're as blind as a bat!"
+        "text": "Wow, Arthur! You're as blind as a bat!",
+        "patternIds": [
+          "B0020-P5"
+        ]
       },
       {
         "speaker": "B",
@@ -3007,7 +4650,10 @@ export const EPISODES_DATA: Episode[] = [
       },
       {
         "speaker": "A",
-        "text": "Ok then, head on over to the other room and pick out some frames while I fill out your prescription."
+        "text": "Ok then, head on over to the other room and pick out some frames while I fill out your prescription.",
+        "patternIds": [
+          "B0020-P6"
+        ]
       },
       {
         "speaker": "B",
@@ -3019,26 +4665,199 @@ export const EPISODES_DATA: Episode[] = [
       }
     ],
     "vocabulary": [
-      { "term": "seem to be", "type": "Phrase", "def": "appear to be", "dialogueForms": ["seems to be"] },
-      { "term": "struggle", "type": "Verb", "def": "try very hard to do something difficult" },
-      { "term": "20/20 vision", "type": "Phrase", "def": "normal, clear eyesight measured at twenty feet" },
-      { "term": "make out", "type": "Phrasal verb", "def": "see or understand something with difficulty" },
-      { "term": "far-sighted", "type": "Adjective", "def": "able to see distant objects more clearly than nearby ones" },
-      { "term": "as blind as a bat", "type": "Phrase", "def": "having very poor eyesight" },
-      { "term": "vision", "type": "Noun", "def": "the ability to see" },
-      { "term": "blurry", "type": "Adjective", "def": "not clear or sharply focused" },
-      { "term": "pick out", "type": "Phrasal verb", "def": "choose something from several options" },
-      { "term": "prescription", "type": "Noun", "def": "written instructions from a medical professional for medicine or corrective lenses" }
+      {
+        "term": "seem to be",
+        "type": "Phrase",
+        "def": "appear to be",
+        "dialogueForms": [
+          "seems to be"
+        ]
+      },
+      {
+        "term": "struggle",
+        "type": "Verb",
+        "def": "try very hard to do something difficult"
+      },
+      {
+        "term": "20/20 vision",
+        "type": "Phrase",
+        "def": "normal, clear eyesight measured at twenty feet"
+      },
+      {
+        "term": "make out",
+        "type": "Phrasal verb",
+        "def": "see or understand something with difficulty"
+      },
+      {
+        "term": "far-sighted",
+        "type": "Adjective",
+        "def": "able to see distant objects more clearly than nearby ones"
+      },
+      {
+        "term": "as blind as a bat",
+        "type": "Phrase",
+        "def": "having very poor eyesight"
+      },
+      {
+        "term": "vision",
+        "type": "Noun",
+        "def": "the ability to see"
+      },
+      {
+        "term": "blurry",
+        "type": "Adjective",
+        "def": "not clear or sharply focused"
+      },
+      {
+        "term": "pick out",
+        "type": "Phrasal verb",
+        "def": "choose something from several options"
+      },
+      {
+        "term": "prescription",
+        "type": "Noun",
+        "def": "written instructions from a medical professional for medicine or corrective lenses"
+      }
     ],
     "supplementaryVocabulary": [
-      { "term": "check-up", "type": "Noun", "def": "a routine medical examination" },
-      { "term": "short-sighted", "type": "Adjective", "def": "unable to see distant objects clearly, especially in British English" },
-      { "term": "nearsighted", "type": "Adjective", "def": "unable to see distant objects clearly, especially in American English" },
-      { "term": "contacts", "type": "Plural noun", "def": "contact lenses worn directly on the eyes to improve vision" },
-      { "term": "optometrist", "type": "Noun", "def": "a healthcare professional who examines eyes and tests vision" },
-      { "term": "prescribe", "type": "Verb", "def": "officially recommend a medicine or treatment" },
-      { "term": "lenses", "type": "Plural noun", "def": "clear curved pieces of glass or plastic that help improve vision" }
+      {
+        "term": "check-up",
+        "type": "Noun",
+        "def": "a routine medical examination"
+      },
+      {
+        "term": "short-sighted",
+        "type": "Adjective",
+        "def": "unable to see distant objects clearly, especially in British English"
+      },
+      {
+        "term": "nearsighted",
+        "type": "Adjective",
+        "def": "unable to see distant objects clearly, especially in American English"
+      },
+      {
+        "term": "contacts",
+        "type": "Plural noun",
+        "def": "contact lenses worn directly on the eyes to improve vision"
+      },
+      {
+        "term": "optometrist",
+        "type": "Noun",
+        "def": "a healthcare professional who examines eyes and tests vision"
+      },
+      {
+        "term": "prescribe",
+        "type": "Verb",
+        "def": "officially recommend a medicine or treatment"
+      },
+      {
+        "term": "lenses",
+        "type": "Plural noun",
+        "def": "clear curved pieces of glass or plastic that help improve vision"
+      }
     ],
-    "commonPatterns": []
+    "commonPatterns": [
+      {
+        "id": "B0020-P1",
+        "text": "What seems to be the problem?",
+        "meaningZh": "看起来是什么问题？",
+        "usageZh": "医生、客服或维修人员询问问题。",
+        "examples": [
+          "What seems to be the problem today?",
+          "What seems to be the problem with the car?"
+        ],
+        "lineRefs": [
+          1
+        ],
+        "tags": [
+          "question",
+          "service"
+        ]
+      },
+      {
+        "id": "B0020-P2",
+        "text": "I think I might need",
+        "meaningZh": "我想我可能需要……",
+        "usageZh": "不确定地表达自己的需求或判断。",
+        "examples": [
+          "I think I might need some help.",
+          "I think I might need a new prescription."
+        ],
+        "lineRefs": [
+          2
+        ],
+        "tags": [
+          "uncertainty",
+          "need"
+        ]
+      },
+      {
+        "id": "B0020-P3",
+        "text": "Sounds like you may be",
+        "meaningZh": "听起来你可能是……",
+        "usageZh": "根据对方描述做初步判断。",
+        "examples": [
+          "Sounds like you may be tired.",
+          "It sounds like you may be right."
+        ],
+        "lineRefs": [
+          3
+        ],
+        "tags": [
+          "inference"
+        ]
+      },
+      {
+        "id": "B0020-P4",
+        "text": "I can't quite make out",
+        "meaningZh": "我看不太清/听不太清……",
+        "usageZh": "表示难以辨认所见或所听内容。",
+        "examples": [
+          "I can't quite make out the sign.",
+          "I couldn't quite make out what she said."
+        ],
+        "lineRefs": [
+          4
+        ],
+        "tags": [
+          "difficulty",
+          "perception"
+        ]
+      },
+      {
+        "id": "B0020-P5",
+        "text": "as blind as a bat",
+        "meaningZh": "视力非常差。",
+        "usageZh": "非正式地形容某人看不清东西。",
+        "examples": [
+          "Without my glasses, I'm as blind as a bat.",
+          "He jokes that he's blind as a bat."
+        ],
+        "lineRefs": [
+          5
+        ],
+        "tags": [
+          "idiom",
+          "vision"
+        ]
+      },
+      {
+        "id": "B0020-P6",
+        "text": "head on over to",
+        "meaningZh": "前往……",
+        "usageZh": "非正式地让某人去某个地方。",
+        "examples": [
+          "Head on over to the front desk.",
+          "Let's head on over to the restaurant."
+        ],
+        "lineRefs": [
+          7
+        ],
+        "tags": [
+          "direction",
+          "informal"
+        ]
+      }
+    ]
   }
 ];

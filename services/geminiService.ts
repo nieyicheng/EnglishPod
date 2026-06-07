@@ -24,7 +24,12 @@ const GEMINI_REST_BASE = 'https://generativelanguage.googleapis.com/v1beta/model
 const AUDIO_DB_NAME = 'englishpod-audio-cache-v1';
 const AUDIO_STORE_NAME = 'audio';
 
-const cacheKeyFor = (text: string, voiceName: string) => `${voiceName}::${text}`;
+export const speechCacheKeyFor = (text: string, voiceName: string) => `${voiceName}::${text}`;
+
+const notifyProjectAudioCacheUpdated = (key: string) => {
+  if (typeof window === 'undefined') return;
+  window.dispatchEvent(new CustomEvent('englishpod-audio-cache-updated', { detail: { key } }));
+};
 
 const touchCache = (key: string, url: string) => {
   ttsCache.set(key, { url, lastUsed: Date.now() });
@@ -154,13 +159,18 @@ const getProjectCachedAudioUrl = async (key: string): Promise<string | null> => 
   }
 };
 
-export const isSpeechCachedInProject = async (text: string, voiceName: GeminiVoice = 'Puck') =>
-  Boolean(await getProjectCachedAudioUrl(cacheKeyFor(text, voiceName)));
+export const isSpeechCachedInProject = async (text: string, voiceName: GeminiVoice = 'Puck') => {
+  const key = speechCacheKeyFor(text, voiceName);
+  const cached = Boolean(await getProjectCachedAudioUrl(key));
+  if (cached) notifyProjectAudioCacheUpdated(key);
+  return cached;
+};
 
 const saveProjectCachedAudio = async (key: string, blob: Blob): Promise<string | null> => {
   try {
     const audioBase64 = await blobToBase64(blob);
     const result = await postJson<{ url: string }>('/api/cache-audio', { key, audioBase64 });
+    if (result.url) notifyProjectAudioCacheUpdated(key);
     return result.url || null;
   } catch (error) {
     console.warn('Failed to save project audio cache:', error);
@@ -292,7 +302,7 @@ export async function generateSpeech(
   voiceName: GeminiVoice = 'Puck',
   options: SpeechOptions = {},
 ): Promise<string | null> {
-  const cacheKey = cacheKeyFor(text, voiceName);
+  const cacheKey = speechCacheKeyFor(text, voiceName);
   const cached = ttsCache.get(cacheKey);
   if (cached && !options.persist) {
     cached.lastUsed = Date.now();
@@ -304,6 +314,7 @@ export async function generateSpeech(
       const projectCachedUrl = await getProjectCachedAudioUrl(cacheKey);
       if (projectCachedUrl) {
         touchCache(cacheKey, projectCachedUrl);
+        notifyProjectAudioCacheUpdated(cacheKey);
         return projectCachedUrl;
       }
 
@@ -389,6 +400,103 @@ function chooseBrowserVoice(voiceName: GeminiVoice): SpeechSynthesisVoice | null
   );
 }
 
+const applyAudioPlaybackSettings = (audio: HTMLAudioElement, playbackSpeed: number) => {
+  audio.playbackRate = playbackSpeed || 1;
+
+  if ('preservesPitch' in audio) {
+    (audio as any).preservesPitch = true;
+  } else if ('mozPreservesPitch' in audio) {
+    (audio as any).mozPreservesPitch = true;
+  } else if ('webkitPreservesPitch' in audio) {
+    (audio as any).webkitPreservesPitch = true;
+  }
+};
+
+const bustProjectCacheUrl = (audioUrl: string) =>
+  audioUrl.startsWith('/audio-cache/') ? `${audioUrl}${audioUrl.includes('?') ? '&' : '?'}retry=${Date.now()}` : audioUrl;
+
+const wait = (ms: number) => new Promise((resolve) => window.setTimeout(resolve, ms));
+
+async function createAudioPlayback(audioUrl: string, playbackSpeed: number): Promise<SpeechPlayback> {
+  let audio: HTMLAudioElement | null = null;
+  let stopped = false;
+  let settled = false;
+  let retried = false;
+  let playbackStarted = false;
+  let markFailed: (() => void) | null = null;
+  let resolveFinished: (() => void) | null = null;
+
+  const failed = new Promise<void>((resolve) => {
+    markFailed = resolve;
+  });
+  const finished = new Promise<void>((resolve) => {
+    resolveFinished = resolve;
+  });
+
+  const finish = () => {
+    if (settled) return;
+    settled = true;
+    resolveFinished?.();
+  };
+
+  const start = async (url: string): Promise<void> => {
+    audio = new Audio(url);
+    applyAudioPlaybackSettings(audio, playbackSpeed);
+
+    audio.onplaying = () => {
+      playbackStarted = true;
+    };
+    audio.ontimeupdate = () => {
+      if (audio && audio.currentTime > 0) playbackStarted = true;
+    };
+    audio.onended = finish;
+    audio.onerror = async () => {
+      if (playbackStarted) {
+        finish();
+        return;
+      }
+
+      if (!retried && !stopped) {
+        retried = true;
+        await wait(350);
+        try {
+          await start(bustProjectCacheUrl(audioUrl));
+          return;
+        } catch {
+          // Fall through to the final failure path below.
+        }
+      }
+      markFailed?.();
+      finish();
+    };
+
+    try {
+      await audio.play();
+      playbackStarted = true;
+    } catch (error) {
+      if (!retried && !stopped) {
+        retried = true;
+        await wait(350);
+        await start(bustProjectCacheUrl(audioUrl));
+        return;
+      }
+      throw error;
+    }
+  };
+
+  await start(audioUrl);
+
+  return {
+    stop: () => {
+      stopped = true;
+      audio?.pause();
+      finish();
+    },
+    finished,
+    failed,
+  };
+}
+
 export function speakWithBrowser(
   text: string,
   voiceName: GeminiVoice = 'Puck',
@@ -447,35 +555,7 @@ export async function playSpeech(
 ): Promise<SpeechPlayback | null> {
   const audioUrl = await generateSpeech(text, voiceName, options);
   if (audioUrl) {
-    const audio = new Audio(audioUrl);
-    audio.playbackRate = playbackSpeed || 1;
-
-    if ('preservesPitch' in audio) {
-      (audio as any).preservesPitch = true;
-    } else if ('mozPreservesPitch' in audio) {
-      (audio as any).mozPreservesPitch = true;
-    } else if ('webkitPreservesPitch' in audio) {
-      (audio as any).webkitPreservesPitch = true;
-    }
-
-    let markFailed: (() => void) | null = null;
-    const failed = new Promise<void>((resolve) => {
-      markFailed = resolve;
-    });
-    const finished = new Promise<void>((resolve) => {
-      audio.onended = () => resolve();
-      audio.onerror = () => {
-        markFailed?.();
-        resolve();
-      };
-    });
-
-    await audio.play();
-    return {
-      stop: () => audio.pause(),
-      finished,
-      failed,
-    };
+    return createAudioPlayback(audioUrl, playbackSpeed);
   }
 
   return speakWithBrowser(text, voiceName, playbackSpeed);
