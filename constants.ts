@@ -18,7 +18,8 @@ export const EPISODES_DATA: Episode[] = [
         "speaker": "B",
         "text": "No, I'm still working on it. This menu is not even in English. What's good here?",
         "patternIds": [
-          "B0001-P2"
+          "B0001-P2",
+          "B0001-P7"
         ]
       },
       {
@@ -52,7 +53,10 @@ export const EPISODES_DATA: Episode[] = [
       },
       {
         "speaker": "B",
-        "text": "How soon is soon?"
+        "text": "How soon is soon?",
+        "patternIds": [
+          "B0001-P8"
+        ]
       },
       {
         "speaker": "A",
@@ -62,7 +66,8 @@ export const EPISODES_DATA: Episode[] = [
         "speaker": "B",
         "text": "You know what? I'll just go grab a burger across the street.",
         "patternIds": [
-          "B0001-P6"
+          "B0001-P6",
+          "B0001-P9"
         ]
       }
     ],
@@ -193,6 +198,57 @@ export const EPISODES_DATA: Episode[] = [
           "casual",
           "decision"
         ]
+      },
+      {
+        "id": "B0001-P7",
+        "text": "What's good here?",
+        "meaningZh": "这里什么比较好？",
+        "usageZh": "在餐厅或陌生场景中询问推荐选项。",
+        "examples": [
+          "What's good here?",
+          "What's good on the menu?"
+        ],
+        "lineRefs": [
+          2
+        ],
+        "tags": [
+          "restaurant",
+          "recommendation"
+        ]
+      },
+      {
+        "id": "B0001-P8",
+        "text": "How soon is soon?",
+        "meaningZh": "“很快”到底是多快？",
+        "usageZh": "追问模糊时间，让对方给出更具体的时间。",
+        "examples": [
+          "How soon is soon?",
+          "How soon can you finish it?"
+        ],
+        "lineRefs": [
+          8
+        ],
+        "tags": [
+          "time",
+          "clarification"
+        ]
+      },
+      {
+        "id": "B0001-P9",
+        "text": "You know what?",
+        "meaningZh": "你知道吗？/算了，我决定……",
+        "usageZh": "口语中用来转折、改变主意或引出决定。",
+        "examples": [
+          "You know what? I'll call her.",
+          "You know what? Let's leave now."
+        ],
+        "lineRefs": [
+          10
+        ],
+        "tags": [
+          "transition",
+          "casual"
+        ]
       }
     ],
     "supplementaryVocabulary": [
@@ -250,7 +306,8 @@ export const EPISODES_DATA: Episode[] = [
         "speaker": "A",
         "text": "I'm sorry to hear that. What's wrong?",
         "patternIds": [
-          "B0002-P3"
+          "B0002-P3",
+          "B0002-P7"
         ]
       },
       {
@@ -271,12 +328,16 @@ export const EPISODES_DATA: Episode[] = [
         "speaker": "B",
         "text": "Yes, I was hoping to take the day off to recover.",
         "patternIds": [
-          "B0002-P6"
+          "B0002-P6",
+          "B0002-P8"
         ]
       },
       {
         "speaker": "A",
-        "text": "OK, then. Try and get some rest."
+        "text": "OK, then. Try and get some rest.",
+        "patternIds": [
+          "B0002-P9"
+        ]
       }
     ],
     "vocabulary": [
@@ -404,6 +465,57 @@ export const EPISODES_DATA: Episode[] = [
         "tags": [
           "request"
         ]
+      },
+      {
+        "id": "B0002-P7",
+        "text": "What's wrong?",
+        "meaningZh": "怎么了？哪里不舒服？",
+        "usageZh": "询问对方的问题或身体状况。",
+        "examples": [
+          "What's wrong? You look upset.",
+          "What's wrong with your computer?"
+        ],
+        "lineRefs": [
+          5
+        ],
+        "tags": [
+          "question",
+          "health"
+        ]
+      },
+      {
+        "id": "B0002-P8",
+        "text": "take the day off",
+        "meaningZh": "请一天假/休一天。",
+        "usageZh": "说明因为生病或私事不工作。",
+        "examples": [
+          "I need to take the day off.",
+          "Can I take the afternoon off?"
+        ],
+        "lineRefs": [
+          8
+        ],
+        "tags": [
+          "work",
+          "leave"
+        ]
+      },
+      {
+        "id": "B0002-P9",
+        "text": "get some rest",
+        "meaningZh": "好好休息一下。",
+        "usageZh": "建议病人或疲惫的人休息。",
+        "examples": [
+          "Go home and get some rest.",
+          "You should get some rest tonight."
+        ],
+        "lineRefs": [
+          9
+        ],
+        "tags": [
+          "health",
+          "advice"
+        ]
       }
     ],
     "supplementaryVocabulary": [
@@ -457,7 +569,10 @@ export const EPISODES_DATA: Episode[] = [
       },
       {
         "speaker": "A",
-        "text": "All right R.O.B.E.R.T.S... Oh, Mr. Roberts we've been expecting you … and here is your keycard to the presidential suite."
+        "text": "All right R.O.B.E.R.T.S... Oh, Mr. Roberts we've been expecting you … and here is your keycard to the presidential suite.",
+        "patternIds": [
+          "C0003-P7"
+        ]
       },
       {
         "speaker": "B",
@@ -470,7 +585,8 @@ export const EPISODES_DATA: Episode[] = [
         "speaker": "A",
         "text": "Are you sure? Let me double check .",
         "patternIds": [
-          "C0003-P5"
+          "C0003-P5",
+          "C0003-P8"
         ]
       },
       {
@@ -479,7 +595,10 @@ export const EPISODES_DATA: Episode[] = [
       },
       {
         "speaker": "A",
-        "text": "You're right Mr. Roberts, there seems to be a mixup, unfortunately we're overbooked at the moment ."
+        "text": "You're right Mr. Roberts, there seems to be a mixup, unfortunately we're overbooked at the moment .",
+        "patternIds": [
+          "C0003-P9"
+        ]
       },
       {
         "speaker": "B",
@@ -489,7 +608,8 @@ export const EPISODES_DATA: Episode[] = [
         "speaker": "A",
         "text": "Not to worry. We're pleased to offer you a complimentary upgrade.",
         "patternIds": [
-          "C0003-P6"
+          "C0003-P6",
+          "C0003-P10"
         ]
       },
       {
@@ -635,6 +755,72 @@ export const EPISODES_DATA: Episode[] = [
           "service",
           "offer"
         ]
+      },
+      {
+        "id": "C0003-P7",
+        "text": "We've been expecting you",
+        "meaningZh": "我们一直在等您。",
+        "usageZh": "接待预约客人时礼貌说明已知对方到来。",
+        "examples": [
+          "We've been expecting you.",
+          "The team has been expecting your call."
+        ],
+        "lineRefs": [
+          3
+        ],
+        "tags": [
+          "service",
+          "reception"
+        ]
+      },
+      {
+        "id": "C0003-P8",
+        "text": "Are you sure?",
+        "meaningZh": "你确定吗？",
+        "usageZh": "对信息表示怀疑或要求确认。",
+        "examples": [
+          "Are you sure this is right?",
+          "Are you sure about that?"
+        ],
+        "lineRefs": [
+          5
+        ],
+        "tags": [
+          "question",
+          "confirmation"
+        ]
+      },
+      {
+        "id": "C0003-P9",
+        "text": "You're right",
+        "meaningZh": "你是对的。",
+        "usageZh": "确认对方说法正确。",
+        "examples": [
+          "You're right, I made a mistake.",
+          "You're right about the time."
+        ],
+        "lineRefs": [
+          7
+        ],
+        "tags": [
+          "agreement"
+        ]
+      },
+      {
+        "id": "C0003-P10",
+        "text": "Not to worry",
+        "meaningZh": "不用担心。",
+        "usageZh": "安抚对方，表示问题可以处理。",
+        "examples": [
+          "Not to worry, we can fix it.",
+          "Not to worry, I'll handle it."
+        ],
+        "lineRefs": [
+          9
+        ],
+        "tags": [
+          "reassurance"
+        ]
       }
     ],
     "supplementaryVocabulary": [
@@ -677,7 +863,8 @@ export const EPISODES_DATA: Episode[] = [
         "speaker": "B",
         "text": "I understand that, but the fact is we're understaffed.",
         "patternIds": [
-          "C0004-P2"
+          "C0004-P2",
+          "C0004-P7"
         ]
       },
       {
@@ -692,7 +879,9 @@ export const EPISODES_DATA: Episode[] = [
         "speaker": "B",
         "text": "Yeah, I guess you're right.... here's an idea, what if we hire an intern? She would take some of the weight off my shoulders.",
         "patternIds": [
-          "C0004-P5"
+          "C0004-P5",
+          "C0004-P8",
+          "C0004-P9"
         ]
       },
       {
@@ -708,11 +897,17 @@ export const EPISODES_DATA: Episode[] = [
       },
       {
         "speaker": "A",
-        "text": "That sounds reasonable... let me see what I can do."
+        "text": "That sounds reasonable... let me see what I can do.",
+        "patternIds": [
+          "C0004-P10"
+        ]
       },
       {
         "speaker": "A",
-        "text": "Tony, I'd like to introduce you to your new assistant."
+        "text": "Tony, I'd like to introduce you to your new assistant.",
+        "patternIds": [
+          "C0004-P11"
+        ]
       },
       {
         "speaker": "B",
@@ -855,6 +1050,89 @@ export const EPISODES_DATA: Episode[] = [
         "tags": [
           "help"
         ]
+      },
+      {
+        "id": "C0004-P7",
+        "text": "I understand that",
+        "meaningZh": "我理解这一点。",
+        "usageZh": "先承认对方观点，再提出自己的看法。",
+        "examples": [
+          "I understand that, but we need more time.",
+          "I understand that this is difficult."
+        ],
+        "lineRefs": [
+          2
+        ],
+        "tags": [
+          "agreement",
+          "work"
+        ]
+      },
+      {
+        "id": "C0004-P8",
+        "text": "I guess you're right",
+        "meaningZh": "我想你是对的。",
+        "usageZh": "勉强或经过思考后同意对方。",
+        "examples": [
+          "I guess you're right.",
+          "I guess you're right about the budget."
+        ],
+        "lineRefs": [
+          4
+        ],
+        "tags": [
+          "agreement"
+        ]
+      },
+      {
+        "id": "C0004-P9",
+        "text": "what if we",
+        "meaningZh": "如果我们……怎么样？",
+        "usageZh": "提出一个可能方案。",
+        "examples": [
+          "What if we start tomorrow?",
+          "What if we hire a contractor?"
+        ],
+        "lineRefs": [
+          4
+        ],
+        "tags": [
+          "suggestion",
+          "planning"
+        ]
+      },
+      {
+        "id": "C0004-P10",
+        "text": "let me see what I can do",
+        "meaningZh": "我看看能做些什么。",
+        "usageZh": "表示愿意尝试帮忙但不做绝对承诺。",
+        "examples": [
+          "Let me see what I can do.",
+          "I'll talk to her and see what I can do."
+        ],
+        "lineRefs": [
+          7
+        ],
+        "tags": [
+          "help",
+          "work"
+        ]
+      },
+      {
+        "id": "C0004-P11",
+        "text": "I'd like to introduce you to",
+        "meaningZh": "我想把你介绍给……",
+        "usageZh": "正式或半正式地介绍别人认识。",
+        "examples": [
+          "I'd like to introduce you to my colleague.",
+          "I'd like to introduce you to our new designer."
+        ],
+        "lineRefs": [
+          8
+        ],
+        "tags": [
+          "introduction"
+        ]
       }
     ],
     "supplementaryVocabulary": [
@@ -911,7 +1189,8 @@ export const EPISODES_DATA: Episode[] = [
         "text": "Oh no! Look at that line! It must be a mile long! There's no way I'm waiting for another two hours.",
         "patternIds": [
           "C0005-P4",
-          "C0005-P6"
+          "C0005-P6",
+          "C0005-P7"
         ]
       },
       {
@@ -920,7 +1199,10 @@ export const EPISODES_DATA: Episode[] = [
       },
       {
         "speaker": "C",
-        "text": "Hey man, the end of the line is over there."
+        "text": "Hey man, the end of the line is over there.",
+        "patternIds": [
+          "C0005-P8"
+        ]
       },
       {
         "speaker": "A",
@@ -930,12 +1212,16 @@ export const EPISODES_DATA: Episode[] = [
         "speaker": "C",
         "text": "No seriously, I was here first, and you can't cut in line like this.",
         "patternIds": [
-          "C0005-P5"
+          "C0005-P5",
+          "C0005-P9"
         ]
       },
       {
         "speaker": "A",
-        "text": "Says who?"
+        "text": "Says who?",
+        "patternIds": [
+          "C0005-P10"
+        ]
       },
       {
         "speaker": "C",
@@ -968,27 +1254,12 @@ export const EPISODES_DATA: Episode[] = [
         ]
       },
       {
-        "term": "form a queue",
-        "type": "Phrase",
-        "def": "make a line of people waiting"
-      },
-      {
         "term": "jump the queue",
         "type": "Phrase",
         "def": "move ahead of others waiting in line",
         "dialogueForms": [
           "cut in line"
         ]
-      },
-      {
-        "term": "stand in line",
-        "type": "Phrase",
-        "def": "wait in a line"
-      },
-      {
-        "term": "line up",
-        "type": "Phrasal verb",
-        "def": "form a line"
       }
     ],
     "commonPatterns": [
@@ -1088,9 +1359,93 @@ export const EPISODES_DATA: Episode[] = [
           "refusal",
           "emphasis"
         ]
+      },
+      {
+        "id": "C0005-P7",
+        "text": "It must be",
+        "meaningZh": "肯定是……",
+        "usageZh": "根据眼前情况做较强推测。",
+        "examples": [
+          "It must be expensive.",
+          "It must be difficult to wait that long."
+        ],
+        "lineRefs": [
+          3
+        ],
+        "tags": [
+          "guess",
+          "emphasis"
+        ]
+      },
+      {
+        "id": "C0005-P8",
+        "text": "the end of the line is over there",
+        "meaningZh": "队尾在那边。",
+        "usageZh": "提醒插队的人去队尾排队。",
+        "examples": [
+          "The end of the line is over there.",
+          "Excuse me, the end of the line is back there."
+        ],
+        "lineRefs": [
+          5
+        ],
+        "tags": [
+          "queue",
+          "correction"
+        ]
+      },
+      {
+        "id": "C0005-P9",
+        "text": "I was here first",
+        "meaningZh": "我是先来的。",
+        "usageZh": "维护排队顺序或先后顺序。",
+        "examples": [
+          "I was here first.",
+          "Sorry, she was here first."
+        ],
+        "lineRefs": [
+          7
+        ],
+        "tags": [
+          "queue",
+          "order"
+        ]
+      },
+      {
+        "id": "C0005-P10",
+        "text": "Says who?",
+        "meaningZh": "谁说的？",
+        "usageZh": "不服气地反问依据，语气较冲。",
+        "examples": [
+          "Says who?",
+          "You have to leave. Says who?"
+        ],
+        "lineRefs": [
+          8
+        ],
+        "tags": [
+          "challenge",
+          "casual"
+        ]
       }
     ],
-    "supplementaryVocabulary": []
+    "supplementaryVocabulary": [
+      {
+        "term": "form a queue",
+        "type": "Phrase",
+        "def": "make a line of people waiting"
+      },
+      {
+        "term": "stand in line",
+        "type": "Phrase",
+        "def": "wait in a line"
+      },
+      {
+        "term": "line up",
+        "type": "Phrasal verb",
+        "def": "form a line"
+      }
+    ]
   },
   {
     "id": "C0006",
@@ -1132,7 +1487,10 @@ export const EPISODES_DATA: Episode[] = [
       },
       {
         "speaker": "B",
-        "text": "You're sure we're not forgetting anything?"
+        "text": "You're sure we're not forgetting anything?",
+        "patternIds": [
+          "C0006-P8"
+        ]
       },
       {
         "speaker": "A",
@@ -1157,11 +1515,17 @@ export const EPISODES_DATA: Episode[] = [
       },
       {
         "speaker": "A",
-        "text": "But we've only been on the road for ten minutes."
+        "text": "But we've only been on the road for ten minutes.",
+        "patternIds": [
+          "C0006-P9"
+        ]
       },
       {
         "speaker": "B",
-        "text": "I know, but I forgot to go to the bathroom before we left."
+        "text": "I know, but I forgot to go to the bathroom before we left.",
+        "patternIds": [
+          "C0006-P10"
+        ]
       }
     ],
     "vocabulary": [
@@ -1329,6 +1693,57 @@ export const EPISODES_DATA: Episode[] = [
         "tags": [
           "travel"
         ]
+      },
+      {
+        "id": "C0006-P8",
+        "text": "You're sure we're not forgetting anything?",
+        "meaningZh": "你确定我们没忘东西吗？",
+        "usageZh": "出发前确认是否遗漏。",
+        "examples": [
+          "You're sure we're not forgetting anything?",
+          "Are you sure we're not missing anything?"
+        ],
+        "lineRefs": [
+          6
+        ],
+        "tags": [
+          "travel",
+          "confirmation"
+        ]
+      },
+      {
+        "id": "C0006-P9",
+        "text": "We've only been",
+        "meaningZh": "我们才刚刚……",
+        "usageZh": "强调某事发生时间很短。",
+        "examples": [
+          "We've only been here five minutes.",
+          "We've only been driving for ten minutes."
+        ],
+        "lineRefs": [
+          10
+        ],
+        "tags": [
+          "time",
+          "emphasis"
+        ]
+      },
+      {
+        "id": "C0006-P10",
+        "text": "I forgot to",
+        "meaningZh": "我忘了……",
+        "usageZh": "说明自己忘记做某事。",
+        "examples": [
+          "I forgot to call you.",
+          "I forgot to bring my wallet."
+        ],
+        "lineRefs": [
+          11
+        ],
+        "tags": [
+          "mistake",
+          "daily"
+        ]
       }
     ],
     "supplementaryVocabulary": [
@@ -1369,7 +1784,9 @@ export const EPISODES_DATA: Episode[] = [
         "speaker": "A",
         "text": "Oh great! This stupid computer froze again! That's the third time today! Hey Samuel, can you come take a look at my PC? It's acting up again. It must have a virus or something.",
         "patternIds": [
-          "C0007-P1"
+          "C0007-P1",
+          "C0007-P7",
+          "C0007-P8"
         ]
       },
       {
@@ -1388,7 +1805,10 @@ export const EPISODES_DATA: Episode[] = [
       },
       {
         "speaker": "A",
-        "text": "But I'm quite careful when I'm browsing the internet, I have no idea how I could have picked up a virus."
+        "text": "But I'm quite careful when I'm browsing the internet, I have no idea how I could have picked up a virus.",
+        "patternIds": [
+          "C0007-P9"
+        ]
       },
       {
         "speaker": "B",
@@ -1400,7 +1820,10 @@ export const EPISODES_DATA: Episode[] = [
       },
       {
         "speaker": "A",
-        "text": "Ok. Anything else?"
+        "text": "Ok. Anything else?",
+        "patternIds": [
+          "C0007-P10"
+        ]
       },
       {
         "speaker": "B",
@@ -1411,7 +1834,10 @@ export const EPISODES_DATA: Episode[] = [
       },
       {
         "speaker": "A",
-        "text": "Um yeah … Sorry about that."
+        "text": "Um yeah … Sorry about that.",
+        "patternIds": [
+          "C0007-P11"
+        ]
       }
     ],
     "vocabulary": [
@@ -1563,6 +1989,89 @@ export const EPISODES_DATA: Episode[] = [
         "tags": [
           "advice"
         ]
+      },
+      {
+        "id": "C0007-P7",
+        "text": "That's the third time today",
+        "meaningZh": "今天这已经是第三次了。",
+        "usageZh": "强调问题重复发生。",
+        "examples": [
+          "That's the third time today.",
+          "This is the second time this week."
+        ],
+        "lineRefs": [
+          1
+        ],
+        "tags": [
+          "complaint",
+          "frequency"
+        ]
+      },
+      {
+        "id": "C0007-P8",
+        "text": "It must have",
+        "meaningZh": "它肯定已经……",
+        "usageZh": "对过去原因做较强推测。",
+        "examples": [
+          "It must have crashed.",
+          "She must have left early."
+        ],
+        "lineRefs": [
+          1
+        ],
+        "tags": [
+          "guess",
+          "past"
+        ]
+      },
+      {
+        "id": "C0007-P9",
+        "text": "I have no idea how",
+        "meaningZh": "我完全不知道怎么……",
+        "usageZh": "表达不知道某事如何发生。",
+        "examples": [
+          "I have no idea how this happened.",
+          "I have no idea how to fix it."
+        ],
+        "lineRefs": [
+          4
+        ],
+        "tags": [
+          "confusion"
+        ]
+      },
+      {
+        "id": "C0007-P10",
+        "text": "Anything else?",
+        "meaningZh": "还有别的吗？",
+        "usageZh": "询问是否还有其他问题或需求。",
+        "examples": [
+          "Anything else?",
+          "Do you need anything else?"
+        ],
+        "lineRefs": [
+          6
+        ],
+        "tags": [
+          "question",
+          "service"
+        ]
+      },
+      {
+        "id": "C0007-P11",
+        "text": "Sorry about that",
+        "meaningZh": "不好意思/抱歉。",
+        "usageZh": "为刚发生的事情简短道歉。",
+        "examples": [
+          "Sorry about that.",
+          "Sorry about the delay."
+        ],
+        "lineRefs": [
+          8
+        ],
+        "tags": [
+          "apology"
+        ]
       }
     ],
     "supplementaryVocabulary": [
@@ -1612,7 +2121,11 @@ export const EPISODES_DATA: Episode[] = [
       },
       {
         "speaker": "A",
-        "text": "What are you doing in this neighbourhood? Do you live around here?"
+        "text": "What are you doing in this neighbourhood? Do you live around here?",
+        "patternIds": [
+          "C0008-P8",
+          "C0008-P9"
+        ]
       },
       {
         "speaker": "B",
@@ -1633,7 +2146,8 @@ export const EPISODES_DATA: Episode[] = [
         "text": "Yeah, yeah, it was really interesting. You know, I'm in a bit of a hurry, but here's my card. We should definitely meet up again and continue our discussion.",
         "patternIds": [
           "C0008-P4",
-          "C0008-P5"
+          "C0008-P5",
+          "C0008-P10"
         ]
       },
       {
@@ -1650,7 +2164,11 @@ export const EPISODES_DATA: Episode[] = [
       },
       {
         "speaker": "A",
-        "text": "Sure, my name is Ana Ferris. Don't worry about it; it happens to me all the time. I'm terrible with names too."
+        "text": "Sure, my name is Ana Ferris. Don't worry about it; it happens to me all the time. I'm terrible with names too.",
+        "patternIds": [
+          "C0008-P11",
+          "C0008-P12"
+        ]
       }
     ],
     "vocabulary": [
@@ -1805,6 +2323,89 @@ export const EPISODES_DATA: Episode[] = [
         "tags": [
           "request"
         ]
+      },
+      {
+        "id": "C0008-P8",
+        "text": "What are you doing in",
+        "meaningZh": "你在……做什么？",
+        "usageZh": "询问对方为什么在某个地方。",
+        "examples": [
+          "What are you doing in this area?",
+          "What are you doing in my office?"
+        ],
+        "lineRefs": [
+          3
+        ],
+        "tags": [
+          "question",
+          "place"
+        ]
+      },
+      {
+        "id": "C0008-P9",
+        "text": "Do you live around here?",
+        "meaningZh": "你住这附近吗？",
+        "usageZh": "询问对方是否住在附近。",
+        "examples": [
+          "Do you live around here?",
+          "Do you work around here?"
+        ],
+        "lineRefs": [
+          3
+        ],
+        "tags": [
+          "question",
+          "place"
+        ]
+      },
+      {
+        "id": "C0008-P10",
+        "text": "We should definitely",
+        "meaningZh": "我们一定应该……",
+        "usageZh": "较强地建议未来做某事。",
+        "examples": [
+          "We should definitely meet again.",
+          "We should definitely try that restaurant."
+        ],
+        "lineRefs": [
+          6
+        ],
+        "tags": [
+          "suggestion",
+          "future"
+        ]
+      },
+      {
+        "id": "C0008-P11",
+        "text": "Don't worry about it",
+        "meaningZh": "别担心/没关系。",
+        "usageZh": "安慰对方不用在意。",
+        "examples": [
+          "Don't worry about it.",
+          "Don't worry about the mistake."
+        ],
+        "lineRefs": [
+          9
+        ],
+        "tags": [
+          "reassurance"
+        ]
+      },
+      {
+        "id": "C0008-P12",
+        "text": "all the time",
+        "meaningZh": "一直/经常。",
+        "usageZh": "说明某事频繁发生。",
+        "examples": [
+          "It happens all the time.",
+          "I come here all the time."
+        ],
+        "lineRefs": [
+          9
+        ],
+        "tags": [
+          "frequency"
+        ]
       }
     ],
     "supplementaryVocabulary": [
@@ -1852,7 +2453,8 @@ export const EPISODES_DATA: Episode[] = [
         "speaker": "B",
         "text": "Don't worry about it; it's not such a big deal.",
         "patternIds": [
-          "C0009-P2"
+          "C0009-P2",
+          "C0009-P8"
         ]
       },
       {
@@ -1865,7 +2467,10 @@ export const EPISODES_DATA: Episode[] = [
       },
       {
         "speaker": "C",
-        "text": "Sure, sorry 'bout that!"
+        "text": "Sure, sorry 'bout that!",
+        "patternIds": [
+          "C0009-P9"
+        ]
       },
       {
         "speaker": "A",
@@ -1880,7 +2485,10 @@ export const EPISODES_DATA: Episode[] = [
       },
       {
         "speaker": "A",
-        "text": "Oh, no! You're right. That's so embarrassing!"
+        "text": "Oh, no! You're right. That's so embarrassing!",
+        "patternIds": [
+          "C0009-P10"
+        ]
       },
       {
         "speaker": "C",
@@ -2039,6 +2647,55 @@ export const EPISODES_DATA: Episode[] = [
         "tags": [
           "action"
         ]
+      },
+      {
+        "id": "C0009-P8",
+        "text": "Don't worry about it",
+        "meaningZh": "别担心/不用管它。",
+        "usageZh": "安慰对方不用太在意。",
+        "examples": [
+          "Don't worry about it.",
+          "Don't worry about the noise."
+        ],
+        "lineRefs": [
+          2
+        ],
+        "tags": [
+          "reassurance"
+        ]
+      },
+      {
+        "id": "C0009-P9",
+        "text": "sorry 'bout that",
+        "meaningZh": "不好意思。",
+        "usageZh": "口语中为打扰别人简短道歉。",
+        "examples": [
+          "Sorry 'bout that.",
+          "Sorry about that, I'll be quieter."
+        ],
+        "lineRefs": [
+          4
+        ],
+        "tags": [
+          "apology",
+          "casual"
+        ]
+      },
+      {
+        "id": "C0009-P10",
+        "text": "That's so embarrassing",
+        "meaningZh": "太尴尬了。",
+        "usageZh": "表达自己觉得尴尬。",
+        "examples": [
+          "That's so embarrassing.",
+          "It was so embarrassing."
+        ],
+        "lineRefs": [
+          7
+        ],
+        "tags": [
+          "feeling"
+        ]
       }
     ],
     "supplementaryVocabulary": [
@@ -2095,12 +2752,17 @@ export const EPISODES_DATA: Episode[] = [
         "speaker": "A",
         "text": "Lower our prices? Not very creative. It'll never fly with Swan. What kind of thinking is that? Geez. Anybody else have a better plan? Natalie?",
         "patternIds": [
-          "C0010-P5"
+          "C0010-P5",
+          "C0010-P8",
+          "C0010-P9"
         ]
       },
       {
         "speaker": "C",
-        "text": "Um, perhaps, um, a sales promotion. Maybe a two-for-one offer, or something like that!"
+        "text": "Um, perhaps, um, a sales promotion. Maybe a two-for-one offer, or something like that!",
+        "patternIds": [
+          "C0010-P10"
+        ]
       },
       {
         "speaker": "A",
@@ -2126,7 +2788,10 @@ export const EPISODES_DATA: Episode[] = [
       },
       {
         "speaker": "A",
-        "text": "Yeah, exactly. Just what I was thinking! In fact, that's a brilliant idea! I'm glad we thought of that. Very creative."
+        "text": "Yeah, exactly. Just what I was thinking! In fact, that's a brilliant idea! I'm glad we thought of that. Very creative.",
+        "patternIds": [
+          "C0010-P11"
+        ]
       }
     ],
     "vocabulary": [
@@ -2297,6 +2962,73 @@ export const EPISODES_DATA: Episode[] = [
         "tags": [
           "response"
         ]
+      },
+      {
+        "id": "C0010-P8",
+        "text": "What kind of thinking is that?",
+        "meaningZh": "这是什么想法？",
+        "usageZh": "批评某个想法不合理。",
+        "examples": [
+          "What kind of thinking is that?",
+          "What kind of answer is that?"
+        ],
+        "lineRefs": [
+          3
+        ],
+        "tags": [
+          "criticism",
+          "work"
+        ]
+      },
+      {
+        "id": "C0010-P9",
+        "text": "Anybody else have a better plan?",
+        "meaningZh": "还有谁有更好的方案吗？",
+        "usageZh": "征求其他方案或意见。",
+        "examples": [
+          "Anybody else have a better plan?",
+          "Does anybody else have an idea?"
+        ],
+        "lineRefs": [
+          3
+        ],
+        "tags": [
+          "meeting",
+          "question"
+        ]
+      },
+      {
+        "id": "C0010-P10",
+        "text": "something like that",
+        "meaningZh": "类似那样的东西。",
+        "usageZh": "给出模糊例子。",
+        "examples": [
+          "Maybe a discount or something like that.",
+          "We could meet for coffee or something like that."
+        ],
+        "lineRefs": [
+          4
+        ],
+        "tags": [
+          "example",
+          "casual"
+        ]
+      },
+      {
+        "id": "C0010-P11",
+        "text": "Just what I was thinking",
+        "meaningZh": "正是我想到的。",
+        "usageZh": "表示对方说出了自己的想法。",
+        "examples": [
+          "Just what I was thinking.",
+          "That's just what I was going to say."
+        ],
+        "lineRefs": [
+          9
+        ],
+        "tags": [
+          "agreement"
+        ]
       }
     ],
     "supplementaryVocabulary": [
@@ -2347,7 +3079,10 @@ export const EPISODES_DATA: Episode[] = [
       },
       {
         "speaker": "B",
-        "text": "Yeah, I know. I met the owner of the house yesterday as he was moving in. His name is Armand."
+        "text": "Yeah, I know. I met the owner of the house yesterday as he was moving in. His name is Armand.",
+        "patternIds": [
+          "C0011-P7"
+        ]
       },
       {
         "speaker": "A",
@@ -2370,13 +3105,18 @@ export const EPISODES_DATA: Episode[] = [
       },
       {
         "speaker": "B",
-        "text": "Well, yesterday I brought over a housewarming gift, but Armand started acting really weird, and then he practically kicked me out! I tried to, sort of, peek into his house, but everything was so dark inside that I couldn't really get a good look."
+        "text": "Well, yesterday I brought over a housewarming gift, but Armand started acting really weird, and then he practically kicked me out! I tried to, sort of, peek into his house, but everything was so dark inside that I couldn't really get a good look.",
+        "patternIds": [
+          "C0011-P8",
+          "C0011-P9"
+        ]
       },
       {
         "speaker": "A",
         "text": "Well, you'll never guess what I saw this morning. A delivery truck pulled into his driveway, and it dropped off a long, rectangular box. It almost looked like a coffin!",
         "patternIds": [
-          "C0011-P5"
+          "C0011-P5",
+          "C0011-P10"
         ]
       },
       {
@@ -2395,7 +3135,9 @@ export const EPISODES_DATA: Episode[] = [
         "speaker": "C",
         "text": "A pleasure to meet you... If you are not doing anything tonight, I would like to have you both for dinner. I mean... I would like to have you both over for dinner.",
         "patternIds": [
-          "C0011-P6"
+          "C0011-P6",
+          "C0011-P11",
+          "C0011-P12"
         ]
       }
     ],
@@ -2427,11 +3169,6 @@ export const EPISODES_DATA: Episode[] = [
         "dialogueForms": [
           "kicked me out"
         ]
-      },
-      {
-        "term": "creep me out",
-        "type": "Phrasal verb",
-        "def": "make me feel uncomfortable or frightened"
       },
       {
         "term": "you'll never guess",
@@ -2472,6 +3209,11 @@ export const EPISODES_DATA: Episode[] = [
         "term": "guess what",
         "type": "Phrase",
         "def": "used to introduce interesting or surprising information"
+      },
+      {
+        "term": "creep me out",
+        "type": "Phrasal verb",
+        "def": "make me feel uncomfortable or frightened"
       }
     ],
     "commonPatterns": [
@@ -2575,6 +3317,104 @@ export const EPISODES_DATA: Episode[] = [
         "tags": [
           "invitation",
           "polite"
+        ]
+      },
+      {
+        "id": "C0011-P7",
+        "text": "as he was moving in",
+        "meaningZh": "在他搬进来的时候。",
+        "usageZh": "描述某事发生时另一个动作正在进行。",
+        "examples": [
+          "I called her as she was leaving.",
+          "I met him as he was moving in."
+        ],
+        "lineRefs": [
+          2
+        ],
+        "tags": [
+          "time",
+          "background"
+        ]
+      },
+      {
+        "id": "C0011-P8",
+        "text": "I tried to",
+        "meaningZh": "我试着……",
+        "usageZh": "说明自己尝试做某事。",
+        "examples": [
+          "I tried to call you.",
+          "I tried to explain the problem."
+        ],
+        "lineRefs": [
+          6
+        ],
+        "tags": [
+          "attempt"
+        ]
+      },
+      {
+        "id": "C0011-P9",
+        "text": "I couldn't really get a good look",
+        "meaningZh": "我没能真正看清楚。",
+        "usageZh": "表示没能仔细看清某物。",
+        "examples": [
+          "I couldn't really get a good look.",
+          "I couldn't get a good look at the license plate."
+        ],
+        "lineRefs": [
+          6
+        ],
+        "tags": [
+          "perception"
+        ]
+      },
+      {
+        "id": "C0011-P10",
+        "text": "It almost looked like",
+        "meaningZh": "它看起来几乎像……",
+        "usageZh": "描述某物外观接近另一物。",
+        "examples": [
+          "It almost looked like a mistake.",
+          "The box almost looked like a coffin."
+        ],
+        "lineRefs": [
+          7
+        ],
+        "tags": [
+          "description"
+        ]
+      },
+      {
+        "id": "C0011-P11",
+        "text": "A pleasure to meet you",
+        "meaningZh": "很高兴见到你。",
+        "usageZh": "礼貌地表示初次见面很高兴。",
+        "examples": [
+          "A pleasure to meet you.",
+          "It's a pleasure to finally meet you."
+        ],
+        "lineRefs": [
+          11
+        ],
+        "tags": [
+          "greeting",
+          "polite"
+        ]
+      },
+      {
+        "id": "C0011-P12",
+        "text": "If you are not doing anything tonight",
+        "meaningZh": "如果你今晚没安排。",
+        "usageZh": "邀请别人前先礼貌确认对方是否有空。",
+        "examples": [
+          "If you are not doing anything tonight, join us.",
+          "If you are free this weekend, come over."
+        ],
+        "lineRefs": [
+          11
+        ],
+        "tags": [
+          "invitation"
         ]
       }
     ]
@@ -2934,14 +3774,16 @@ export const EPISODES_DATA: Episode[] = [
         "speaker": "A",
         "text": "OK, so now the last point on our agenda. Jill, let's go over the profit and loss statement.",
         "patternIds": [
-          "C0013-P1"
+          "C0013-P1",
+          "C0013-P7"
         ]
       },
       {
         "speaker": "B",
         "text": "Great. Well, the main issue here, as you can see, is that our expenses are through the roof.",
         "patternIds": [
-          "C0013-P2"
+          "C0013-P2",
+          "C0013-P8"
         ]
       },
       {
@@ -2953,7 +3795,10 @@ export const EPISODES_DATA: Episode[] = [
       },
       {
         "speaker": "B",
-        "text": "Well, um, sir, the company expenditures on entertainment and travel are out of control. Look at these bills for example. Just this month we've paid over twenty thousand dollars for hotel charges!"
+        "text": "Well, um, sir, the company expenditures on entertainment and travel are out of control. Look at these bills for example. Just this month we've paid over twenty thousand dollars for hotel charges!",
+        "patternIds": [
+          "C0013-P9"
+        ]
       },
       {
         "speaker": "A",
@@ -2973,7 +3818,8 @@ export const EPISODES_DATA: Episode[] = [
         "speaker": "A",
         "text": "Thank you; that will be all. I'll take care of it.",
         "patternIds": [
-          "C0013-P6"
+          "C0013-P6",
+          "C0013-P10"
         ]
       },
       {
@@ -2982,7 +3828,10 @@ export const EPISODES_DATA: Episode[] = [
       },
       {
         "speaker": "A",
-        "text": "OK, I get it! Thank you for your very thorough analysis!"
+        "text": "OK, I get it! Thank you for your very thorough analysis!",
+        "patternIds": [
+          "C0013-P11"
+        ]
       }
     ],
     "vocabulary": [
@@ -3162,6 +4011,89 @@ export const EPISODES_DATA: Episode[] = [
           "closing",
           "formal"
         ]
+      },
+      {
+        "id": "C0013-P7",
+        "text": "the last point on our agenda",
+        "meaningZh": "议程上的最后一项。",
+        "usageZh": "会议中引出最后一个讨论事项。",
+        "examples": [
+          "The last point on our agenda is hiring.",
+          "Now for the last point on our agenda."
+        ],
+        "lineRefs": [
+          1
+        ],
+        "tags": [
+          "meeting",
+          "work"
+        ]
+      },
+      {
+        "id": "C0013-P8",
+        "text": "the main issue here",
+        "meaningZh": "这里的主要问题。",
+        "usageZh": "指出当前讨论的核心问题。",
+        "examples": [
+          "The main issue here is cost.",
+          "The main issue here is timing."
+        ],
+        "lineRefs": [
+          2
+        ],
+        "tags": [
+          "problem",
+          "work"
+        ]
+      },
+      {
+        "id": "C0013-P9",
+        "text": "for example",
+        "meaningZh": "比如。",
+        "usageZh": "引出例子。",
+        "examples": [
+          "Look at this bill, for example.",
+          "Take this case, for example."
+        ],
+        "lineRefs": [
+          4
+        ],
+        "tags": [
+          "example"
+        ]
+      },
+      {
+        "id": "C0013-P10",
+        "text": "I'll take care of it",
+        "meaningZh": "我会处理。",
+        "usageZh": "承诺负责处理某事。",
+        "examples": [
+          "I'll take care of it.",
+          "Don't worry, I'll take care of the bill."
+        ],
+        "lineRefs": [
+          7
+        ],
+        "tags": [
+          "responsibility",
+          "work"
+        ]
+      },
+      {
+        "id": "C0013-P11",
+        "text": "I get it",
+        "meaningZh": "我明白了。",
+        "usageZh": "表示已经理解，不需要继续解释。",
+        "examples": [
+          "I get it, we need to cut costs.",
+          "OK, I get it."
+        ],
+        "lineRefs": [
+          9
+        ],
+        "tags": [
+          "understanding"
+        ]
       }
     ]
   },
@@ -3180,7 +4112,10 @@ export const EPISODES_DATA: Episode[] = [
       },
       {
         "speaker": "B",
-        "text": "Right this way, sir."
+        "text": "Right this way, sir.",
+        "patternIds": [
+          "B0014-P7"
+        ]
       },
       {
         "speaker": "C",
@@ -3215,12 +4150,16 @@ export const EPISODES_DATA: Episode[] = [
         "speaker": "B",
         "text": "Yeah, you know, I've got credit card bills, car payments, I've got to pay my mortgage; and on top of all that, I have to pay my son's college tuition.",
         "patternIds": [
-          "B0014-P5"
+          "B0014-P5",
+          "B0014-P8"
         ]
       },
       {
         "speaker": "C",
-        "text": "So you're asking for a loan."
+        "text": "So you're asking for a loan.",
+        "patternIds": [
+          "B0014-P9"
+        ]
       },
       {
         "speaker": "B",
@@ -3231,7 +4170,11 @@ export const EPISODES_DATA: Episode[] = [
       },
       {
         "speaker": "C",
-        "text": "What? At a time like this? I'm broke too, you know! You're not the only one who has been hit by the recession! I lost half my money in the stock market crash! Go on! Get outa here!"
+        "text": "What? At a time like this? I'm broke too, you know! You're not the only one who has been hit by the recession! I lost half my money in the stock market crash! Go on! Get outa here!",
+        "patternIds": [
+          "B0014-P10",
+          "B0014-P11"
+        ]
       }
     ],
     "vocabulary": [
@@ -3400,6 +4343,90 @@ export const EPISODES_DATA: Episode[] = [
           "polite",
           "request"
         ]
+      },
+      {
+        "id": "B0014-P7",
+        "text": "Right this way",
+        "meaningZh": "请这边走。",
+        "usageZh": "接待或引路时使用。",
+        "examples": [
+          "Right this way, please.",
+          "Your table is ready. Right this way."
+        ],
+        "lineRefs": [
+          2
+        ],
+        "tags": [
+          "service",
+          "direction"
+        ]
+      },
+      {
+        "id": "B0014-P8",
+        "text": "I've got to pay",
+        "meaningZh": "我得付……",
+        "usageZh": "说明必须支付某项费用。",
+        "examples": [
+          "I've got to pay rent.",
+          "I've got to pay my credit card bill."
+        ],
+        "lineRefs": [
+          8
+        ],
+        "tags": [
+          "money",
+          "obligation"
+        ]
+      },
+      {
+        "id": "B0014-P9",
+        "text": "So you're asking for",
+        "meaningZh": "所以你是在要……",
+        "usageZh": "确认对方请求的核心内容。",
+        "examples": [
+          "So you're asking for more time.",
+          "So you're asking for a loan."
+        ],
+        "lineRefs": [
+          9
+        ],
+        "tags": [
+          "clarification",
+          "request"
+        ]
+      },
+      {
+        "id": "B0014-P10",
+        "text": "At a time like this?",
+        "meaningZh": "在这种时候？",
+        "usageZh": "表达对时机的不满或惊讶。",
+        "examples": [
+          "At a time like this?",
+          "Why would you ask at a time like this?"
+        ],
+        "lineRefs": [
+          11
+        ],
+        "tags": [
+          "surprise",
+          "timing"
+        ]
+      },
+      {
+        "id": "B0014-P11",
+        "text": "You're not the only one",
+        "meaningZh": "不只有你一个人。",
+        "usageZh": "提醒对方别人也有类似处境。",
+        "examples": [
+          "You're not the only one with problems.",
+          "You're not the only one who is tired."
+        ],
+        "lineRefs": [
+          11
+        ],
+        "tags": [
+          "perspective"
+        ]
       }
     ]
   },
@@ -3439,12 +4466,17 @@ export const EPISODES_DATA: Episode[] = [
         "text": "I feel terrible, I really didn't mean to knock you over. My tire just exploded, and I lost control of my bike. Really, it was an accident. Please accept my apologies.",
         "patternIds": [
           "C0015-P4",
-          "C0015-P5"
+          "C0015-P5",
+          "C0015-P7",
+          "C0015-P8"
         ]
       },
       {
         "speaker": "B",
-        "text": "Just let me try to stand up. SONG: Why do birds suddenly appear, every time you are near?"
+        "text": "Just let me try to stand up. SONG: Why do birds suddenly appear, every time you are near?",
+        "patternIds": [
+          "C0015-P9"
+        ]
       },
       {
         "speaker": "A",
@@ -3452,22 +4484,33 @@ export const EPISODES_DATA: Episode[] = [
       },
       {
         "speaker": "B",
-        "text": "Oh, wait a second, you seem really familiar, I think I know you from somewhere."
+        "text": "Oh, wait a second, you seem really familiar, I think I know you from somewhere.",
+        "patternIds": [
+          "C0015-P10",
+          "C0015-P11"
+        ]
       },
       {
         "speaker": "A",
         "text": "Yeah, I think we have met somewhere before. That's right! We met at Aaron's place last weekend! What a coincidence! But anyway, I'm glad to see that you're not too badly hurt, and I should probably get going. I have a nine o'clock meeting.",
         "patternIds": [
-          "C0015-P6"
+          "C0015-P6",
+          "C0015-P12"
         ]
       },
       {
         "speaker": "B",
-        "text": "Ouch! My ankle! I think it's broken! You can't just leave me like this! Are you calling an ambulance?"
+        "text": "Ouch! My ankle! I think it's broken! You can't just leave me like this! Are you calling an ambulance?",
+        "patternIds": [
+          "C0015-P13"
+        ]
       },
       {
         "speaker": "A",
-        "text": "Nope, I'm canceling my appointment so that I can stay here with you. SONG: Do you remember when we met? That's the day I knew you were my pet. I wanna tell you how much I love you."
+        "text": "Nope, I'm canceling my appointment so that I can stay here with you. SONG: Do you remember when we met? That's the day I knew you were my pet. I wanna tell you how much I love you.",
+        "patternIds": [
+          "C0015-P14"
+        ]
       }
     ],
     "vocabulary": [
@@ -3641,6 +4684,135 @@ export const EPISODES_DATA: Episode[] = [
           "meeting",
           "recognition"
         ]
+      },
+      {
+        "id": "C0015-P7",
+        "text": "I feel terrible",
+        "meaningZh": "我非常过意不去。",
+        "usageZh": "为造成麻烦或伤害表达内疚。",
+        "examples": [
+          "I feel terrible about the mistake.",
+          "I feel terrible for being late."
+        ],
+        "lineRefs": [
+          5
+        ],
+        "tags": [
+          "apology",
+          "feeling"
+        ]
+      },
+      {
+        "id": "C0015-P8",
+        "text": "It was an accident",
+        "meaningZh": "这是个意外。",
+        "usageZh": "说明事情不是故意造成的。",
+        "examples": [
+          "It was an accident.",
+          "I broke it, but it was an accident."
+        ],
+        "lineRefs": [
+          5
+        ],
+        "tags": [
+          "explanation"
+        ]
+      },
+      {
+        "id": "C0015-P9",
+        "text": "let me try to",
+        "meaningZh": "让我试着……",
+        "usageZh": "请求机会尝试做某事。",
+        "examples": [
+          "Let me try to stand up.",
+          "Let me try to explain."
+        ],
+        "lineRefs": [
+          6
+        ],
+        "tags": [
+          "attempt"
+        ]
+      },
+      {
+        "id": "C0015-P10",
+        "text": "you seem really familiar",
+        "meaningZh": "你看起来很眼熟。",
+        "usageZh": "表达对方似曾相识。",
+        "examples": [
+          "You seem really familiar.",
+          "This place seems really familiar."
+        ],
+        "lineRefs": [
+          8
+        ],
+        "tags": [
+          "recognition"
+        ]
+      },
+      {
+        "id": "C0015-P11",
+        "text": "I know you from somewhere",
+        "meaningZh": "我好像在哪儿认识你。",
+        "usageZh": "想不起具体来源时使用。",
+        "examples": [
+          "I know you from somewhere.",
+          "Don't I know you from somewhere?"
+        ],
+        "lineRefs": [
+          8
+        ],
+        "tags": [
+          "recognition"
+        ]
+      },
+      {
+        "id": "C0015-P12",
+        "text": "I'm glad to see that",
+        "meaningZh": "我很高兴看到……",
+        "usageZh": "表达对某个结果感到放心或开心。",
+        "examples": [
+          "I'm glad to see that you're OK.",
+          "I'm glad to see that it worked."
+        ],
+        "lineRefs": [
+          9
+        ],
+        "tags": [
+          "relief"
+        ]
+      },
+      {
+        "id": "C0015-P13",
+        "text": "You can't just leave me like this",
+        "meaningZh": "你不能就这样丢下我。",
+        "usageZh": "强烈要求对方不要离开或不管。",
+        "examples": [
+          "You can't just leave me like this.",
+          "You can't just quit now."
+        ],
+        "lineRefs": [
+          10
+        ],
+        "tags": [
+          "complaint"
+        ]
+      },
+      {
+        "id": "C0015-P14",
+        "text": "so that I can",
+        "meaningZh": "这样我就可以……",
+        "usageZh": "说明目的。",
+        "examples": [
+          "I left early so that I could rest.",
+          "Send it now so that I can review it."
+        ],
+        "lineRefs": [
+          11
+        ],
+        "tags": [
+          "purpose"
+        ]
       }
     ]
   },
@@ -3652,7 +4824,10 @@ export const EPISODES_DATA: Episode[] = [
     "dialogue": [
       {
         "speaker": "A",
-        "text": "Hurry up, get in."
+        "text": "Hurry up, get in.",
+        "patternIds": [
+          "B0016-P7"
+        ]
       },
       {
         "speaker": "B",
@@ -3660,7 +4835,10 @@ export const EPISODES_DATA: Episode[] = [
       },
       {
         "speaker": "A",
-        "text": "OK, make a left here... no wait, I meant make a right. Come on, speed up!"
+        "text": "OK, make a left here... no wait, I meant make a right. Come on, speed up!",
+        "patternIds": [
+          "B0016-P8"
+        ]
       },
       {
         "speaker": "B",
@@ -3673,7 +4851,8 @@ export const EPISODES_DATA: Episode[] = [
         "speaker": "A",
         "text": "Don't worry about it, just drive. Oh, no, the light is about to change... step on it!",
         "patternIds": [
-          "B0016-P2"
+          "B0016-P2",
+          "B0016-P9"
         ]
       },
       {
@@ -3685,7 +4864,10 @@ export const EPISODES_DATA: Episode[] = [
       },
       {
         "speaker": "A",
-        "text": "Whatever. Just turn right here... The freeway will be packed at this hour... let's take a side street. Go on! Get out of our way! Move, move!"
+        "text": "Whatever. Just turn right here... The freeway will be packed at this hour... let's take a side street. Go on! Get out of our way! Move, move!",
+        "patternIds": [
+          "B0016-P10"
+        ]
       },
       {
         "speaker": "B",
@@ -3696,7 +4878,10 @@ export const EPISODES_DATA: Episode[] = [
       },
       {
         "speaker": "A",
-        "text": "Here, I know a short cut... just go down here, and we'll cut through Ashburn Heights. Let's go, let's go! Watch out for that lady!"
+        "text": "Here, I know a short cut... just go down here, and we'll cut through Ashburn Heights. Let's go, let's go! Watch out for that lady!",
+        "patternIds": [
+          "B0016-P11"
+        ]
       },
       {
         "speaker": "B",
@@ -3709,7 +4894,8 @@ export const EPISODES_DATA: Episode[] = [
         "speaker": "A",
         "text": "Yes! We made it. 5:58, just before the library closes.",
         "patternIds": [
-          "B0016-P6"
+          "B0016-P6",
+          "B0016-P12"
         ]
       },
       {
@@ -3898,6 +5084,102 @@ export const EPISODES_DATA: Episode[] = [
           "success",
           "arrival"
         ]
+      },
+      {
+        "id": "B0016-P7",
+        "text": "Hurry up",
+        "meaningZh": "快点。",
+        "usageZh": "催促对方加快速度。",
+        "examples": [
+          "Hurry up, we are late.",
+          "Hurry up and get in."
+        ],
+        "lineRefs": [
+          1
+        ],
+        "tags": [
+          "urgency"
+        ]
+      },
+      {
+        "id": "B0016-P8",
+        "text": "I meant",
+        "meaningZh": "我是说……",
+        "usageZh": "修正自己刚才说的话。",
+        "examples": [
+          "I meant turn right.",
+          "Sorry, I meant tomorrow."
+        ],
+        "lineRefs": [
+          3
+        ],
+        "tags": [
+          "correction"
+        ]
+      },
+      {
+        "id": "B0016-P9",
+        "text": "Don't worry about it",
+        "meaningZh": "别担心。",
+        "usageZh": "让对方不要在意或不要问太多。",
+        "examples": [
+          "Don't worry about it.",
+          "Don't worry about the details."
+        ],
+        "lineRefs": [
+          5
+        ],
+        "tags": [
+          "reassurance"
+        ]
+      },
+      {
+        "id": "B0016-P10",
+        "text": "Let's take",
+        "meaningZh": "我们走/选……吧。",
+        "usageZh": "提出选择路线或方案。",
+        "examples": [
+          "Let's take a taxi.",
+          "Let's take a side street."
+        ],
+        "lineRefs": [
+          7
+        ],
+        "tags": [
+          "suggestion"
+        ]
+      },
+      {
+        "id": "B0016-P11",
+        "text": "Watch out for",
+        "meaningZh": "小心……",
+        "usageZh": "提醒对方注意危险或障碍。",
+        "examples": [
+          "Watch out for that car.",
+          "Watch out for the step."
+        ],
+        "lineRefs": [
+          9
+        ],
+        "tags": [
+          "warning"
+        ]
+      },
+      {
+        "id": "B0016-P12",
+        "text": "just before",
+        "meaningZh": "刚好在……之前。",
+        "usageZh": "说明某事发生在某个时间点之前。",
+        "examples": [
+          "We arrived just before lunch.",
+          "I called just before the meeting."
+        ],
+        "lineRefs": [
+          11
+        ],
+        "tags": [
+          "time"
+        ]
       }
     ]
   },
@@ -3911,7 +5193,8 @@ export const EPISODES_DATA: Episode[] = [
         "speaker": "A",
         "text": "I can't believe that Anthony is finally getting married!",
         "patternIds": [
-          "B0017-P1"
+          "B0017-P1",
+          "B0017-P7"
         ]
       },
       {
@@ -3925,12 +5208,16 @@ export const EPISODES_DATA: Episode[] = [
         "speaker": "A",
         "text": "Don't be mean. Look here come the bridesmaids! Their dresses look beautiful!",
         "patternIds": [
-          "B0017-P3"
+          "B0017-P3",
+          "B0017-P8"
         ]
       },
       {
         "speaker": "B",
-        "text": "Who are those kids walking down the aisle?"
+        "text": "Who are those kids walking down the aisle?",
+        "patternIds": [
+          "B0017-P9"
+        ]
       },
       {
         "speaker": "A",
@@ -3948,7 +5235,11 @@ export const EPISODES_DATA: Episode[] = [
       },
       {
         "speaker": "A",
-        "text": "That's all you ever think about, food! Oh, I think the bride's coming now! She looks gorgeous. Wait, what's she doing? Where's she going?"
+        "text": "That's all you ever think about, food! Oh, I think the bride's coming now! She looks gorgeous. Wait, what's she doing? Where's she going?",
+        "patternIds": [
+          "B0017-P10",
+          "B0017-P11"
+        ]
       },
       {
         "speaker": "B",
@@ -4136,6 +5427,88 @@ export const EPISODES_DATA: Episode[] = [
           "question",
           "meaning"
         ]
+      },
+      {
+        "id": "B0017-P7",
+        "text": "finally getting married",
+        "meaningZh": "终于要结婚了。",
+        "usageZh": "表达某人终于进入婚姻状态。",
+        "examples": [
+          "He is finally getting married.",
+          "They are finally moving in together."
+        ],
+        "lineRefs": [
+          1
+        ],
+        "tags": [
+          "wedding",
+          "life"
+        ]
+      },
+      {
+        "id": "B0017-P8",
+        "text": "here come",
+        "meaningZh": "……来了。",
+        "usageZh": "指出某人或某物正在过来。",
+        "examples": [
+          "Here come the guests.",
+          "Here comes the bus."
+        ],
+        "lineRefs": [
+          3
+        ],
+        "tags": [
+          "attention"
+        ]
+      },
+      {
+        "id": "B0017-P9",
+        "text": "Who are those",
+        "meaningZh": "那些是谁？",
+        "usageZh": "询问一组人的身份。",
+        "examples": [
+          "Who are those kids?",
+          "Who are those people by the door?"
+        ],
+        "lineRefs": [
+          4
+        ],
+        "tags": [
+          "question",
+          "people"
+        ]
+      },
+      {
+        "id": "B0017-P10",
+        "text": "That's all you ever think about",
+        "meaningZh": "你脑子里只想着这个。",
+        "usageZh": "抱怨对方总是想着同一件事。",
+        "examples": [
+          "That's all you ever think about.",
+          "Food is all you ever talk about."
+        ],
+        "lineRefs": [
+          7
+        ],
+        "tags": [
+          "complaint"
+        ]
+      },
+      {
+        "id": "B0017-P11",
+        "text": "Wait, what's she doing?",
+        "meaningZh": "等等，她在干什么？",
+        "usageZh": "看到意外动作时表达惊讶。",
+        "examples": [
+          "Wait, what's she doing?",
+          "Wait, what's going on?"
+        ],
+        "lineRefs": [
+          7
+        ],
+        "tags": [
+          "surprise"
+        ]
       }
     ]
   },
@@ -4155,7 +5528,12 @@ export const EPISODES_DATA: Episode[] = [
       },
       {
         "speaker": "B",
-        "text": "Yeah, yeah, we're here because we feel this is an injustice! The financial irresponsibility of big business has to stop! We're here to show the government that we don't like the way that they're spending our tax dollars!"
+        "text": "Yeah, yeah, we're here because we feel this is an injustice! The financial irresponsibility of big business has to stop! We're here to show the government that we don't like the way that they're spending our tax dollars!",
+        "patternIds": [
+          "D0018-P7",
+          "D0018-P8",
+          "D0018-P9"
+        ]
       },
       {
         "speaker": "A",
@@ -4170,7 +5548,10 @@ export const EPISODES_DATA: Episode[] = [
       },
       {
         "speaker": "A",
-        "text": "I see. But, many supporters of the bailout argue that it could help save the jobs of millions of hardworking Americans."
+        "text": "I see. But, many supporters of the bailout argue that it could help save the jobs of millions of hardworking Americans.",
+        "patternIds": [
+          "D0018-P10"
+        ]
       },
       {
         "speaker": "B",
@@ -4178,12 +5559,17 @@ export const EPISODES_DATA: Episode[] = [
         "patternIds": [
           "D0018-P4",
           "D0018-P5",
-          "D0018-P6"
+          "D0018-P6",
+          "D0018-P11",
+          "D0018-P12"
         ]
       },
       {
         "speaker": "A",
-        "text": "Good point. This is Sarah O'Connell reporting live from Washington D.C., back to you, Tom."
+        "text": "Good point. This is Sarah O'Connell reporting live from Washington D.C., back to you, Tom.",
+        "patternIds": [
+          "D0018-P13"
+        ]
       }
     ],
     "vocabulary": [
@@ -4360,6 +5746,121 @@ export const EPISODES_DATA: Episode[] = [
           "criticism",
           "emphasis"
         ]
+      },
+      {
+        "id": "D0018-P7",
+        "text": "We're here because",
+        "meaningZh": "我们在这里是因为……",
+        "usageZh": "说明参与某事的原因。",
+        "examples": [
+          "We're here because we care.",
+          "We're here because we need answers."
+        ],
+        "lineRefs": [
+          2
+        ],
+        "tags": [
+          "reason"
+        ]
+      },
+      {
+        "id": "D0018-P8",
+        "text": "has to stop",
+        "meaningZh": "必须停止。",
+        "usageZh": "强烈表达某事不应继续。",
+        "examples": [
+          "This has to stop.",
+          "The waste has to stop."
+        ],
+        "lineRefs": [
+          2
+        ],
+        "tags": [
+          "opinion",
+          "emphasis"
+        ]
+      },
+      {
+        "id": "D0018-P9",
+        "text": "we don't like the way",
+        "meaningZh": "我们不喜欢……的方式。",
+        "usageZh": "表达对某种做法的不满。",
+        "examples": [
+          "We don't like the way they handled it.",
+          "I don't like the way he talks to people."
+        ],
+        "lineRefs": [
+          2
+        ],
+        "tags": [
+          "opinion"
+        ]
+      },
+      {
+        "id": "D0018-P10",
+        "text": "many supporters of the bailout argue that",
+        "meaningZh": "许多支持者认为……",
+        "usageZh": "转述支持方观点。",
+        "examples": [
+          "Many supporters argue that it will create jobs.",
+          "Some people argue that this is necessary."
+        ],
+        "lineRefs": [
+          5
+        ],
+        "tags": [
+          "argument",
+          "formal"
+        ]
+      },
+      {
+        "id": "D0018-P11",
+        "text": "how can",
+        "meaningZh": "怎么能……？",
+        "usageZh": "带有质疑或批评意味地提问。",
+        "examples": [
+          "How can they ask for more money?",
+          "How can you say that?"
+        ],
+        "lineRefs": [
+          6
+        ],
+        "tags": [
+          "question",
+          "criticism"
+        ]
+      },
+      {
+        "id": "D0018-P12",
+        "text": "That is just not right",
+        "meaningZh": "那就是不对。",
+        "usageZh": "明确表达某事不合理或不道德。",
+        "examples": [
+          "That is just not right.",
+          "Charging twice is just not right."
+        ],
+        "lineRefs": [
+          6
+        ],
+        "tags": [
+          "opinion"
+        ]
+      },
+      {
+        "id": "D0018-P13",
+        "text": "Good point",
+        "meaningZh": "说得有道理。",
+        "usageZh": "认可对方观点。",
+        "examples": [
+          "Good point.",
+          "That's a good point."
+        ],
+        "lineRefs": [
+          7
+        ],
+        "tags": [
+          "agreement"
+        ]
       }
     ]
   },
@@ -4374,12 +5875,17 @@ export const EPISODES_DATA: Episode[] = [
         "text": "I hate working on Christmas Eve! Whoa! Get a load of this guy! Come in central, I think we've got ourselves a situation here.",
         "patternIds": [
           "C0019-P1",
-          "C0019-P2"
+          "C0019-P2",
+          "C0019-P7"
         ]
       },
       {
         "speaker": "B",
-        "text": "License and registration please. Have you been drinking tonight, sir?"
+        "text": "License and registration please. Have you been drinking tonight, sir?",
+        "patternIds": [
+          "C0019-P8",
+          "C0019-P9"
+        ]
       },
       {
         "speaker": "A",
@@ -4400,7 +5906,8 @@ export const EPISODES_DATA: Episode[] = [
         "speaker": "B",
         "text": "Don't take that tone with me. Do you have an invoice for these items?",
         "patternIds": [
-          "C0019-P4"
+          "C0019-P4",
+          "C0019-P10"
         ]
       },
       {
@@ -4412,12 +5919,17 @@ export const EPISODES_DATA: Episode[] = [
         "text": "You are under arrest, sir. You have the right to remain silent. You better not pout, you better not cry. Anything you say can and will be used against you. You have the right to an attorney; if you cannot afford one, the state will appoint one for you.",
         "patternIds": [
           "C0019-P5",
-          "C0019-P6"
+          "C0019-P6",
+          "C0019-P11",
+          "C0019-P12"
         ]
       },
       {
         "speaker": "A",
-        "text": "You can't take me to jail! What about my sleigh? It's Christmas Eve! I have presents to deliver! Rudolph! Prancer! Dancer! Get help!"
+        "text": "You can't take me to jail! What about my sleigh? It's Christmas Eve! I have presents to deliver! Rudolph! Prancer! Dancer! Get help!",
+        "patternIds": [
+          "C0019-P13"
+        ]
       }
     ],
     "vocabulary": [
@@ -4600,6 +6112,124 @@ export const EPISODES_DATA: Episode[] = [
           "rights",
           "formal"
         ]
+      },
+      {
+        "id": "C0019-P7",
+        "text": "working on Christmas Eve",
+        "meaningZh": "圣诞夜还在工作。",
+        "usageZh": "表达在节假日仍需工作的情况。",
+        "examples": [
+          "I hate working on Christmas Eve.",
+          "Are you working on New Year’s Eve?"
+        ],
+        "lineRefs": [
+          1
+        ],
+        "tags": [
+          "holiday",
+          "work"
+        ]
+      },
+      {
+        "id": "C0019-P8",
+        "text": "License and registration please",
+        "meaningZh": "请出示驾照和车辆登记证。",
+        "usageZh": "警察拦车时的固定表达。",
+        "examples": [
+          "License and registration please.",
+          "May I see your license and registration?"
+        ],
+        "lineRefs": [
+          2
+        ],
+        "tags": [
+          "police",
+          "driving"
+        ]
+      },
+      {
+        "id": "C0019-P9",
+        "text": "Have you been drinking",
+        "meaningZh": "你喝酒了吗？",
+        "usageZh": "询问对方是否饮酒。",
+        "examples": [
+          "Have you been drinking tonight?",
+          "Have you been drinking?"
+        ],
+        "lineRefs": [
+          2
+        ],
+        "tags": [
+          "question",
+          "police"
+        ]
+      },
+      {
+        "id": "C0019-P10",
+        "text": "Don't take that tone with me",
+        "meaningZh": "别用那种语气跟我说话。",
+        "usageZh": "制止对方不礼貌的语气。",
+        "examples": [
+          "Don't take that tone with me.",
+          "Please don't take that tone."
+        ],
+        "lineRefs": [
+          6
+        ],
+        "tags": [
+          "tone",
+          "conflict"
+        ]
+      },
+      {
+        "id": "C0019-P11",
+        "text": "Anything you say can and will be used against you",
+        "meaningZh": "你说的任何话都可能成为对你不利的证据。",
+        "usageZh": "法律场景中告知权利的固定表达。",
+        "examples": [
+          "Anything you say can and will be used against you.",
+          "What you say may be used against you."
+        ],
+        "lineRefs": [
+          8
+        ],
+        "tags": [
+          "legal",
+          "formal"
+        ]
+      },
+      {
+        "id": "C0019-P12",
+        "text": "if you cannot afford one",
+        "meaningZh": "如果你负担不起。",
+        "usageZh": "说明在无力支付时的条件。",
+        "examples": [
+          "If you cannot afford one, we can help.",
+          "If you cannot afford a lawyer, one will be provided."
+        ],
+        "lineRefs": [
+          8
+        ],
+        "tags": [
+          "condition",
+          "formal"
+        ]
+      },
+      {
+        "id": "C0019-P13",
+        "text": "What about",
+        "meaningZh": "那……怎么办？",
+        "usageZh": "询问另一个人或事的情况。",
+        "examples": [
+          "What about my car?",
+          "What about tomorrow?"
+        ],
+        "lineRefs": [
+          9
+        ],
+        "tags": [
+          "question"
+        ]
       }
     ]
   },
@@ -4620,21 +6250,25 @@ export const EPISODES_DATA: Episode[] = [
         "speaker": "B",
         "text": "Hey doc. Well, I think I might need glasses. I'm getting headaches, and I really struggle to see things that are far away. But I have always had 20/20 vision.",
         "patternIds": [
-          "B0020-P2"
+          "B0020-P2",
+          "B0020-P7",
+          "B0020-P8"
         ]
       },
       {
         "speaker": "A",
         "text": "Sounds like you may be far-sighted. OK, then, cover your left eye and read the chart in front of you.",
         "patternIds": [
-          "B0020-P3"
+          "B0020-P3",
+          "B0020-P9"
         ]
       },
       {
         "speaker": "B",
         "text": "Mmm... X, E, R, 3, a question mark, and I can't quite make out the other symbol but I think it's the peace sign.",
         "patternIds": [
-          "B0020-P4"
+          "B0020-P4",
+          "B0020-P10"
         ]
       },
       {
@@ -4646,13 +6280,17 @@ export const EPISODES_DATA: Episode[] = [
       },
       {
         "speaker": "B",
-        "text": "Yeah, I know, my vision is really blurry at times."
+        "text": "Yeah, I know, my vision is really blurry at times.",
+        "patternIds": [
+          "B0020-P11"
+        ]
       },
       {
         "speaker": "A",
         "text": "Ok then, head on over to the other room and pick out some frames while I fill out your prescription.",
         "patternIds": [
-          "B0020-P6"
+          "B0020-P6",
+          "B0020-P12"
         ]
       },
       {
@@ -4856,6 +6494,104 @@ export const EPISODES_DATA: Episode[] = [
         "tags": [
           "direction",
           "informal"
+        ]
+      },
+      {
+        "id": "B0020-P7",
+        "text": "I'm getting headaches",
+        "meaningZh": "我开始头痛。",
+        "usageZh": "描述正在出现的身体症状。",
+        "examples": [
+          "I'm getting headaches.",
+          "I'm getting dizzy after work."
+        ],
+        "lineRefs": [
+          2
+        ],
+        "tags": [
+          "health"
+        ]
+      },
+      {
+        "id": "B0020-P8",
+        "text": "far away",
+        "meaningZh": "很远的地方。",
+        "usageZh": "描述距离较远。",
+        "examples": [
+          "I can see things far away.",
+          "The sign is too far away."
+        ],
+        "lineRefs": [
+          2
+        ],
+        "tags": [
+          "distance"
+        ]
+      },
+      {
+        "id": "B0020-P9",
+        "text": "read the chart",
+        "meaningZh": "读视力表。",
+        "usageZh": "体检或眼科检查中要求读表。",
+        "examples": [
+          "Please read the chart.",
+          "Can you read the chart from here?"
+        ],
+        "lineRefs": [
+          3
+        ],
+        "tags": [
+          "health",
+          "instruction"
+        ]
+      },
+      {
+        "id": "B0020-P10",
+        "text": "I think it's",
+        "meaningZh": "我觉得它是……",
+        "usageZh": "不确定地表达判断。",
+        "examples": [
+          "I think it's the peace sign.",
+          "I think it's near the door."
+        ],
+        "lineRefs": [
+          4
+        ],
+        "tags": [
+          "guess"
+        ]
+      },
+      {
+        "id": "B0020-P11",
+        "text": "at times",
+        "meaningZh": "有时候。",
+        "usageZh": "说明某事偶尔发生。",
+        "examples": [
+          "My vision is blurry at times.",
+          "He can be impatient at times."
+        ],
+        "lineRefs": [
+          6
+        ],
+        "tags": [
+          "frequency"
+        ]
+      },
+      {
+        "id": "B0020-P12",
+        "text": "while I fill out",
+        "meaningZh": "在我填写……的时候。",
+        "usageZh": "表示同时进行的动作。",
+        "examples": [
+          "Wait here while I fill out the form.",
+          "Pick a seat while I fill out the paperwork."
+        ],
+        "lineRefs": [
+          7
+        ],
+        "tags": [
+          "time",
+          "forms"
         ]
       }
     ]
