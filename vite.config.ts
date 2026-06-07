@@ -7,6 +7,23 @@ import { GoogleGenAI, Modality } from '@google/genai';
 
 type JsonPayload = Record<string, unknown>;
 
+const TTS_MODELS = [
+  'gemini-3.1-flash-tts-preview',
+  'gemini-2.5-flash-preview-tts',
+  'gemini-2.5-pro-preview-tts',
+] as const;
+
+type TtsModel = (typeof TTS_MODELS)[number];
+
+interface GeminiErrorDetails {
+  statusCode: number;
+  message: string;
+  retryDelayMs: number | null;
+  retryable: boolean;
+}
+
+const ttsModelCooldowns = new Map<TtsModel, number>();
+
 const readJsonBody = async (req: import('http').IncomingMessage): Promise<JsonPayload> => {
   const chunks: Buffer[] = [];
   for await (const chunk of req) {
@@ -22,7 +39,129 @@ const sendJson = (res: import('http').ServerResponse, statusCode: number, payloa
   res.end(JSON.stringify(payload));
 };
 
+const parseDurationMs = (value: string): number | null => {
+  const match = value.match(/^([\d.]+)s$/);
+  if (match) return Math.ceil(Number(match[1]) * 1000);
+
+  const hours = Number(value.match(/([\d.]+)h/)?.[1] || 0);
+  const minutes = Number(value.match(/([\d.]+)m/)?.[1] || 0);
+  const seconds = Number(value.match(/([\d.]+)s/)?.[1] || 0);
+  const total = (hours * 60 * 60 + minutes * 60 + seconds) * 1000;
+  return total > 0 ? Math.ceil(total) : null;
+};
+
+const inspectGeminiError = (error: unknown): GeminiErrorDetails => {
+  const candidate = error as {
+    status?: number;
+    message?: string;
+    error?: {
+      code?: number;
+      message?: string;
+      status?: string;
+      details?: Array<{
+        retryDelay?: string;
+      }>;
+    };
+  };
+  const rawMessage = candidate?.message || String(error);
+  let payload = candidate?.error;
+
+  if (!payload) {
+    try {
+      const parsed = JSON.parse(rawMessage);
+      payload = parsed?.error;
+    } catch {
+      payload = undefined;
+    }
+  }
+
+  const statusCode = Number(candidate?.status || payload?.code || 500);
+  const message = payload?.message || rawMessage;
+  const structuredRetryDelay = payload?.details?.find((detail) => detail?.retryDelay)?.retryDelay;
+  const retryText = structuredRetryDelay || message.match(/Please retry in ([^.\n]+(?:\.\d+)?s)/i)?.[1] || '';
+  const retryDelayMs = retryText ? parseDurationMs(retryText) : null;
+  const noAudioResponse = /no audio data|only be used for TTS|generate text/i.test(message);
+  const retryable = statusCode === 429 || statusCode >= 500 || noAudioResponse;
+
+  return { statusCode, message, retryDelayMs, retryable };
+};
+
+const setModelCooldown = (model: TtsModel, retryDelayMs: number | null) => {
+  if (!retryDelayMs) return;
+  ttsModelCooldowns.set(model, Date.now() + retryDelayMs);
+};
+
+const generateSpeechWithFallback = async (ai: GoogleGenAI, text: string, voiceName: string) => {
+  const attempts: Array<{ model: TtsModel; error: string }> = [];
+
+  for (const model of TTS_MODELS) {
+    const cooldownUntil = ttsModelCooldowns.get(model) || 0;
+    if (cooldownUntil > Date.now()) {
+      attempts.push({ model, error: `cooldown until ${new Date(cooldownUntil).toISOString()}` });
+      continue;
+    }
+    if (cooldownUntil) ttsModelCooldowns.delete(model);
+
+    try {
+      const response = await ai.models.generateContent({
+        model,
+        contents: [{ role: 'user', parts: [{ text }] }],
+        config: {
+          responseModalities: [Modality.AUDIO],
+          speechConfig: {
+            voiceConfig: {
+              prebuiltVoiceConfig: { voiceName },
+            },
+          },
+        },
+      });
+
+      const audioBase64 = response.candidates?.[0]?.content?.parts?.[0]?.inlineData?.data;
+      if (!audioBase64) throw Object.assign(new Error('No audio data returned by TTS model.'), { status: 502 });
+
+      console.info(`[Gemini TTS] generated audio with ${model}`);
+      return { audioBase64, sampleRate: 24000, modelUsed: model };
+    } catch (error) {
+      const details = inspectGeminiError(error);
+      attempts.push({ model, error: details.message });
+      setModelCooldown(model, details.retryDelayMs);
+      console.warn(`[Gemini TTS] ${model} failed (${details.statusCode}); ${details.retryable ? 'trying fallback' : 'stopping fallback'}.`);
+
+      if (!details.retryable) {
+        return {
+          error: details.message,
+          statusCode: details.statusCode,
+          attempts,
+        };
+      }
+    }
+  }
+
+  return {
+    error: '三个 Gemini TTS 模型均不可用，请稍后重试。',
+    statusCode: 503,
+    attempts,
+  };
+};
+
 const audioCacheFileName = (key: string) => `${crypto.createHash('sha256').update(key).digest('hex')}.wav`;
+
+const isValidWavBuffer = (buffer: Buffer) => {
+  if (buffer.length <= 44) return false;
+  if (buffer.toString('ascii', 0, 4) !== 'RIFF' || buffer.toString('ascii', 8, 12) !== 'WAVE') return false;
+
+  const declaredFileSize = buffer.readUInt32LE(4) + 8;
+  const declaredDataSize = buffer.readUInt32LE(40) + 44;
+  return declaredFileSize <= buffer.length && declaredDataSize <= buffer.length;
+};
+
+const isValidWavFile = (filePath: string) => {
+  try {
+    return isValidWavBuffer(fs.readFileSync(filePath));
+  } catch {
+    return false;
+  }
+};
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, '.', '');
@@ -44,9 +183,10 @@ export default defineConfig(({ mode }) => {
 
           const fileName = audioCacheFileName(key);
           const filePath = path.join(audioCacheDir, fileName);
-          if (fs.existsSync(filePath)) {
+          if (fs.existsSync(filePath) && isValidWavFile(filePath)) {
             return sendJson(res, 200, { url: `/audio-cache/${fileName}` });
           }
+          if (fs.existsSync(filePath)) fs.unlinkSync(filePath);
 
           return sendJson(res, 200, { url: '' });
         } catch (error) {
@@ -64,11 +204,14 @@ export default defineConfig(({ mode }) => {
           const audioBase64 = typeof body.audioBase64 === 'string' ? body.audioBase64 : '';
           if (!key || !audioBase64) return sendJson(res, 400, { error: 'Missing key or audioBase64' });
 
+          const audioBuffer = Buffer.from(audioBase64, 'base64');
+          if (!isValidWavBuffer(audioBuffer)) return sendJson(res, 400, { error: 'Invalid WAV audio data' });
+
           fs.mkdirSync(audioCacheDir, { recursive: true });
           const fileName = audioCacheFileName(key);
           const filePath = path.join(audioCacheDir, fileName);
-          if (!fs.existsSync(filePath)) {
-            fs.writeFileSync(filePath, Buffer.from(audioBase64, 'base64'));
+          if (!fs.existsSync(filePath) || !isValidWavFile(filePath)) {
+            fs.writeFileSync(filePath, audioBuffer);
           }
 
           return sendJson(res, 200, { url: `/audio-cache/${fileName}` });
@@ -108,26 +251,17 @@ export default defineConfig(({ mode }) => {
           const voiceName = typeof body.voiceName === 'string' ? body.voiceName : 'Puck';
           if (!text.trim()) return sendJson(res, 400, { error: 'Missing text' });
 
-          const response = await ai.models.generateContent({
-            model: 'gemini-2.5-flash-preview-tts',
-            contents: [{ role: 'user', parts: [{ text }] }],
-            config: {
-              responseModalities: [Modality.AUDIO],
-              speechConfig: {
-                voiceConfig: {
-                  prebuiltVoiceConfig: { voiceName },
-                },
-              },
-            },
+          const result = await generateSpeechWithFallback(ai, text, voiceName);
+          if ('audioBase64' in result) return sendJson(res, 200, result);
+
+          console.error('[Gemini proxy] all speech models failed:', result.attempts);
+          return sendJson(res, result.statusCode, {
+            error: result.error,
+            attempts: result.attempts,
           });
-
-          const audioBase64 = response.candidates?.[0]?.content?.parts?.[0]?.inlineData?.data;
-          if (!audioBase64) return sendJson(res, 502, { error: 'No audio data returned' });
-
-          return sendJson(res, 200, { audioBase64, sampleRate: 24000 });
         } catch (error) {
           console.error('[Gemini proxy] speech error:', error);
-          return sendJson(res, 500, { error: 'AI 语音生成失败，请稍后重试。' });
+          return sendJson(res, 500, { error: '三个 Gemini TTS 模型均不可用，请稍后重试。' });
         }
       });
 

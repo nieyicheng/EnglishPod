@@ -2270,7 +2270,10 @@ export const EPISODES_DATA: Episode[] = [
     "dialogue": [
       {
         "speaker": "A",
-        "text": "Oh, I don't know if you heard, but someone moved into that old house down the road."
+        "text": "Oh, I don't know if you heard, but someone moved into that old house down the road.",
+        "patternIds": [
+          "C0011-P1"
+        ]
       },
       {
         "speaker": "B",
@@ -2278,11 +2281,18 @@ export const EPISODES_DATA: Episode[] = [
       },
       {
         "speaker": "A",
-        "text": "Really? What's he like? You have to fill me in."
+        "text": "Really? What's he like? You have to fill me in.",
+        "patternIds": [
+          "C0011-P2",
+          "C0011-P3"
+        ]
       },
       {
         "speaker": "B",
-        "text": "Actually, he's a bit strange. I don't know... I've got a bad feeling about him."
+        "text": "Actually, he's a bit strange. I don't know... I've got a bad feeling about him.",
+        "patternIds": [
+          "C0011-P4"
+        ]
       },
       {
         "speaker": "A",
@@ -2294,7 +2304,10 @@ export const EPISODES_DATA: Episode[] = [
       },
       {
         "speaker": "A",
-        "text": "Well, you'll never guess what I saw this morning. A delivery truck pulled into his driveway, and it dropped off a long, rectangular box. It almost looked like a coffin!"
+        "text": "Well, you'll never guess what I saw this morning. A delivery truck pulled into his driveway, and it dropped off a long, rectangular box. It almost looked like a coffin!",
+        "patternIds": [
+          "C0011-P5"
+        ]
       },
       {
         "speaker": "B",
@@ -2310,7 +2323,10 @@ export const EPISODES_DATA: Episode[] = [
       },
       {
         "speaker": "C",
-        "text": "A pleasure to meet you... If you are not doing anything tonight, I would like to have you both for dinner. I mean... I would like to have you both over for dinner."
+        "text": "A pleasure to meet you... If you are not doing anything tonight, I would like to have you both for dinner. I mean... I would like to have you both over for dinner.",
+        "patternIds": [
+          "C0011-P6"
+        ]
       }
     ],
     "vocabulary": [
@@ -2330,7 +2346,110 @@ export const EPISODES_DATA: Episode[] = [
       { "term": "have you heard", "type": "Phrase", "def": "used to introduce gossip or news" },
       { "term": "guess what", "type": "Phrase", "def": "used to introduce interesting or surprising information" }
     ],
-    "commonPatterns": []
+    "commonPatterns": [
+      {
+        "id": "C0011-P1",
+        "text": "I don't know if you heard",
+        "meaningZh": "不知道你有没有听说。",
+        "usageZh": "用于自然地引出一条新消息、传闻或对方可能不知道的信息。",
+        "examples": [
+          "I don't know if you heard, but Mia got promoted.",
+          "I don't know if you heard, but the meeting was canceled."
+        ],
+        "lineRefs": [
+          1
+        ],
+        "tags": [
+          "news",
+          "conversation opener"
+        ]
+      },
+      {
+        "id": "C0011-P2",
+        "text": "What's he like?",
+        "meaningZh": "他是个怎样的人？",
+        "usageZh": "询问一个人的性格、特点或给人的整体印象，不是在问外貌。",
+        "examples": [
+          "What's your new manager like?",
+          "What's her brother like?"
+        ],
+        "lineRefs": [
+          3
+        ],
+        "tags": [
+          "question",
+          "people"
+        ]
+      },
+      {
+        "id": "C0011-P3",
+        "text": "You have to fill me in",
+        "meaningZh": "你得把详细情况告诉我。",
+        "usageZh": "当自己不了解某件事时，请对方补充背景或最新进展。",
+        "examples": [
+          "You have to fill me in on what happened.",
+          "Fill me in after the meeting."
+        ],
+        "lineRefs": [
+          3
+        ],
+        "tags": [
+          "information",
+          "request"
+        ]
+      },
+      {
+        "id": "C0011-P4",
+        "text": "I've got a bad feeling about him",
+        "meaningZh": "我对他有种不好的预感。",
+        "usageZh": "表示直觉上觉得某个人、决定或情况可能会带来问题。",
+        "examples": [
+          "I've got a bad feeling about this deal.",
+          "I've got a bad feeling about tonight."
+        ],
+        "lineRefs": [
+          4
+        ],
+        "tags": [
+          "feeling",
+          "concern"
+        ]
+      },
+      {
+        "id": "C0011-P5",
+        "text": "you'll never guess what I saw",
+        "meaningZh": "你绝对猜不到我看见了什么。",
+        "usageZh": "用于引出令人意外、奇怪或有趣的信息，吸引对方注意。",
+        "examples": [
+          "You'll never guess who I met.",
+          "You'll never guess what happened at work."
+        ],
+        "lineRefs": [
+          7
+        ],
+        "tags": [
+          "surprise",
+          "storytelling"
+        ]
+      },
+      {
+        "id": "C0011-P6",
+        "text": "I would like to have you both over for dinner",
+        "meaningZh": "我想邀请你们两位来家里吃晚饭。",
+        "usageZh": "礼貌邀请别人来自己家中吃饭或参加聚会；have someone over 表示邀请某人到家里来。",
+        "examples": [
+          "We'd like to have you over for lunch.",
+          "I'd like to have your family over this weekend."
+        ],
+        "lineRefs": [
+          11
+        ],
+        "tags": [
+          "invitation",
+          "polite"
+        ]
+      }
+    ]
   },
   {
     "id": "C0012",

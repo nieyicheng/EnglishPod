@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect, useMemo } from 'react';
-import { Loader2, Pause, Volume2, X, Languages, CheckCircle, ChevronRight, Lightbulb, User, Bot, Highlighter, Send } from 'lucide-react';
+import { AlertCircle, Loader2, Pause, Volume2, X, Languages, CheckCircle, ChevronRight, Lightbulb, User, Bot, Highlighter, Send } from 'lucide-react';
 import { generateText, GeminiVoice, playSpeech, SpeechPlayback } from '../services/geminiService';
-import { Episode, VocabularyItem, SelectionData, RoleplayResponse } from '../types';
+import { Episode, PatternItem, VocabularyItem, SelectionData, RoleplayResponse } from '../types';
 
 // --- Audio Player Button ---
 interface AudioPlayerButtonProps {
@@ -16,6 +16,7 @@ interface AudioPlayerButtonProps {
 export const AudioPlayerButton: React.FC<AudioPlayerButtonProps> = ({ text, voice = 'Puck', className = "", cachedUrl = null, playbackSpeed = 1.0, persistAudio = false }) => {
   const [isPlaying, setIsPlaying] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [playbackError, setPlaybackError] = useState(false);
   const playbackRef = useRef<SpeechPlayback | null>(null);
 
   useEffect(() => () => playbackRef.current?.stop(), []);
@@ -30,28 +31,40 @@ export const AudioPlayerButton: React.FC<AudioPlayerButtonProps> = ({ text, voic
     }
 
     setIsLoading(true);
+    setPlaybackError(false);
     try {
       let playback: SpeechPlayback | null = null;
       if (cachedUrl) {
         const audio = new Audio(cachedUrl);
         audio.playbackRate = playbackSpeed || 1;
+        let markFailed: (() => void) | null = null;
+        const failed = new Promise<void>((resolve) => {
+          markFailed = resolve;
+        });
         const finished = new Promise<void>((resolve) => {
           audio.onended = () => resolve();
-          audio.onerror = () => resolve();
+          audio.onerror = () => {
+            markFailed?.();
+            resolve();
+          };
         });
         await audio.play();
-        playback = { stop: () => audio.pause(), finished };
+        playback = { stop: () => audio.pause(), finished, failed };
       } else {
         playback = await playSpeech(text, voice, playbackSpeed, { persist: persistAudio });
       }
 
       if (!playback) {
         setIsPlaying(false);
+        setPlaybackError(true);
         return;
       }
 
       playbackRef.current = playback;
       setIsPlaying(true);
+      playback.failed?.then(() => {
+        if (playbackRef.current === playback) setPlaybackError(true);
+      });
       playback.finished.finally(() => {
         if (playbackRef.current === playback) {
           playbackRef.current = null;
@@ -61,6 +74,7 @@ export const AudioPlayerButton: React.FC<AudioPlayerButtonProps> = ({ text, voic
     } catch (error) {
       console.error("Playback failed", error);
       setIsPlaying(false);
+      setPlaybackError(true);
     } finally {
       setIsLoading(false);
     }
@@ -70,11 +84,23 @@ export const AudioPlayerButton: React.FC<AudioPlayerButtonProps> = ({ text, voic
     <button 
       onClick={handlePlay}
       disabled={isLoading}
-      className={`p-2 rounded-full hover:bg-indigo-100 transition-colors text-indigo-600 ${className}`}
-      title={persistAudio ? "Play and save audio locally" : cachedUrl ? "Play cached audio" : "Play audio"}
+      className={`p-2 rounded-full transition-colors ${
+        playbackError ? 'bg-rose-50 text-rose-600 hover:bg-rose-100' : 'text-indigo-600 hover:bg-indigo-100'
+      } ${className}`}
+      title={
+        playbackError
+          ? '语音暂时无法播放：该内容尚未缓存，三个 Gemini TTS 模型或浏览器语音当前均不可用。点击重试。'
+          : persistAudio
+            ? "Play and save audio locally"
+            : cachedUrl
+              ? "Play cached audio"
+              : "Play audio"
+      }
     >
       {isLoading ? (
         <Loader2 size={18} className="animate-spin" />
+      ) : playbackError ? (
+        <AlertCircle size={18} />
       ) : isPlaying ? (
         <Pause size={18} fill="currentColor" />
       ) : (
@@ -187,6 +213,58 @@ export const VocabularyPopup: React.FC<VocabularyPopupProps> = ({ item, rect, pl
       </div>
       <span className="inline-flex rounded-full bg-slate-100 px-2 py-1 text-xs font-semibold text-slate-600">{item.type || 'Phrase'}</span>
       <p className="mt-3 text-sm leading-6 text-slate-700">{item.def}</p>
+    </div>
+  );
+};
+
+interface PatternPopupProps {
+  item: PatternItem;
+  rect: {
+    top: number;
+    bottom: number;
+    left: number;
+  };
+  playbackSpeed: number;
+  onClose: () => void;
+}
+
+export const PatternPopup: React.FC<PatternPopupProps> = ({ item, rect, playbackSpeed, onClose }) => {
+  const popupWidth = Math.min(384, window.innerWidth - 20);
+  const popupHeight = 380;
+  const top = rect.bottom + popupHeight < window.innerHeight ? rect.bottom + 8 : Math.max(10, rect.top - popupHeight - 8);
+  const left = Math.min(Math.max(10, rect.left), window.innerWidth - popupWidth - 10);
+
+  return (
+    <div
+      style={{ position: 'fixed', left, top, zIndex: 60, width: popupWidth }}
+      className="max-h-[calc(100vh-20px)] overflow-y-auto rounded-md border border-amber-200 bg-white p-4 shadow-xl"
+      onMouseDown={(event) => event.stopPropagation()}
+      onClick={(event) => event.stopPropagation()}
+    >
+      <div className="mb-3 flex items-start justify-between gap-3">
+        <div>
+          <p className="text-xs font-bold uppercase text-amber-600">Common Pattern</p>
+          <h4 className="mt-1 text-lg font-bold text-slate-900">{item.text}</h4>
+        </div>
+        <div className="flex shrink-0 items-center gap-1">
+          <AudioPlayerButton text={item.text} voice="Kore" playbackSpeed={playbackSpeed} persistAudio className="bg-amber-50 text-amber-700" />
+          <button onClick={onClose} className="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700" title="Close pattern">
+            <X size={16} />
+          </button>
+        </div>
+      </div>
+      <p className="font-medium text-slate-800">{item.meaningZh}</p>
+      <p className="mt-3 text-sm leading-6 text-slate-600">{item.usageZh}</p>
+      {item.examples.length > 0 && (
+        <div className="mt-4 space-y-2 border-t border-amber-100 pt-4">
+          <p className="text-xs font-bold uppercase text-amber-700">Examples</p>
+          {item.examples.map((example) => (
+            <div key={example} className="rounded bg-slate-50 px-3 py-2 text-sm leading-6 text-slate-700">
+              {example}
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 };

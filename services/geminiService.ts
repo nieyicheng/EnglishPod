@@ -3,10 +3,17 @@ export type GeminiVoice = 'Puck' | 'Kore' | 'Charon' | 'Fenrir' | 'Zephyr';
 export interface SpeechPlayback {
   stop: () => void;
   finished: Promise<void>;
+  failed?: Promise<void>;
 }
 
 interface SpeechOptions {
   persist?: boolean;
+}
+
+interface GeneratedSpeechResponse {
+  audioBase64: string;
+  sampleRate: number;
+  modelUsed?: string;
 }
 
 const ttsCache = new Map<string, { url: string; lastUsed: number }>();
@@ -147,6 +154,9 @@ const getProjectCachedAudioUrl = async (key: string): Promise<string | null> => 
   }
 };
 
+export const isSpeechCachedInProject = async (text: string, voiceName: GeminiVoice = 'Puck') =>
+  Boolean(await getProjectCachedAudioUrl(cacheKeyFor(text, voiceName)));
+
 const saveProjectCachedAudio = async (key: string, blob: Blob): Promise<string | null> => {
   try {
     const audioBase64 = await blobToBase64(blob);
@@ -223,8 +233,8 @@ async function transcribeAudioFromBrowser(blob: Blob, targetText: string): Promi
   return payload?.candidates?.[0]?.content?.parts?.map((part: { text?: string }) => part.text || '').join('').trim() || '';
 }
 
-async function generateSpeechFromBrowser(text: string, voiceName: GeminiVoice): Promise<{ audioBase64: string; sampleRate: number }> {
-  const payload = await callGeminiRest('gemini-2.5-flash-preview-tts', {
+async function generateSpeechFromBrowser(text: string, voiceName: GeminiVoice): Promise<GeneratedSpeechResponse> {
+  const payload = await callGeminiRest('gemini-3.1-flash-tts-preview', {
     contents: [{ role: 'user', parts: [{ text }] }],
     generationConfig: {
       responseModalities: ['AUDIO'],
@@ -284,7 +294,7 @@ export async function generateSpeech(
 ): Promise<string | null> {
   const cacheKey = cacheKeyFor(text, voiceName);
   const cached = ttsCache.get(cacheKey);
-  if (cached) {
+  if (cached && !options.persist) {
     cached.lastUsed = Date.now();
     return cached.url;
   }
@@ -298,25 +308,40 @@ export async function generateSpeech(
       }
 
       const persistentBlob = await getPersistentAudioBlob(cacheKey);
-      if (persistentBlob) {
-        saveProjectCachedAudio(cacheKey, persistentBlob).catch(() => undefined);
+      if (persistentBlob && persistentBlob.size > 44) {
+        const projectCachedUrl = await saveProjectCachedAudio(cacheKey, persistentBlob);
+        if (projectCachedUrl) {
+          touchCache(cacheKey, projectCachedUrl);
+          return projectCachedUrl;
+        }
         const url = URL.createObjectURL(persistentBlob);
         touchCache(cacheKey, url);
         return url;
       }
+
+      if (cached) {
+        try {
+          const cachedBlob = await fetch(cached.url).then((response) => {
+            if (!response.ok) throw new Error(`Cached audio request failed with ${response.status}`);
+            return response.blob();
+          });
+          if (cachedBlob.size > 44) {
+            const projectCachedUrl = await saveProjectCachedAudio(cacheKey, cachedBlob);
+            if (projectCachedUrl) {
+              touchCache(cacheKey, projectCachedUrl);
+              return projectCachedUrl;
+            }
+          }
+        } catch {
+          ttsCache.delete(cacheKey);
+        }
+      }
     }
 
-    let result: { audioBase64: string; sampleRate: number };
-
-    try {
-      result = await postJson<{ audioBase64: string; sampleRate: number }>('/api/generate-speech', {
-        text,
-        voiceName,
-      });
-    } catch (proxyError) {
-      console.error('Gemini speech proxy error:', proxyError);
-      result = await generateSpeechFromBrowser(text, voiceName);
-    }
+    const result = await postJson<GeneratedSpeechResponse>('/api/generate-speech', {
+      text,
+      voiceName,
+    });
 
     const wavBlob = base64ToWav(result.audioBase64, result.sampleRate || 24000);
     let projectCachedUrl: string | null = null;
@@ -373,14 +398,20 @@ export function speakWithBrowser(
 
   const synth = window.speechSynthesis;
   synth.cancel();
+  const voice = chooseBrowserVoice(voiceName);
+  if (!voice) return null;
 
   const utterance = new SpeechSynthesisUtterance(text);
   utterance.lang = 'en-US';
   utterance.rate = Math.min(1.6, Math.max(0.75, playbackSpeed || 1));
   utterance.pitch = voiceGenderHint[voiceName] === 'female' ? 1.08 : 0.94;
-  utterance.voice = chooseBrowserVoice(voiceName);
+  utterance.voice = voice;
 
   let settled = false;
+  let markFailed: (() => void) | null = null;
+  const failed = new Promise<void>((resolve) => {
+    markFailed = resolve;
+  });
   const finished = new Promise<void>((resolve) => {
     const done = () => {
       if (settled) return;
@@ -388,7 +419,10 @@ export function speakWithBrowser(
       resolve();
     };
     utterance.onend = done;
-    utterance.onerror = done;
+    utterance.onerror = () => {
+      markFailed?.();
+      done();
+    };
   });
 
   synth.speak(utterance);
@@ -401,6 +435,7 @@ export function speakWithBrowser(
       }
     },
     finished,
+    failed,
   };
 }
 
@@ -423,15 +458,23 @@ export async function playSpeech(
       (audio as any).webkitPreservesPitch = true;
     }
 
+    let markFailed: (() => void) | null = null;
+    const failed = new Promise<void>((resolve) => {
+      markFailed = resolve;
+    });
     const finished = new Promise<void>((resolve) => {
       audio.onended = () => resolve();
-      audio.onerror = () => resolve();
+      audio.onerror = () => {
+        markFailed?.();
+        resolve();
+      };
     });
 
     await audio.play();
     return {
       stop: () => audio.pause(),
       finished,
+      failed,
     };
   }
 

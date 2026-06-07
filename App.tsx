@@ -23,9 +23,9 @@ import {
   X,
 } from 'lucide-react';
 import { EPISODES_DATA } from './constants';
-import { AudioPlayerButton, RoleplayInterface, RoleplayState, TranslationPopup, VocabularyPopup } from './components/Components';
+import { AudioPlayerButton, PatternPopup, RoleplayInterface, RoleplayState, TranslationPopup, VocabularyPopup } from './components/Components';
 import { PatternItem, SelectionData, VocabularyItem } from './types';
-import { GeminiVoice, generateSpeech, generateText, playSpeech, SpeechPlayback } from './services/geminiService';
+import { GeminiVoice, generateSpeech, generateText, isSpeechCachedInProject, playSpeech, SpeechPlayback } from './services/geminiService';
 
 type TabId = 'dialogue' | 'patterns' | 'vocab' | 'speaking' | 'roleplay' | 'quiz';
 
@@ -182,6 +182,10 @@ export default function EnglishPodApp() {
     item: VocabularyItem;
     rect: { top: number; bottom: number; left: number };
   } | null>(null);
+  const [patternPopup, setPatternPopup] = useState<{
+    item: PatternItem;
+    rect: { top: number; bottom: number; left: number };
+  } | null>(null);
   const [analysis, setAnalysis] = useState<string | null>(null);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [playbackSpeed, setPlaybackSpeed] = useState(1);
@@ -203,7 +207,7 @@ export default function EnglishPodApp() {
   const [speechRecognitionStatus, setSpeechRecognitionStatus] = useState('Browser speech recognition idle');
   const [recordingSupported, setRecordingSupported] = useState(true);
   const [isCachingAudio, setIsCachingAudio] = useState(false);
-  const [cacheProgress, setCacheProgress] = useState<{ done: number; total: number } | null>(null);
+  const [cacheProgress, setCacheProgress] = useState<{ cached: number; total: number; failed: number } | null>(null);
   const [roleplayState, setRoleplayState] = useState<RoleplayState>({
     messages: [],
     userInput: '',
@@ -271,9 +275,11 @@ export default function EnglishPodApp() {
 
     setAnalysis(null);
     setVocabularyPopup(null);
+    setPatternPopup(null);
     setQuizIndex(0);
     setWrongQuizChoices([]);
     setCorrectQuizChoice(null);
+    setCacheProgress(null);
     setPracticeIndex(restoredPracticeIndex);
     setPracticeAttempt('');
     setSpeakingScores(savedSpeakingProgress?.scores || {});
@@ -323,9 +329,12 @@ export default function EnglishPodApp() {
   }, []);
 
   useEffect(() => {
-    const closeVocabularyPopup = () => setVocabularyPopup(null);
-    document.addEventListener('mousedown', closeVocabularyPopup);
-    return () => document.removeEventListener('mousedown', closeVocabularyPopup);
+    const closeLearningPopups = () => {
+      setVocabularyPopup(null);
+      setPatternPopup(null);
+    };
+    document.addEventListener('mousedown', closeLearningPopups);
+    return () => document.removeEventListener('mousedown', closeLearningPopups);
   }, []);
 
   useEffect(() => {
@@ -469,11 +478,13 @@ Use short sections with bold headings.`;
     return masked;
   };
 
-  const renderTextWithPatterns = (text: string, patternIds?: string[]) => {
-    const patterns = (patternIds || [])
-      .map((id) => currentPatternsById.get(id))
-      .filter((pattern): pattern is PatternItem => Boolean(pattern))
-      .sort((a, b) => b.text.length - a.text.length);
+  const renderLearningText = (text: string, patternIds?: string[], highlightPatterns = true) => {
+    const patterns = highlightPatterns
+      ? (patternIds || [])
+          .map((id) => currentPatternsById.get(id))
+          .filter((pattern): pattern is PatternItem => Boolean(pattern))
+          .sort((a, b) => b.text.length - a.text.length)
+      : [];
 
     type HighlightRange =
       | { start: number; end: number; kind: 'pattern'; pattern: PatternItem }
@@ -553,6 +564,7 @@ Use short sections with bold headings.`;
             onClick={(event) => {
               event.stopPropagation();
               const rect = event.currentTarget.getBoundingClientRect();
+              setPatternPopup(null);
               setVocabularyPopup({
                 item: range.vocabulary,
                 rect: { top: rect.top, bottom: rect.bottom, left: rect.left },
@@ -579,10 +591,24 @@ Use short sections with bold headings.`;
     return (
       <div className="mt-3 flex flex-wrap gap-2 border-t border-gray-100 pt-3">
         {patterns.map((pattern) => (
-          <span key={pattern.id} className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-1 text-xs font-medium text-amber-800 ring-1 ring-amber-200">
+          <button
+            key={pattern.id}
+            type="button"
+            className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-1 text-xs font-medium text-amber-800 ring-1 ring-amber-200 transition-colors hover:bg-amber-100 focus:outline-none focus:ring-2 focus:ring-amber-400"
+            title={`${pattern.meaningZh} - 点击查看句式解释`}
+            onClick={(event) => {
+              event.stopPropagation();
+              const rect = event.currentTarget.getBoundingClientRect();
+              setVocabularyPopup(null);
+              setPatternPopup({
+                item: pattern,
+                rect: { top: rect.top, bottom: rect.bottom, left: rect.left },
+              });
+            }}
+          >
             <Highlighter size={12} />
             {pattern.text}
-          </span>
+          </button>
         ))}
       </div>
     );
@@ -975,27 +1001,31 @@ Use short sections with bold headings.`;
         text: pattern.text,
         voice: 'Kore' as GeminiVoice,
       })),
-      ...currentEpisode.vocabulary.map((item) => ({
-        text: item.term,
-        voice: 'Kore' as GeminiVoice,
-      })),
-      ...(currentEpisode.supplementaryVocabulary || []).map((item) => ({
-        text: item.term,
-        voice: 'Kore' as GeminiVoice,
-      })),
     ];
+    const uniqueItems = Array.from(new Map(items.map((item) => [`${item.voice}::${item.text}`, item])).values());
 
     setIsCachingAudio(true);
-    setCacheProgress({ done: 0, total: items.length });
+    const cachedStatuses = await Promise.all(uniqueItems.map((item) => isSpeechCachedInProject(item.text, item.voice)));
+    const missingItems = uniqueItems.filter((_, index) => !cachedStatuses[index]);
+    let cached = uniqueItems.length - missingItems.length;
+    let failed = 0;
+    setCacheProgress({ cached, total: uniqueItems.length, failed });
 
-    for (let index = 0; index < items.length; index += 1) {
-      const item = items[index];
-      await generateSpeech(item.text, item.voice, { persist: true });
-      setCacheProgress({ done: index + 1, total: items.length });
+    for (let index = 0; index < missingItems.length; index += 1) {
+      const item = missingItems[index];
+      const audioUrl = await generateSpeech(item.text, item.voice, { persist: true });
+      const persisted = audioUrl ? await isSpeechCachedInProject(item.text, item.voice) : false;
+      if (persisted) {
+        cached += 1;
+      } else {
+        failed += missingItems.length - index;
+        setCacheProgress({ cached, total: uniqueItems.length, failed });
+        break;
+      }
+      setCacheProgress({ cached, total: uniqueItems.length, failed });
     }
 
     setIsCachingAudio(false);
-    window.setTimeout(() => setCacheProgress(null), 1800);
   };
 
   const answerQuiz = (option: string) => {
@@ -1037,6 +1067,14 @@ Use short sections with bold headings.`;
           rect={vocabularyPopup.rect}
           playbackSpeed={playbackSpeed}
           onClose={() => setVocabularyPopup(null)}
+        />
+      )}
+      {patternPopup && (
+        <PatternPopup
+          item={patternPopup.item}
+          rect={patternPopup.rect}
+          playbackSpeed={playbackSpeed}
+          onClose={() => setPatternPopup(null)}
         />
       )}
 
@@ -1146,7 +1184,7 @@ Use short sections with bold headings.`;
               <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <h3 className="text-xl font-bold text-slate-800">Transcript</h3>
-                  <p className="text-sm text-slate-500">选择任意英文可翻译；黄色为常用句式，青绿色为 Key Vocabulary。</p>
+                  <p className="text-sm text-slate-500">选择任意英文可翻译；正文青绿色为 Key Vocabulary，对话框下方黄色标签为常用句式。</p>
                 </div>
                 <div className="flex flex-wrap gap-2">
                   <button
@@ -1160,11 +1198,15 @@ Use short sections with bold headings.`;
                   </button>
                   <button
                     onClick={cacheCurrentEpisodeAudio}
-                    disabled={isCachingAudio}
+                    disabled={isCachingAudio || Boolean(cacheProgress && cacheProgress.failed === 0 && cacheProgress.cached === cacheProgress.total)}
                     className="inline-flex items-center gap-2 rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-70"
                   >
                     {isCachingAudio ? <Loader2 size={16} className="animate-spin" /> : <Volume2 size={16} />}
-                    {cacheProgress ? `${cacheProgress.done}/${cacheProgress.total}` : 'Cache Audio'}
+                    {cacheProgress
+                      ? cacheProgress.failed > 0
+                        ? `${cacheProgress.cached}/${cacheProgress.total} cached · ${cacheProgress.failed} failed`
+                        : `${cacheProgress.cached}/${cacheProgress.total} cached`
+                      : 'Cache Audio'}
                   </button>
                   <button
                     onClick={handleAnalysis}
@@ -1219,7 +1261,7 @@ Use short sections with bold headings.`;
                           className="bg-white opacity-40 shadow-sm group-hover:opacity-100"
                         />
                       </div>
-                      <p className="text-lg leading-relaxed text-slate-800">{renderTextWithPatterns(line.text, line.patternIds)}</p>
+                      <p className="text-lg leading-relaxed text-slate-800">{renderLearningText(line.text, line.patternIds, false)}</p>
                       {renderPatternChips(line.patternIds)}
                     </div>
                   </div>
@@ -1344,7 +1386,7 @@ Use short sections with bold headings.`;
                   />
                 </div>
 
-                <p className="mb-5 rounded-md bg-slate-50 p-4 text-xl leading-8 text-slate-900">{renderTextWithPatterns(practiceLine.text, practiceLine.patternIds)}</p>
+                <p className="mb-5 rounded-md bg-slate-50 p-4 text-xl leading-8 text-slate-900">{renderLearningText(practiceLine.text, practiceLine.patternIds)}</p>
 
                 <div className="mb-4 flex flex-wrap gap-2">
                   <button

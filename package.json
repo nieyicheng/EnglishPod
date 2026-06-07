@@ -4,9 +4,9 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
+    "dev": "HTTP_PROXY=http://127.0.0.1:6152 HTTPS_PROXY=http://127.0.0.1:6152 NODE_USE_ENV_PROXY=1 vite",
     "build": "vite build",
-    "check:gemini": "node scripts/check-gemini.mjs",
+    "check:gemini": "HTTP_PROXY=http://127.0.0.1:6152 HTTPS_PROXY=http://127.0.0.1:6152 NODE_USE_ENV_PROXY=1 node scripts/check-gemini.mjs",
     "preview": "vite preview"
   },
   "dependencies": {

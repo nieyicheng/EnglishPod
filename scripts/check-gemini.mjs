@@ -40,34 +40,54 @@ try {
   process.exitCode = 1;
 }
 
-console.log('Testing Gemini TTS model...');
+const ttsModels = [
+  'gemini-3.1-flash-tts-preview',
+  'gemini-2.5-flash-preview-tts',
+  'gemini-2.5-pro-preview-tts',
+];
 
-try {
-  const speechResponse = await ai.models.generateContent({
-    model: 'gemini-2.5-flash-preview-tts',
-    contents: [{ role: 'user', parts: [{ text: 'Hello, this is an EnglishPod voice test.' }] }],
-    config: {
-      responseModalities: [Modality.AUDIO],
-      speechConfig: {
-        voiceConfig: {
-          prebuiltVoiceConfig: { voiceName: 'Kore' },
+const summarizeTtsError = (error) => {
+  const rawMessage = error?.message || String(error);
+  try {
+    const payload = JSON.parse(rawMessage)?.error;
+    const retryDelay = payload?.details?.find((detail) => detail?.retryDelay)?.retryDelay;
+    return `${payload?.status || payload?.code || 'ERROR'}: ${payload?.message || rawMessage}${retryDelay ? ` | retryDelay=${retryDelay}` : ''}`;
+  } catch {
+    return rawMessage;
+  }
+};
+
+console.log('Testing Gemini TTS models...');
+
+let ttsSuccesses = 0;
+for (const model of ttsModels) {
+  try {
+    const speechResponse = await ai.models.generateContent({
+      model,
+      contents: [{ role: 'user', parts: [{ text: 'Say: Hello.' }] }],
+      config: {
+        responseModalities: [Modality.AUDIO],
+        speechConfig: {
+          voiceConfig: {
+            prebuiltVoiceConfig: { voiceName: 'Kore' },
+          },
         },
       },
-    },
-  });
+    });
 
-  const audioBase64 = speechResponse.candidates?.[0]?.content?.parts?.[0]?.inlineData?.data;
-  if (!audioBase64) {
-    console.error('TTS_FAIL: no audio data returned');
-    process.exitCode = 1;
-  } else {
-    console.log(`TTS_OK: received ${audioBase64.length} base64 chars`);
+    const audioBase64 = speechResponse.candidates?.[0]?.content?.parts?.[0]?.inlineData?.data;
+    if (!audioBase64) {
+      console.error(`TTS_FAIL [${model}]: no audio data returned`);
+    } else {
+      ttsSuccesses += 1;
+      console.log(`TTS_OK [${model}]: received ${audioBase64.length} base64 chars`);
+    }
+  } catch (error) {
+    console.error(`TTS_FAIL [${model}]: ${summarizeTtsError(error)}`);
   }
-} catch (error) {
-  console.error('TTS_FAIL:', error?.message || error);
-  if (error?.cause) console.error('TTS_CAUSE:', error.cause?.message || error.cause);
-  process.exitCode = 1;
 }
+
+if (ttsSuccesses === 0) process.exitCode = 1;
 
 console.log('Testing text model with direct REST fetch...');
 
