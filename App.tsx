@@ -186,6 +186,8 @@ export default function EnglishPodApp() {
     item: PatternItem;
     rect: { top: number; bottom: number; left: number };
   } | null>(null);
+  const [hoveredDialoguePatternId, setHoveredDialoguePatternId] = useState<string | null>(null);
+  const [pinnedDialoguePatternId, setPinnedDialoguePatternId] = useState<string | null>(null);
   const [analysis, setAnalysis] = useState<string | null>(null);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [playbackSpeed, setPlaybackSpeed] = useState(1);
@@ -225,10 +227,8 @@ export default function EnglishPodApp() {
     () => [...currentEpisode.vocabulary, ...(currentEpisode.supplementaryVocabulary || [])],
     [currentEpisode],
   );
-  const highlightedVocabulary = useMemo(() => {
-    const episodeNumber = Number(currentEpisode.id.slice(1));
-    return episodeNumber >= 11 && episodeNumber <= 20 ? currentEpisode.vocabulary : [];
-  }, [currentEpisode]);
+  const highlightedVocabulary = useMemo(() => currentEpisode.vocabulary, [currentEpisode]);
+  const activeDialoguePatternId = hoveredDialoguePatternId || pinnedDialoguePatternId;
   const mainRef = useRef<HTMLElement | null>(null);
   const playAllStoppedRef = useRef(false);
   const currentPlaybackRef = useRef<SpeechPlayback | null>(null);
@@ -276,6 +276,8 @@ export default function EnglishPodApp() {
     setAnalysis(null);
     setVocabularyPopup(null);
     setPatternPopup(null);
+    setHoveredDialoguePatternId(null);
+    setPinnedDialoguePatternId(null);
     setQuizIndex(0);
     setWrongQuizChoices([]);
     setCorrectQuizChoice(null);
@@ -332,6 +334,7 @@ export default function EnglishPodApp() {
     const closeLearningPopups = () => {
       setVocabularyPopup(null);
       setPatternPopup(null);
+      setPinnedDialoguePatternId(null);
     };
     document.addEventListener('mousedown', closeLearningPopups);
     return () => document.removeEventListener('mousedown', closeLearningPopups);
@@ -478,9 +481,19 @@ Use short sections with bold headings.`;
     return masked;
   };
 
-  const renderLearningText = (text: string, patternIds?: string[], patternStyle: 'filled' | 'outline' | 'none' = 'filled') => {
+  const renderLearningText = (
+    text: string,
+    patternIds?: string[],
+    patternStyle: 'filled' | 'outline' | 'none' = 'filled',
+    focusedPatternId?: string | null,
+  ) => {
+    const patternIdsToRender = patternStyle === 'outline'
+      ? focusedPatternId && patternIds?.includes(focusedPatternId)
+        ? [focusedPatternId]
+        : []
+      : patternIds || [];
     const patterns = patternStyle !== 'none'
-      ? (patternIds || [])
+      ? patternIdsToRender
           .map((id) => currentPatternsById.get(id))
           .filter((pattern): pattern is PatternItem => Boolean(pattern))
           .sort((a, b) => b.text.length - a.text.length)
@@ -537,101 +550,72 @@ Use short sections with bold headings.`;
     if (patternStyle === 'outline') {
       if (patternRanges.length === 0 && vocabularyRanges.length === 0) return maskVocabulary(text);
 
-      const boundaries = Array.from(
-        new Set([
-          0,
-          text.length,
-          ...patternRanges.flatMap((range) => [range.start, range.end]),
-          ...vocabularyRanges.flatMap((range) => [range.start, range.end]),
-        ]),
-      ).sort((a, b) => a - b);
-
+      const sortedPatternRanges = [...patternRanges].sort((a, b) => a.start - b.start);
+      const sortedVocabularyRanges = [...vocabularyRanges].sort((a, b) => a.start - b.start);
       const parts: React.ReactNode[] = [];
-      for (let index = 0; index < boundaries.length - 1; index += 1) {
-        const start = boundaries[index];
-        const end = boundaries[index + 1];
-        if (start === end) continue;
 
-        const segment = text.slice(start, end);
-        const activePattern = patternRanges.find((range) => start >= range.start && end <= range.end);
-        const activeVocabulary = vocabularyRanges.find((range) => start >= range.start && end <= range.end);
-        const key = `${start}-${end}`;
+      const openVocabularyPopup = (event: React.MouseEvent<HTMLElement>, vocabulary: VocabularyItem) => {
+        event.stopPropagation();
+        const rect = event.currentTarget.getBoundingClientRect();
+        setPatternPopup(null);
+        setVocabularyPopup({
+          item: vocabulary,
+          rect: { top: rect.top, bottom: rect.bottom, left: rect.left },
+        });
+      };
 
-        if (!activePattern && !activeVocabulary) {
-          parts.push(maskVocabulary(segment));
-          continue;
-        }
+      const renderVocabularySegments = (start: number, end: number, keyPrefix: string, suppressVocabularyHighlight = false) => {
+        if (suppressVocabularyHighlight) return [maskVocabulary(text.slice(start, end))];
 
-        const leadingWhitespace = segment.match(/^\s*/)?.[0] || '';
-        const trailingWhitespace = segment.match(/\s*$/)?.[0] || '';
-        const segmentCore = segment.slice(leadingWhitespace.length, segment.length - trailingWhitespace.length);
-        if (leadingWhitespace) parts.push(leadingWhitespace);
-        if (!segmentCore) {
-          if (trailingWhitespace) parts.push(trailingWhitespace);
-          continue;
-        }
+        const segmentParts: React.ReactNode[] = [];
+        let segmentCursor = start;
+        sortedVocabularyRanges
+          .filter((range) => range.start >= start && range.end <= end)
+          .forEach((range, index) => {
+            if (range.start > segmentCursor) segmentParts.push(maskVocabulary(text.slice(segmentCursor, range.start)));
+            const highlightedText = text.slice(range.start, range.end);
+            if (hideKeywords) {
+              segmentParts.push(
+                <span key={`${keyPrefix}-vocab-${index}`} className="rounded bg-teal-100 px-1 py-0.5 font-semibold text-teal-900 ring-1 ring-teal-200">
+                  ???
+                </span>,
+              );
+            } else {
+              segmentParts.push(
+                <button
+                  key={`${keyPrefix}-vocab-${index}`}
+                  type="button"
+                  className="rounded bg-teal-100 px-1 py-0.5 font-semibold text-teal-900 ring-1 ring-teal-200 hover:bg-teal-200 focus:outline-none focus:ring-2 focus:ring-teal-500"
+                  title={`${range.vocabulary.type}: ${range.vocabulary.def}`}
+                  onClick={(event) => openVocabularyPopup(event, range.vocabulary)}
+                >
+                  {highlightedText}
+                </button>,
+              );
+            }
+            segmentCursor = range.end;
+          });
+        if (segmentCursor < end) segmentParts.push(maskVocabulary(text.slice(segmentCursor, end)));
+        return segmentParts;
+      };
 
-        const patternFrameClass = activePattern ? ' ring-1 ring-amber-300 shadow-[inset_0_0_0_1px_rgba(252,211,77,0.35)]' : '';
+      let cursor = 0;
+      sortedPatternRanges.forEach((range, index) => {
+        if (range.start > cursor) parts.push(...renderVocabularySegments(cursor, range.start, `gap-${index}`));
 
-        if (activeVocabulary) {
-          const vocabularyClass = hideKeywords
-            ? `rounded bg-teal-100 px-1 py-0.5 font-semibold text-teal-900 ring-1 ring-teal-200${patternFrameClass}`
-            : `rounded bg-teal-100 px-1 py-0.5 font-semibold text-teal-900 ring-1 ring-teal-200 hover:bg-teal-200 focus:outline-none focus:ring-2 focus:ring-teal-500${patternFrameClass}`;
+        parts.push(
+          <span
+            key={`${range.pattern.id}-${range.start}-${range.end}`}
+            className="box-decoration-clone rounded px-1 py-0.5 text-inherit ring-1 ring-amber-300 transition-colors hover:bg-amber-50 focus:outline-none focus:ring-2 focus:ring-amber-400"
+            title={`${range.pattern.meaningZh} - ${range.pattern.usageZh}`}
+          >
+            {renderVocabularySegments(range.start, range.end, `pattern-${index}`, true)}
+          </span>,
+        );
+        cursor = range.end;
+      });
 
-          if (hideKeywords) {
-            parts.push(
-              <span key={key} className={vocabularyClass} title={activePattern ? `${activePattern.pattern.meaningZh} - ${activePattern.pattern.usageZh}` : undefined}>
-                ???
-              </span>,
-            );
-          } else {
-            parts.push(
-              <button
-                key={key}
-                type="button"
-                className={vocabularyClass}
-                title={`${activeVocabulary.vocabulary.type}: ${activeVocabulary.vocabulary.def}`}
-                onClick={(event) => {
-                  event.stopPropagation();
-                  const rect = event.currentTarget.getBoundingClientRect();
-                  setPatternPopup(null);
-                  setVocabularyPopup({
-                    item: activeVocabulary.vocabulary,
-                    rect: { top: rect.top, bottom: rect.bottom, left: rect.left },
-                  });
-                }}
-              >
-                {segmentCore}
-              </button>,
-            );
-          }
-          if (trailingWhitespace) parts.push(trailingWhitespace);
-          continue;
-        }
-
-        if (activePattern) {
-          parts.push(
-            <button
-              key={key}
-              type="button"
-              className="rounded px-1 py-0.5 font-semibold text-amber-900 ring-1 ring-amber-300 transition-colors hover:bg-amber-50 focus:outline-none focus:ring-2 focus:ring-amber-400"
-              title={`${activePattern.pattern.meaningZh} - ${activePattern.pattern.usageZh}`}
-              onClick={(event) => {
-                event.stopPropagation();
-                const rect = event.currentTarget.getBoundingClientRect();
-                setVocabularyPopup(null);
-                setPatternPopup({
-                  item: activePattern.pattern,
-                  rect: { top: rect.top, bottom: rect.bottom, left: rect.left },
-                });
-              }}
-            >
-              {maskVocabulary(segmentCore)}
-            </button>,
-          );
-        }
-        if (trailingWhitespace) parts.push(trailingWhitespace);
-      }
+      if (cursor < text.length) parts.push(...renderVocabularySegments(cursor, text.length, 'tail'));
 
       return parts;
     }
@@ -705,12 +689,19 @@ Use short sections with bold headings.`;
           <button
             key={pattern.id}
             type="button"
-            className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-1 text-xs font-medium text-amber-800 ring-1 ring-amber-200 transition-colors hover:bg-amber-100 focus:outline-none focus:ring-2 focus:ring-amber-400"
+            className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium ring-1 transition-colors focus:outline-none focus:ring-2 focus:ring-amber-400 ${
+              activeDialoguePatternId === pattern.id
+                ? 'bg-amber-100 text-amber-900 ring-amber-300'
+                : 'bg-amber-50 text-amber-800 ring-amber-200 hover:bg-amber-100'
+            }`}
             title={`${pattern.meaningZh} - 点击查看句式解释`}
+            onMouseEnter={() => setHoveredDialoguePatternId(pattern.id)}
+            onMouseLeave={() => setHoveredDialoguePatternId(null)}
             onClick={(event) => {
               event.stopPropagation();
               const rect = event.currentTarget.getBoundingClientRect();
               setVocabularyPopup(null);
+              setPinnedDialoguePatternId(pattern.id);
               setPatternPopup({
                 item: pattern,
                 rect: { top: rect.top, bottom: rect.bottom, left: rect.left },
@@ -1185,7 +1176,10 @@ Use short sections with bold headings.`;
           item={patternPopup.item}
           rect={patternPopup.rect}
           playbackSpeed={playbackSpeed}
-          onClose={() => setPatternPopup(null)}
+          onClose={() => {
+            setPatternPopup(null);
+            setPinnedDialoguePatternId(null);
+          }}
         />
       )}
 
@@ -1295,7 +1289,7 @@ Use short sections with bold headings.`;
               <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <h3 className="text-xl font-bold text-slate-800">Transcript</h3>
-                  <p className="text-sm text-slate-500">选择任意英文可翻译；青绿色为 Key Vocabulary，细黄框为常用句式。</p>
+                  <p className="text-sm text-slate-500">选择任意英文可翻译；青绿色为 Key Vocabulary，悬停或点击下方标签可定位常用句式。</p>
                 </div>
                 <div className="flex flex-wrap gap-2">
                   <button
@@ -1372,7 +1366,7 @@ Use short sections with bold headings.`;
                           className="bg-white opacity-40 shadow-sm group-hover:opacity-100"
                         />
                       </div>
-                      <p className="text-lg leading-relaxed text-slate-800">{renderLearningText(line.text, line.patternIds, 'outline')}</p>
+                      <p className="text-lg leading-relaxed text-slate-800">{renderLearningText(line.text, line.patternIds, 'outline', activeDialoguePatternId)}</p>
                       {renderPatternChips(line.patternIds)}
                     </div>
                   </div>
