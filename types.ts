@@ -42,11 +42,3 @@ export interface RoleplayResponse {
   response: string;
   chunks: SemanticChunk[] | null;
 }
-
-export interface SelectionData {
-  text: string;
-  rect: {
-    top: number;
-    left: number;
-  };
-}

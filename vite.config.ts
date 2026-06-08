@@ -145,6 +145,7 @@ const generateSpeechWithFallback = async (ai: GoogleGenAI, text: string, voiceNa
 };
 
 const audioCacheFileName = (key: string) => `${crypto.createHash('sha256').update(key).digest('hex')}.wav`;
+const voiceSettingsFileName = 'voice-settings.json';
 
 const isValidWavBuffer = (buffer: Buffer) => {
   if (buffer.length <= 44) return false;
@@ -172,6 +173,7 @@ export default defineConfig(({ mode }) => {
     name: 'englishpod-gemini-proxy',
     configureServer(server: import('vite').ViteDevServer) {
       const audioCacheDir = path.resolve(server.config.root, 'public', 'audio-cache');
+      const voiceSettingsPath = path.join(audioCacheDir, voiceSettingsFileName);
 
       server.middlewares.use('/api/audio-cache-status', async (req, res) => {
         if (req.method !== 'POST') return sendJson(res, 405, { error: 'Method not allowed' });
@@ -218,6 +220,29 @@ export default defineConfig(({ mode }) => {
         } catch (error) {
           console.error('[Audio cache] save error:', error);
           return sendJson(res, 500, { error: 'Audio cache save failed' });
+        }
+      });
+
+      server.middlewares.use('/api/voice-settings', async (req, res) => {
+        try {
+          if (req.method === 'GET') {
+            if (!fs.existsSync(voiceSettingsPath)) return sendJson(res, 200, { settings: {} });
+            const raw = fs.readFileSync(voiceSettingsPath, 'utf8');
+            return sendJson(res, 200, { settings: raw ? JSON.parse(raw) : {} });
+          }
+
+          if (req.method === 'POST') {
+            const body = await readJsonBody(req);
+            const settings = body.settings && typeof body.settings === 'object' ? body.settings : {};
+            fs.mkdirSync(audioCacheDir, { recursive: true });
+            fs.writeFileSync(voiceSettingsPath, JSON.stringify(settings, null, 2));
+            return sendJson(res, 200, { ok: true });
+          }
+
+          return sendJson(res, 405, { error: 'Method not allowed' });
+        } catch (error) {
+          console.error('[Voice settings] error:', error);
+          return sendJson(res, 500, { error: 'Voice settings failed' });
         }
       });
 

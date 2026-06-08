@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { AlertCircle, Loader2, Pause, Volume2, X, Languages, CheckCircle, ChevronRight, Lightbulb, User, Bot, Highlighter, Send } from 'lucide-react';
 import { generateText, GeminiVoice, isSpeechCachedInProject, playSpeech, SpeechPlayback, speechCacheKeyFor } from '../services/geminiService';
-import { Episode, PatternItem, VocabularyItem, SelectionData, RoleplayResponse } from '../types';
+import { Episode, PatternItem, VocabularyItem, RoleplayResponse } from '../types';
 
 // --- Audio Player Button ---
 interface AudioPlayerButtonProps {
@@ -193,72 +193,6 @@ export const AudioPlayerButton: React.FC<AudioPlayerButtonProps> = ({ text, voic
         <Volume2 size={18} />
       )}
     </button>
-  );
-};
-
-// --- Translation Popup ---
-interface TranslationPopupProps {
-  selection: SelectionData;
-  onClose: () => void;
-}
-
-export const TranslationPopup: React.FC<TranslationPopupProps> = ({ selection, onClose }) => {
-  const [translation, setTranslation] = useState('');
-  const [isLoading, setIsLoading] = useState(true);
-
-  useEffect(() => {
-    let mounted = true;
-    const fetchTranslation = async () => {
-      setIsLoading(true);
-      const prompt = `Translate the following English text to Chinese (Simplified). Keep it concise and natural. Text: "${selection.text}"`;
-      const result = await generateText(prompt);
-      if (mounted) {
-        setTranslation(result);
-        setIsLoading(false);
-      }
-    };
-    fetchTranslation();
-    return () => { mounted = false; };
-  }, [selection.text]);
-
-  const style: React.CSSProperties = {
-    position: 'fixed',
-    left: Math.min(Math.max(10, selection.rect.left), window.innerWidth - 310), 
-    top: Math.max(10, selection.rect.top - 140), 
-    zIndex: 50
-  };
-
-  return (
-    <div 
-      style={style} 
-      className="bg-white rounded-xl shadow-xl border border-indigo-100 w-72 p-4 animate-in fade-in zoom-in duration-200"
-      onClick={(e) => e.stopPropagation()}
-    >
-      <div className="flex justify-between items-start mb-2">
-        <h4 className="text-xs font-bold text-indigo-500 uppercase tracking-wider flex items-center gap-1">
-          <Languages size={12} /> Translation
-        </h4>
-        <div className="flex gap-1">
-           <AudioPlayerButton text={selection.text} className="p-1 h-6 w-6" />
-           <button onClick={onClose} className="text-gray-400 hover:text-gray-600 p-1"><X size={14} /></button>
-        </div>
-      </div>
-      
-      <div className="mb-3">
-        <p className="text-sm text-gray-500 line-clamp-2 italic border-l-2 border-gray-200 pl-2 mb-2">
-          "{selection.text}"
-        </p>
-        {isLoading ? (
-           <div className="flex items-center gap-2 text-gray-400 text-sm">
-             <Loader2 size={14} className="animate-spin" /> Translating...
-           </div>
-        ) : (
-           <p className="text-gray-800 font-medium text-base">
-             {translation}
-           </p>
-        )}
-      </div>
-    </div>
   );
 };
 

@@ -7,7 +7,6 @@ import {
   Gauge,
   GraduationCap,
   Highlighter,
-  Languages,
   List,
   Loader2,
   Menu,
@@ -23,9 +22,9 @@ import {
   X,
 } from 'lucide-react';
 import { EPISODES_DATA } from './constants';
-import { AudioPlayerButton, PatternPopup, RoleplayInterface, RoleplayState, TranslationPopup, VocabularyPopup } from './components/Components';
-import { PatternItem, SelectionData, VocabularyItem } from './types';
-import { GeminiVoice, generateSpeech, generateText, isSpeechCachedInProject, playSpeech, SpeechPlayback } from './services/geminiService';
+import { AudioPlayerButton, PatternPopup, RoleplayInterface, RoleplayState, VocabularyPopup } from './components/Components';
+import { PatternItem, VocabularyItem } from './types';
+import { checkSpeechCachedInProject, GEMINI_VOICES, GeminiVoice, generateSpeech, generateText, isSpeechCachedInProject, playSpeech, SpeechPlayback } from './services/geminiService';
 
 type TabId = 'dialogue' | 'patterns' | 'vocab' | 'speaking' | 'roleplay' | 'quiz';
 
@@ -45,6 +44,8 @@ interface SpeakingEpisodeProgress {
 }
 
 type SpeakingProgressMap = Record<string, SpeakingEpisodeProgress>;
+type EpisodeVoiceSettings = Record<string, Record<string, GeminiVoice>>;
+type VoiceCacheSummary = Record<string, Partial<Record<GeminiVoice, { cached: number; total: number }>>>;
 
 interface SpeechRecognitionLike {
   lang: string;
@@ -82,6 +83,28 @@ type QuizItem =
 
 const PROGRESS_KEY = 'englishpod-pilot-progress-v1';
 const SPEAKING_PROGRESS_KEY = 'englishpod-speaking-progress-v1';
+const EPISODE_VOICE_SETTINGS_KEY = 'englishpod-episode-voice-settings-v1';
+const DEFAULT_SPEAKER_VOICES: Record<string, GeminiVoice> = {
+  A: 'Iapetus',
+  B: 'Erinome',
+};
+const RESERVED_DEFAULT_VOICES = new Set<GeminiVoice>(['Iapetus', 'Erinome']);
+const FALLBACK_SPEAKER_VOICES = GEMINI_VOICES.filter((voice) => !RESERVED_DEFAULT_VOICES.has(voice));
+
+const isGeminiVoice = (value: unknown): value is GeminiVoice =>
+  typeof value === 'string' && (GEMINI_VOICES as readonly string[]).includes(value);
+
+const stableSpeakerVoice = (episodeId: string, speaker: string): GeminiVoice => {
+  const explicitDefault = DEFAULT_SPEAKER_VOICES[speaker];
+  if (explicitDefault) return explicitDefault;
+
+  let hash = 0;
+  const key = `${episodeId}:${speaker}`;
+  for (let index = 0; index < key.length; index += 1) {
+    hash = (hash * 31 + key.charCodeAt(index)) >>> 0;
+  }
+  return FALLBACK_SPEAKER_VOICES[hash % FALLBACK_SPEAKER_VOICES.length] || 'Kore';
+};
 
 const loadProgress = (): ProgressMap => {
   try {
@@ -112,6 +135,67 @@ const saveSpeakingEpisodeProgress = (episodeId: string, episodeProgress: Speakin
       [episodeId]: episodeProgress,
     }),
   );
+};
+
+const loadEpisodeVoiceSettings = (): EpisodeVoiceSettings => {
+  try {
+    const parsed = JSON.parse(window.localStorage.getItem(EPISODE_VOICE_SETTINGS_KEY) || '{}');
+    if (!parsed || typeof parsed !== 'object') return {};
+
+    const settings: EpisodeVoiceSettings = {};
+    Object.entries(parsed as Record<string, unknown>).forEach(([episodeId, voices]) => {
+      if (!voices || typeof voices !== 'object') return;
+      const episodeVoices: Record<string, GeminiVoice> = {};
+      Object.entries(voices as Record<string, unknown>).forEach(([speaker, voice]) => {
+        if (isGeminiVoice(voice)) episodeVoices[speaker] = voice;
+      });
+      if (Object.keys(episodeVoices).length > 0) settings[episodeId] = episodeVoices;
+    });
+
+    return settings;
+  } catch {
+    return {};
+  }
+};
+
+const saveEpisodeVoiceSettings = (settings: EpisodeVoiceSettings) => {
+  window.localStorage.setItem(EPISODE_VOICE_SETTINGS_KEY, JSON.stringify(settings));
+};
+
+const loadProjectVoiceSettings = async (): Promise<EpisodeVoiceSettings | null> => {
+  try {
+    const response = await fetch('/api/voice-settings');
+    if (!response.ok) return null;
+    const payload = await response.json();
+    const rawSettings = payload?.settings;
+    if (!rawSettings || typeof rawSettings !== 'object') return {};
+
+    const settings: EpisodeVoiceSettings = {};
+    Object.entries(rawSettings as Record<string, unknown>).forEach(([episodeId, voices]) => {
+      if (!voices || typeof voices !== 'object') return;
+      const episodeVoices: Record<string, GeminiVoice> = {};
+      Object.entries(voices as Record<string, unknown>).forEach(([speaker, voice]) => {
+        if (isGeminiVoice(voice)) episodeVoices[speaker] = voice;
+      });
+      if (Object.keys(episodeVoices).length > 0) settings[episodeId] = episodeVoices;
+    });
+
+    return settings;
+  } catch {
+    return null;
+  }
+};
+
+const saveProjectVoiceSettings = async (settings: EpisodeVoiceSettings) => {
+  try {
+    await fetch('/api/voice-settings', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ settings }),
+    });
+  } catch {
+    // LocalStorage still preserves the setting for the current browser.
+  }
 };
 
 const shuffle = <T,>(items: T[]) => {
@@ -177,7 +261,6 @@ export default function EnglishPodApp() {
   const [activeTab, setActiveTab] = useState<TabId>('dialogue');
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [hideKeywords, setHideKeywords] = useState(false);
-  const [selectionData, setSelectionData] = useState<SelectionData | null>(null);
   const [vocabularyPopup, setVocabularyPopup] = useState<{
     item: VocabularyItem;
     rect: { top: number; bottom: number; left: number };
@@ -210,6 +293,9 @@ export default function EnglishPodApp() {
   const [recordingSupported, setRecordingSupported] = useState(true);
   const [isCachingAudio, setIsCachingAudio] = useState(false);
   const [cacheProgress, setCacheProgress] = useState<{ cached: number; total: number; failed: number } | null>(null);
+  const [episodeVoiceSettings, setEpisodeVoiceSettings] = useState<EpisodeVoiceSettings>(() => loadEpisodeVoiceSettings());
+  const [voiceCacheSummary, setVoiceCacheSummary] = useState<VoiceCacheSummary>({});
+  const [isLoadingVoiceCacheSummary, setIsLoadingVoiceCacheSummary] = useState(false);
   const [roleplayState, setRoleplayState] = useState<RoleplayState>({
     messages: [],
     userInput: '',
@@ -229,6 +315,55 @@ export default function EnglishPodApp() {
   );
   const highlightedVocabulary = useMemo(() => currentEpisode.vocabulary, [currentEpisode]);
   const activeDialoguePatternId = hoveredDialoguePatternId || pinnedDialoguePatternId;
+  const currentEpisodeSpeakers = useMemo(
+    () => Array.from(new Set(currentEpisode.dialogue.map((line) => line.speaker))).sort(),
+    [currentEpisode],
+  );
+  const getSpeakerVoice = (speaker: string, episodeId = currentEpisode.id): GeminiVoice =>
+    episodeVoiceSettings[episodeId]?.[speaker] || stableSpeakerVoice(episodeId, speaker);
+  const updateSpeakerVoice = (speaker: string, voice: GeminiVoice) => {
+    setEpisodeVoiceSettings((prev) => {
+      const next = {
+        ...prev,
+        [currentEpisode.id]: {
+          ...(prev[currentEpisode.id] || {}),
+          [speaker]: voice,
+        },
+      };
+      saveEpisodeVoiceSettings(next);
+      saveProjectVoiceSettings(next);
+      setCacheProgress(null);
+      return next;
+    });
+  };
+  const randomizeEpisodeVoices = () => {
+    const voices = shuffle([...GEMINI_VOICES]);
+    const episodeVoices = currentEpisodeSpeakers.reduce<Record<string, GeminiVoice>>((next, speaker, index) => {
+      next[speaker] = voices[index % voices.length];
+      return next;
+    }, {});
+
+    setEpisodeVoiceSettings((prev) => {
+      const next = {
+        ...prev,
+        [currentEpisode.id]: episodeVoices,
+      };
+      saveEpisodeVoiceSettings(next);
+      saveProjectVoiceSettings(next);
+      setCacheProgress(null);
+      return next;
+    });
+  };
+  const resetEpisodeVoices = () => {
+    setEpisodeVoiceSettings((prev) => {
+      const next = { ...prev };
+      delete next[currentEpisode.id];
+      saveEpisodeVoiceSettings(next);
+      saveProjectVoiceSettings(next);
+      setCacheProgress(null);
+      return next;
+    });
+  };
   const mainRef = useRef<HTMLElement | null>(null);
   const playAllStoppedRef = useRef(false);
   const currentPlaybackRef = useRef<SpeechPlayback | null>(null);
@@ -240,6 +375,7 @@ export default function EnglishPodApp() {
   const recordingAudioRef = useRef<HTMLAudioElement | null>(null);
   const practiceLineRef = useRef(currentEpisode.dialogue[0]);
   const patternHoverClearTimerRef = useRef<number | null>(null);
+  const voiceCacheRefreshTimerRef = useRef<number | null>(null);
   const silenceTimerRef = useRef<number | null>(null);
   const audioContextRef = useRef<AudioContext | null>(null);
   const silenceSourceRef = useRef<MediaStreamAudioSourceNode | null>(null);
@@ -266,6 +402,22 @@ export default function EnglishPodApp() {
     if (activeTab === 'patterns') updateEpisodeProgress(currentEpisodeId, { patterns: true });
     if (activeTab === 'speaking') updateEpisodeProgress(currentEpisodeId, { speaking: true });
   }, [activeTab, currentEpisodeId]);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    const syncProjectVoiceSettings = async () => {
+      const projectSettings = await loadProjectVoiceSettings();
+      if (cancelled || !projectSettings) return;
+      setEpisodeVoiceSettings(projectSettings);
+      saveEpisodeVoiceSettings(projectSettings);
+    };
+
+    syncProjectVoiceSettings();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
     const savedSpeakingProgress = loadSpeakingProgress()[currentEpisodeId];
@@ -303,33 +455,60 @@ export default function EnglishPodApp() {
   }, [currentEpisodeId, currentEpisode.dialogue.length]);
 
   useEffect(() => {
-    const handleTextSelection = () => {
-      const selection = window.getSelection();
-      if (!selection || selection.toString().trim() === '') return;
+    let cancelled = false;
 
-      const text = selection.toString().trim();
-      if (selection.rangeCount === 0) return;
-      const rect = selection.getRangeAt(0).getBoundingClientRect();
-      setSelectionData({
-        text,
-        rect: {
-          top: rect.top,
-          left: rect.left + rect.width / 2,
-        },
-      });
+    const refreshVoiceCacheSummary = async (showLoading = true) => {
+      if (showLoading) setIsLoadingVoiceCacheSummary(true);
+      const next: VoiceCacheSummary = {};
+
+      for (const speaker of currentEpisodeSpeakers) {
+        const speakerLines = currentEpisode.dialogue.filter((line) => line.speaker === speaker);
+        const voiceStatuses = await Promise.all(
+          GEMINI_VOICES.map(async (voice) => {
+            const cachedChecks = await Promise.all(speakerLines.map((line) => checkSpeechCachedInProject(line.text, voice)));
+            return [
+              voice,
+              {
+                cached: cachedChecks.filter(Boolean).length,
+                total: speakerLines.length,
+              },
+            ] as const;
+          }),
+        );
+
+        if (cancelled) return;
+        next[speaker] = {};
+        voiceStatuses.forEach(([voice, status]) => {
+          if (status.cached > 0) next[speaker][voice] = status;
+        });
+      }
+
+      if (!cancelled) {
+        setVoiceCacheSummary(next);
+        if (showLoading) setIsLoadingVoiceCacheSummary(false);
+      }
     };
 
-    const handleClickOutside = () => {
-      if (window.getSelection()?.toString().trim() === '') setSelectionData(null);
+    const scheduleRefresh = () => {
+      if (voiceCacheRefreshTimerRef.current) window.clearTimeout(voiceCacheRefreshTimerRef.current);
+      voiceCacheRefreshTimerRef.current = window.setTimeout(() => {
+        voiceCacheRefreshTimerRef.current = null;
+        refreshVoiceCacheSummary(false);
+      }, 250);
     };
 
-    document.addEventListener('mouseup', handleTextSelection);
-    document.addEventListener('mousedown', handleClickOutside);
+    refreshVoiceCacheSummary();
+    window.addEventListener('englishpod-audio-cache-updated', scheduleRefresh);
+
     return () => {
-      document.removeEventListener('mouseup', handleTextSelection);
-      document.removeEventListener('mousedown', handleClickOutside);
+      cancelled = true;
+      if (voiceCacheRefreshTimerRef.current) {
+        window.clearTimeout(voiceCacheRefreshTimerRef.current);
+        voiceCacheRefreshTimerRef.current = null;
+      }
+      window.removeEventListener('englishpod-audio-cache-updated', scheduleRefresh);
     };
-  }, []);
+  }, [currentEpisode.id, currentEpisode.dialogue, currentEpisodeSpeakers]);
 
   useEffect(() => {
     const closeLearningPopups = () => {
@@ -421,7 +600,7 @@ export default function EnglishPodApp() {
     let cancelled = false;
     const playPracticeLine = async () => {
       speakingPlaybackRef.current?.stop();
-      const voice: GeminiVoice = practiceLine.speaker === 'A' ? 'Puck' : 'Kore';
+      const voice = getSpeakerVoice(practiceLine.speaker);
       const playback = await playSpeech(practiceLine.text, voice, playbackSpeed, { persist: true });
       if (cancelled) {
         playback?.stop();
@@ -437,7 +616,7 @@ export default function EnglishPodApp() {
       speakingPlaybackRef.current?.stop();
       speakingPlaybackRef.current = null;
     };
-  }, [activeTab, currentEpisodeId, practiceIndex]);
+  }, [activeTab, currentEpisodeId, practiceIndex, playbackSpeed, episodeVoiceSettings]);
 
   useEffect(() => {
     if (quizComplete && quizItems.length > 0) updateEpisodeProgress(currentEpisodeId, { quiz: true });
@@ -777,7 +956,7 @@ Use short sections with bold headings.`;
 
       const line = currentEpisode.dialogue[index];
       setPlayingLineIndex(index);
-      const voice: GeminiVoice = line.speaker === 'A' ? 'Puck' : 'Kore';
+      const voice = getSpeakerVoice(line.speaker);
       currentPlaybackRef.current = await playSpeech(line.text, voice, playbackSpeed, { persist: true });
       await currentPlaybackRef.current?.finished;
       await new Promise((resolve) => window.setTimeout(resolve, 250));
@@ -1122,16 +1301,10 @@ Use short sections with bold headings.`;
   const cacheCurrentEpisodeAudio = async () => {
     if (isCachingAudio) return;
 
-    const items = [
-      ...currentEpisode.dialogue.map((line) => ({
-        text: line.text,
-        voice: (line.speaker === 'A' ? 'Puck' : 'Kore') as GeminiVoice,
-      })),
-      ...currentEpisode.commonPatterns.map((pattern) => ({
-        text: pattern.text,
-        voice: 'Kore' as GeminiVoice,
-      })),
-    ];
+    const items = currentEpisode.dialogue.map((line) => ({
+      text: line.text,
+      voice: getSpeakerVoice(line.speaker),
+    }));
     const uniqueItems = Array.from(new Map(items.map((item) => [`${item.voice}::${item.text}`, item])).values());
 
     setIsCachingAudio(true);
@@ -1182,15 +1355,6 @@ Use short sections with bold headings.`;
 
   return (
     <div className="flex h-screen overflow-hidden bg-slate-50 font-sans text-slate-800">
-      {selectionData && (
-        <TranslationPopup
-          selection={selectionData}
-          onClose={() => {
-            setSelectionData(null);
-            window.getSelection()?.removeAllRanges();
-          }}
-        />
-      )}
       {vocabularyPopup && (
         <VocabularyPopup
           item={vocabularyPopup.item}
@@ -1317,7 +1481,7 @@ Use short sections with bold headings.`;
               <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <h3 className="text-xl font-bold text-slate-800">Transcript</h3>
-                  <p className="text-sm text-slate-500">选择任意英文可翻译；青绿色为 Key Vocabulary，悬停或点击下方标签可定位常用句式。</p>
+                  <p className="text-sm text-slate-500">青绿色为 Key Vocabulary，悬停或点击下方标签可定位常用句式。</p>
                 </div>
                 <div className="flex flex-wrap gap-2">
                   <button
@@ -1361,6 +1525,84 @@ Use short sections with bold headings.`;
                 </div>
               </div>
 
+              <div className="mb-6 flex flex-wrap items-center gap-2 rounded-md border border-slate-200 bg-white px-3 py-2 shadow-sm">
+                <span className="mr-1 text-xs font-bold uppercase tracking-wide text-slate-500">Voice</span>
+                <button
+                  type="button"
+                  onClick={randomizeEpisodeVoices}
+                  className="inline-flex items-center gap-1 rounded border border-slate-200 bg-white px-2 py-1 text-xs font-semibold text-slate-600 hover:bg-slate-50"
+                  title="Random voices for this episode"
+                >
+                  <RefreshCw size={12} />
+                  Random
+                </button>
+                <button
+                  type="button"
+                  onClick={resetEpisodeVoices}
+                  className="rounded border border-slate-200 bg-white px-2 py-1 text-xs font-semibold text-slate-600 hover:bg-slate-50"
+                  title="Reset to default voices"
+                >
+                  Default
+                </button>
+                {currentEpisodeSpeakers.map((speaker) => {
+                  const selectedVoice = getSpeakerVoice(speaker);
+                  const speakerLineCount = currentEpisode.dialogue.filter((line) => line.speaker === speaker).length;
+                  const selectedVoiceCache = voiceCacheSummary[speaker]?.[selectedVoice] || { cached: 0, total: speakerLineCount };
+                  const cachedVoiceEntries = Object.entries(voiceCacheSummary[speaker] || {})
+                    .filter(([, status]) => status && status.cached > 0)
+                    .sort(([, a], [, b]) => (b?.cached || 0) - (a?.cached || 0));
+
+                  return (
+                    <div key={speaker} className="rounded-md bg-slate-50 px-2 py-1">
+                      <label className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700">
+                        <span className={`flex h-5 w-5 items-center justify-center rounded-full text-[11px] font-bold text-white ${speaker === 'A' ? 'bg-sky-600' : 'bg-emerald-600'}`}>
+                          {speaker}
+                        </span>
+                        <select
+                          value={selectedVoice}
+                          onChange={(event) => {
+                            const voice = event.target.value;
+                            if (isGeminiVoice(voice)) updateSpeakerVoice(speaker, voice);
+                          }}
+                          className="min-w-28 rounded border border-slate-200 bg-white px-2 py-1 text-xs font-medium text-slate-700 focus:border-teal-400 focus:outline-none focus:ring-2 focus:ring-teal-100"
+                          title={`Voice for ${speaker}`}
+                        >
+                          {GEMINI_VOICES.map((voice) => (
+                            <option key={voice} value={voice}>
+                              {voice}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                      <div className="mt-1 flex max-w-64 flex-wrap items-center gap-1 text-[11px] leading-4 text-slate-500" title={cachedVoiceEntries.map(([voice, status]) => `${voice} ${status?.cached || 0}/${status?.total || speakerLineCount}`).join(', ')}>
+                        {isLoadingVoiceCacheSummary
+                          ? 'checking cache...'
+                          : `${selectedVoiceCache.cached}/${selectedVoiceCache.total} cached`}
+                        {!isLoadingVoiceCacheSummary && cachedVoiceEntries.length > 0 && (
+                          <span className="inline-flex flex-wrap items-center gap-1 text-slate-400">
+                            <span>· 已缓存:</span>
+                            {cachedVoiceEntries.slice(0, 4).map(([voice, status]) => (
+                              <button
+                                key={voice}
+                                type="button"
+                                onClick={() => updateSpeakerVoice(speaker, voice as GeminiVoice)}
+                                className={`rounded px-1.5 py-0.5 font-semibold transition-colors ${
+                                  selectedVoice === voice ? 'bg-teal-100 text-teal-700' : 'bg-white text-slate-500 ring-1 ring-slate-200 hover:bg-slate-100'
+                                }`}
+                                title={`${voice} ${status?.cached || 0}/${status?.total || speakerLineCount} cached`}
+                              >
+                                {voice}
+                              </button>
+                            ))}
+                            {cachedVoiceEntries.length > 4 ? <span>+{cachedVoiceEntries.length - 4}</span> : null}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
               {analysis && (
                 <div className="mb-8 rounded-md border border-teal-100 bg-white p-5 shadow-sm">
                   <div className="mb-3 flex items-center justify-between">
@@ -1385,10 +1627,10 @@ Use short sections with bold headings.`;
                     <div className={`group relative max-w-[82%] rounded-md border bg-white p-4 shadow-sm ${
                       line.speaker === 'A' ? 'rounded-tl-none border-sky-100' : 'rounded-tr-none border-emerald-100'
                     } ${playingLineIndex === index ? 'ring-2 ring-teal-400' : ''}`}>
-                      <div className={`absolute top-2 ${line.speaker === 'A' ? '-right-11' : '-left-11'}`}>
+                      <div className={`absolute top-2 ${line.speaker === 'B' ? '-left-11' : '-right-11'}`}>
                         <AudioPlayerButton
                           text={line.text}
-                          voice={line.speaker === 'A' ? 'Puck' : 'Kore'}
+                          voice={getSpeakerVoice(line.speaker)}
                           playbackSpeed={playbackSpeed}
                           persistAudio
                           className="bg-white opacity-40 shadow-sm group-hover:opacity-100"
@@ -1512,7 +1754,7 @@ Use short sections with bold headings.`;
                   </div>
                   <AudioPlayerButton
                     text={practiceLine.text}
-                    voice={practiceLine.speaker === 'A' ? 'Puck' : 'Kore'}
+                    voice={getSpeakerVoice(practiceLine.speaker)}
                     playbackSpeed={playbackSpeed}
                     persistAudio
                     className="bg-teal-50 text-teal-700"

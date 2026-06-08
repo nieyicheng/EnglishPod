@@ -1,4 +1,37 @@
-export type GeminiVoice = 'Puck' | 'Kore' | 'Charon' | 'Fenrir' | 'Zephyr';
+export const GEMINI_VOICES = [
+  'Zephyr',
+  'Puck',
+  'Charon',
+  'Kore',
+  'Fenrir',
+  'Leda',
+  'Orus',
+  'Aoede',
+  'Callirrhoe',
+  'Autonoe',
+  'Enceladus',
+  'Iapetus',
+  'Umbriel',
+  'Algieba',
+  'Despina',
+  'Erinome',
+  'Algenib',
+  'Rasalgethi',
+  'Laomedeia',
+  'Achernar',
+  'Alnilam',
+  'Schedar',
+  'Gacrux',
+  'Pulcherrima',
+  'Achird',
+  'Zubenelgenubi',
+  'Vindemiatrix',
+  'Sadachbia',
+  'Sadaltager',
+  'Sulafat',
+] as const;
+
+export type GeminiVoice = (typeof GEMINI_VOICES)[number];
 
 export interface SpeechPlayback {
   stop: () => void;
@@ -159,9 +192,14 @@ const getProjectCachedAudioUrl = async (key: string): Promise<string | null> => 
   }
 };
 
+export const checkSpeechCachedInProject = async (text: string, voiceName: GeminiVoice = 'Puck') => {
+  const key = speechCacheKeyFor(text, voiceName);
+  return Boolean(await getProjectCachedAudioUrl(key));
+};
+
 export const isSpeechCachedInProject = async (text: string, voiceName: GeminiVoice = 'Puck') => {
   const key = speechCacheKeyFor(text, voiceName);
-  const cached = Boolean(await getProjectCachedAudioUrl(key));
+  const cached = await checkSpeechCachedInProject(text, voiceName);
   if (cached) notifyProjectAudioCacheUpdated(key);
   return cached;
 };
@@ -373,12 +411,37 @@ export async function generateSpeech(
   }
 }
 
-const voiceGenderHint: Record<GeminiVoice, 'male' | 'female'> = {
+const voiceGenderHint: Partial<Record<GeminiVoice, 'male' | 'female'>> = {
   Puck: 'male',
   Charon: 'male',
   Fenrir: 'male',
+  Orus: 'male',
+  Enceladus: 'male',
+  Iapetus: 'male',
+  Algieba: 'male',
+  Algenib: 'male',
+  Rasalgethi: 'male',
+  Alnilam: 'male',
+  Achird: 'male',
+  Sadaltager: 'male',
   Kore: 'female',
   Zephyr: 'female',
+  Leda: 'female',
+  Aoede: 'female',
+  Callirrhoe: 'female',
+  Autonoe: 'female',
+  Umbriel: 'female',
+  Despina: 'female',
+  Erinome: 'female',
+  Laomedeia: 'female',
+  Achernar: 'female',
+  Schedar: 'female',
+  Gacrux: 'female',
+  Pulcherrima: 'female',
+  Zubenelgenubi: 'female',
+  Vindemiatrix: 'female',
+  Sadachbia: 'female',
+  Sulafat: 'female',
 };
 
 function chooseBrowserVoice(voiceName: GeminiVoice): SpeechSynthesisVoice | null {
