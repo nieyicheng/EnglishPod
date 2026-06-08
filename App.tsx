@@ -239,6 +239,7 @@ export default function EnglishPodApp() {
   const recordingUrlRef = useRef<string | null>(null);
   const recordingAudioRef = useRef<HTMLAudioElement | null>(null);
   const practiceLineRef = useRef(currentEpisode.dialogue[0]);
+  const patternHoverClearTimerRef = useRef<number | null>(null);
   const silenceTimerRef = useRef<number | null>(null);
   const audioContextRef = useRef<AudioContext | null>(null);
   const silenceSourceRef = useRef<MediaStreamAudioSourceNode | null>(null);
@@ -342,6 +343,7 @@ export default function EnglishPodApp() {
 
   useEffect(() => {
     return () => {
+      if (patternHoverClearTimerRef.current) window.clearTimeout(patternHoverClearTimerRef.current);
       stopSilenceDetection();
       recorderRef.current?.stream.getTracks().forEach((track) => track.stop());
       recordingAudioRef.current?.pause();
@@ -565,8 +567,6 @@ Use short sections with bold headings.`;
       };
 
       const renderVocabularySegments = (start: number, end: number, keyPrefix: string, suppressVocabularyHighlight = false) => {
-        if (suppressVocabularyHighlight) return [maskVocabulary(text.slice(start, end))];
-
         const segmentParts: React.ReactNode[] = [];
         let segmentCursor = start;
         sortedVocabularyRanges
@@ -574,7 +574,19 @@ Use short sections with bold headings.`;
           .forEach((range, index) => {
             if (range.start > segmentCursor) segmentParts.push(maskVocabulary(text.slice(segmentCursor, range.start)));
             const highlightedText = text.slice(range.start, range.end);
-            if (hideKeywords) {
+            if (suppressVocabularyHighlight) {
+              segmentParts.push(
+                <button
+                  key={`${keyPrefix}-vocab-${index}`}
+                  type="button"
+                  tabIndex={-1}
+                  className="pointer-events-none rounded bg-transparent px-1 py-0.5 font-semibold text-inherit ring-1 ring-transparent"
+                  aria-hidden="true"
+                >
+                  {hideKeywords ? '???' : highlightedText}
+                </button>,
+              );
+            } else if (hideKeywords) {
               segmentParts.push(
                 <span key={`${keyPrefix}-vocab-${index}`} className="rounded bg-teal-100 px-1 py-0.5 font-semibold text-teal-900 ring-1 ring-teal-200">
                   ???
@@ -606,7 +618,7 @@ Use short sections with bold headings.`;
         parts.push(
           <span
             key={`${range.pattern.id}-${range.start}-${range.end}`}
-            className="box-decoration-clone rounded px-1 py-0.5 text-inherit ring-1 ring-amber-300 transition-colors hover:bg-amber-50 focus:outline-none focus:ring-2 focus:ring-amber-400"
+            className="box-decoration-clone rounded text-inherit outline outline-1 -outline-offset-1 outline-amber-300 shadow-[0_0_0_1px_rgba(252,211,77,0.35)] transition-colors hover:bg-amber-50 focus:outline-2 focus:outline-amber-400"
             title={`${range.pattern.meaningZh} - ${range.pattern.usageZh}`}
           >
             {renderVocabularySegments(range.start, range.end, `pattern-${index}`, true)}
@@ -683,6 +695,20 @@ Use short sections with bold headings.`;
       .filter((pattern): pattern is PatternItem => Boolean(pattern));
     if (patterns.length === 0) return null;
 
+    const focusPatternChip = (patternId: string) => {
+      if (patternHoverClearTimerRef.current) window.clearTimeout(patternHoverClearTimerRef.current);
+      patternHoverClearTimerRef.current = null;
+      setHoveredDialoguePatternId(patternId);
+    };
+
+    const clearPatternChipFocusSoon = (patternId: string) => {
+      if (patternHoverClearTimerRef.current) window.clearTimeout(patternHoverClearTimerRef.current);
+      patternHoverClearTimerRef.current = window.setTimeout(() => {
+        setHoveredDialoguePatternId((currentId) => (currentId === patternId ? null : currentId));
+        patternHoverClearTimerRef.current = null;
+      }, 160);
+    };
+
     return (
       <div className="mt-3 flex flex-wrap gap-2 border-t border-gray-100 pt-3">
         {patterns.map((pattern) => (
@@ -695,10 +721,12 @@ Use short sections with bold headings.`;
                 : 'bg-amber-50 text-amber-800 ring-amber-200 hover:bg-amber-100'
             }`}
             title={`${pattern.meaningZh} - 点击查看句式解释`}
-            onMouseEnter={() => setHoveredDialoguePatternId(pattern.id)}
-            onMouseLeave={() => setHoveredDialoguePatternId(null)}
+            onMouseEnter={() => focusPatternChip(pattern.id)}
+            onMouseLeave={() => clearPatternChipFocusSoon(pattern.id)}
             onClick={(event) => {
               event.stopPropagation();
+              if (patternHoverClearTimerRef.current) window.clearTimeout(patternHoverClearTimerRef.current);
+              patternHoverClearTimerRef.current = null;
               const rect = event.currentTarget.getBoundingClientRect();
               setVocabularyPopup(null);
               setPinnedDialoguePatternId(pattern.id);
