@@ -37,6 +37,14 @@ interface EpisodeProgress {
 
 type ProgressMap = Record<string, EpisodeProgress>;
 
+interface StudyGuideCacheEntry {
+  promptVersion: number;
+  text: string;
+  updatedAt: string;
+}
+
+type StudyGuideCacheMap = Record<string, StudyGuideCacheEntry>;
+
 interface SpeakingEpisodeProgress {
   scores: Record<number, number>;
   currentLine: number;
@@ -82,6 +90,8 @@ type QuizItem =
     };
 
 const PROGRESS_KEY = 'englishpod-pilot-progress-v1';
+const STUDY_GUIDE_CACHE_KEY = 'englishpod-study-guide-cache-v1';
+const STUDY_GUIDE_PROMPT_VERSION = 3;
 const SPEAKING_PROGRESS_KEY = 'englishpod-speaking-progress-v1';
 const EPISODE_VOICE_SETTINGS_KEY = 'englishpod-episode-voice-settings-v1';
 const DEFAULT_SPEAKER_VOICES: Record<string, GeminiVoice> = {
@@ -116,6 +126,48 @@ const loadProgress = (): ProgressMap => {
 
 const saveProgress = (progress: ProgressMap) => {
   window.localStorage.setItem(PROGRESS_KEY, JSON.stringify(progress));
+};
+
+const loadStudyGuideCache = (): StudyGuideCacheMap => {
+  try {
+    const parsed = JSON.parse(window.localStorage.getItem(STUDY_GUIDE_CACHE_KEY) || '{}');
+    if (!parsed || typeof parsed !== 'object') return {};
+
+    const cache: StudyGuideCacheMap = {};
+    Object.entries(parsed as Record<string, unknown>).forEach(([episodeId, entry]) => {
+      if (!entry || typeof entry !== 'object') return;
+      const candidate = entry as Partial<StudyGuideCacheEntry>;
+      if (
+        candidate.promptVersion === STUDY_GUIDE_PROMPT_VERSION &&
+        typeof candidate.text === 'string' &&
+        candidate.text.trim()
+      ) {
+        cache[episodeId] = {
+          promptVersion: candidate.promptVersion,
+          text: candidate.text,
+          updatedAt: typeof candidate.updatedAt === 'string' ? candidate.updatedAt : '',
+        };
+      }
+    });
+
+    return cache;
+  } catch {
+    return {};
+  }
+};
+
+const saveStudyGuideCache = (cache: StudyGuideCacheMap) => {
+  try {
+    window.localStorage.setItem(STUDY_GUIDE_CACHE_KEY, JSON.stringify(cache));
+  } catch (error) {
+    console.warn('Failed to save study guide cache:', error);
+  }
+};
+
+const shouldCacheStudyGuide = (value: string) => {
+  const trimmed = value.trim();
+  if (!trimmed) return false;
+  return !/(AI .*(暂不可用|失败)|No response generated|Gemini .*failed|request failed)/i.test(trimmed);
 };
 
 const loadSpeakingProgress = (): SpeakingProgressMap => {
@@ -293,6 +345,7 @@ export default function EnglishPodApp() {
   const [recordingSupported, setRecordingSupported] = useState(true);
   const [isCachingAudio, setIsCachingAudio] = useState(false);
   const [cacheProgress, setCacheProgress] = useState<{ cached: number; total: number; failed: number } | null>(null);
+  const [studyGuideCache, setStudyGuideCache] = useState<StudyGuideCacheMap>(() => loadStudyGuideCache());
   const [episodeVoiceSettings, setEpisodeVoiceSettings] = useState<EpisodeVoiceSettings>(() => loadEpisodeVoiceSettings());
   const [voiceCacheSummary, setVoiceCacheSummary] = useState<VoiceCacheSummary>({});
   const [isLoadingVoiceCacheSummary, setIsLoadingVoiceCacheSummary] = useState(false);
@@ -321,6 +374,7 @@ export default function EnglishPodApp() {
   );
   const getSpeakerVoice = (speaker: string, episodeId = currentEpisode.id): GeminiVoice =>
     episodeVoiceSettings[episodeId]?.[speaker] || stableSpeakerVoice(episodeId, speaker);
+  const cachedStudyGuide = studyGuideCache[currentEpisode.id]?.text || null;
   const updateSpeakerVoice = (speaker: string, voice: GeminiVoice) => {
     setEpisodeVoiceSettings((prev) => {
       const next = {
@@ -624,21 +678,96 @@ export default function EnglishPodApp() {
 
   const handleAnalysis = async () => {
     if (analysis || isAnalyzing) return;
+    if (cachedStudyGuide) {
+      setAnalysis(cachedStudyGuide);
+      return;
+    }
+
     setIsAnalyzing(true);
     const prompt = `You are an English tutor for Chinese learners.
-Episode: ${currentEpisode.title}
-Dialogue: ${JSON.stringify(currentEpisode.dialogue)}
-Common patterns: ${JSON.stringify(currentEpisode.commonPatterns)}
 
-Give a concise Chinese study guide:
-1. 一句话场景总结
-2. 本集最值得掌握的 3 个常用句式
-3. 一个使用提醒
-4. 一个练习建议
-Use short sections with bold headings.`;
-    const result = await generateText(prompt);
-    setAnalysis(result);
-    setIsAnalyzing(false);
+Episode title:
+${currentEpisode.title}
+
+Dialogue:
+${JSON.stringify(currentEpisode.dialogue)}
+
+Common patterns:
+${JSON.stringify(currentEpisode.commonPatterns)}
+
+Create a compact study guide for this episode.
+
+Main goal:
+Help a Chinese learner notice, understand, and practice all useful spoken American English patterns from this episode.
+
+Output format:
+
+**1. Scene in one sentence**
+Write one natural English sentence that summarizes the real-life situation in this episode.
+
+**2. Useful spoken patterns**
+Extract all useful spoken English patterns from the dialogue and commonPatterns.
+Do not limit the number to 3.
+Include every pattern that is useful, reusable, and natural in daily American English.
+Skip very basic single words unless they are part of a useful phrase.
+
+For each pattern, include:
+
+**Pattern:** the English phrase or sentence pattern
+**Meaning:** explain the meaning in simple English
+**When to use it:** explain the situation in simple English
+**Examples:** give 2-3 natural American English examples
+
+Rules for examples:
+- Examples should be short and useful in daily life.
+- Examples should sound like casual spoken American English.
+- Do not translate the examples into Chinese.
+- Avoid stiff textbook sentences.
+- Use contractions when natural, such as I'm, you're, don't, I'll.
+
+**3. Common Chinese learner mistakes**
+Point out 1-3 likely mistakes Chinese learners may make when using these patterns.
+For each one, include:
+- The unnatural version
+- The natural version
+- A short explanation in Chinese
+
+**4. Self-talk practice**
+Create 5 short self-talk sentences using the key patterns from this episode.
+The sentences should be useful for daily life and easy to say out loud.
+Do not translate them into Chinese.
+
+Rules:
+- Keep the guide concise.
+- Use mostly simple English.
+- Use Chinese only when explaining Chinese learner mistakes.
+- Focus on chunks and real usage, not grammar theory.
+- Do not include a "今日使用提醒" section.
+- Do not use horizontal lines like "---".
+- Do not add extra sections.
+- Keep the guide short and easy to review.
+- Do not invent content unrelated to the episode.
+- Use clean markdown with bold section headings.`;
+    try {
+      const result = await generateText(prompt);
+      setAnalysis(result);
+      if (shouldCacheStudyGuide(result)) {
+        setStudyGuideCache((prev) => {
+          const next = {
+            ...prev,
+            [currentEpisode.id]: {
+              promptVersion: STUDY_GUIDE_PROMPT_VERSION,
+              text: result,
+              updatedAt: new Date().toISOString(),
+            },
+          };
+          saveStudyGuideCache(next);
+          return next;
+        });
+      }
+    } finally {
+      setIsAnalyzing(false);
+    }
   };
 
   const formatAnalysisHtml = (value: string) => {
@@ -648,7 +777,33 @@ Use short sections with bold headings.`;
       .replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;')
       .replace(/'/g, '&#39;');
-    return escaped.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br />');
+
+    let isInExamples = false;
+    return escaped
+      .split('\n')
+      .map((line) => {
+        if (/^\*\*Pattern:\*\*/.test(line)) {
+          isInExamples = false;
+          return line.replace(/\*\*(Pattern:)\*\*(.*)/, '<strong class="text-base font-extrabold text-teal-800">$1</strong><span class="text-base font-bold text-slate-900">$2</span>');
+        }
+
+        if (/^\*\*Examples:\*\*/.test(line)) {
+          isInExamples = true;
+          return line.replace(/\*\*(Examples:)\*\*/, '<strong class="text-base font-extrabold text-teal-800">$1</strong>');
+        }
+
+        if (/^\*\*(Meaning|When to use it):\*\*/.test(line) || /^\*\*\d+\./.test(line)) {
+          isInExamples = false;
+        }
+
+        const formattedLine = line.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+        if (isInExamples && formattedLine.trim().startsWith('* ')) {
+          return `<span class="text-base font-medium text-slate-800">${formattedLine}</span>`;
+        }
+
+        return formattedLine;
+      })
+      .join('<br />');
   };
 
   const maskVocabulary = (text: string) => {

@@ -29,7 +29,7 @@ const ai = new GoogleGenAI({ apiKey });
 
 try {
   const textResponse = await ai.models.generateContent({
-    model: 'gemini-2.5-flash',
+    model: 'gemini-3.5-flash',
     contents: [{ role: 'user', parts: [{ text: 'Reply with only OK' }] }],
   });
 
@@ -92,7 +92,7 @@ if (ttsSuccesses === 0) process.exitCode = 1;
 console.log('Testing text model with direct REST fetch...');
 
 try {
-  const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+  const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({

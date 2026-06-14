@@ -51,9 +51,7 @@ interface GeneratedSpeechResponse {
 
 const ttsCache = new Map<string, { url: string; lastUsed: number }>();
 const MAX_TTS_CACHE = 200;
-const AI_UNAVAILABLE_MESSAGE = 'AI 功能暂不可用：请在 .env.local 中设置 GEMINI_API_KEY 和 VITE_GEMINI_API_KEY，然后重启本地服务。';
-const browserApiKey = import.meta.env?.VITE_GEMINI_API_KEY || '';
-const GEMINI_REST_BASE = 'https://generativelanguage.googleapis.com/v1beta/models';
+const AI_UNAVAILABLE_MESSAGE = 'AI 功能暂不可用：请在 .env.local 中设置 GEMINI_API_KEY，然后重启本地服务。';
 const AUDIO_DB_NAME = 'englishpod-audio-cache-v1';
 const AUDIO_STORE_NAME = 'audio';
 
@@ -231,87 +229,15 @@ async function postJson<T>(url: string, body: Record<string, unknown>): Promise<
   return payload as T;
 }
 
-async function callGeminiRest(model: string, body: Record<string, unknown>) {
-  if (!browserApiKey) throw new Error(AI_UNAVAILABLE_MESSAGE);
-
-  const response = await fetch(`${GEMINI_REST_BASE}/${model}:generateContent?key=${encodeURIComponent(browserApiKey)}`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
-  });
-
-  const payload = await response.json().catch(() => ({}));
-  if (!response.ok) {
-    const message = payload?.error?.message || payload?.error || `Gemini REST request failed with ${response.status}`;
-    throw new Error(message);
-  }
-
-  return payload;
-}
-
-async function generateTextFromBrowser(prompt: string): Promise<string> {
-  const payload = await callGeminiRest('gemini-2.5-flash', {
-    contents: [{ role: 'user', parts: [{ text: prompt }] }],
-  });
-
-  return payload?.candidates?.[0]?.content?.parts?.map((part: { text?: string }) => part.text || '').join('') || '';
-}
-
-async function transcribeAudioFromBrowser(blob: Blob, targetText: string): Promise<string> {
-  const audioBase64 = await blobToBase64(blob);
-  const payload = await callGeminiRest('gemini-2.5-flash', {
-    contents: [
-      {
-        role: 'user',
-        parts: [
-          {
-            text: `Transcribe the learner's English speech. Return only the spoken English words, no explanation. Target sentence for context: ${targetText}`,
-          },
-          {
-            inlineData: {
-              mimeType: blob.type || 'audio/webm',
-              data: audioBase64,
-            },
-          },
-        ],
-      },
-    ],
-  });
-
-  return payload?.candidates?.[0]?.content?.parts?.map((part: { text?: string }) => part.text || '').join('').trim() || '';
-}
-
-async function generateSpeechFromBrowser(text: string, voiceName: GeminiVoice): Promise<GeneratedSpeechResponse> {
-  const payload = await callGeminiRest('gemini-3.1-flash-tts-preview', {
-    contents: [{ role: 'user', parts: [{ text }] }],
-    generationConfig: {
-      responseModalities: ['AUDIO'],
-      speechConfig: {
-        voiceConfig: {
-          prebuiltVoiceConfig: { voiceName },
-        },
-      },
-    },
-  });
-
-  const audioBase64 = payload?.candidates?.[0]?.content?.parts?.[0]?.inlineData?.data;
-  if (!audioBase64) throw new Error('Gemini TTS did not return audio data.');
-  return { audioBase64, sampleRate: 24000 };
-}
-
 export async function generateText(prompt: string): Promise<string> {
   try {
     const result = await postJson<{ text: string }>('/api/generate-text', { prompt });
     return result.text || 'No response generated.';
   } catch (error) {
+    // The Gemini API key is held only by the local proxy and never exposed to the
+    // browser, so there is no client-side fallback. Surface a graceful error instead.
     console.error('Gemini text proxy error:', error);
-    try {
-      const result = await generateTextFromBrowser(prompt);
-      return result || 'No response generated.';
-    } catch (browserError) {
-      console.error('Gemini browser text error:', browserError);
-      return browserError instanceof Error ? browserError.message : AI_UNAVAILABLE_MESSAGE;
-    }
+    return error instanceof Error ? error.message : AI_UNAVAILABLE_MESSAGE;
   }
 }
 
@@ -325,13 +251,9 @@ export async function transcribeAudio(blob: Blob, targetText: string): Promise<s
     });
     return result.text || '';
   } catch (error) {
+    // No browser-direct fallback: transcription requires the key-holding proxy.
     console.error('Gemini transcription proxy error:', error);
-    try {
-      return await transcribeAudioFromBrowser(blob, targetText);
-    } catch (browserError) {
-      console.error('Gemini browser transcription error:', browserError);
-      return '';
-    }
+    return '';
   }
 }
 

@@ -23,6 +23,8 @@ Local English learning app for the first 20 EnglishPod episodes.
    GEMINI_API_KEY=your_key_here
    ```
 
+   This key is read only by the local Vite API proxy and is never bundled into or sent to the browser. Do not add a `VITE_`-prefixed copy: any `VITE_*` variable is inlined into the client bundle and would expose the key.
+
 2. Start the app:
 
    ```bash
